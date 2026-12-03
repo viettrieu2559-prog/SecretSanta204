@@ -409,6 +409,17 @@
             background: radial-gradient(ellipse at 50% 100%, rgba(255,255,255,0.95), rgba(226,232,240,0.6) 45%, transparent 72%);
             pointer-events: none;
         }
+        .journey-card {
+            background: radial-gradient(circle at 90% 5%, rgba(254, 240, 138, .34), transparent 30%), linear-gradient(135deg, #7f1d1d 0%, #991b1b 48%, #14532d 100%);
+        }
+        .journey-step { position: relative; transition: transform .2s ease, box-shadow .2s ease; }
+        .journey-step:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(15, 23, 42, .14); }
+        .journey-step::after { content: ''; position: absolute; top: 27px; left: calc(100% - 1px); width: 18px; border-top: 2px dashed rgba(251, 191, 36, .7); }
+        .journey-step:last-child::after { display: none; }
+        .reveal-gift-opening { animation: revealGiftPop .75s cubic-bezier(.2,.8,.2,1); }
+        @keyframes revealGiftPop { 0% { transform: scale(.65) rotate(-12deg); opacity: .45; } 65% { transform: scale(1.18) rotate(5deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+        @media (max-width: 639px) { .journey-step::after { display: none; } }
+        @media (prefers-reduced-motion: reduce) { .journey-step { transition: none; } }
     </style>
 </head>
 <body class="text-gray-800 pb-28">
@@ -782,6 +793,27 @@
         <iframe id="part3GameFrame" src="" title="Mini-Game Undertale 204: Boss Cún Bông" class="flex-1 w-full h-full border-0 bg-black" allow="autoplay"></iframe>
     </div>
 
+    <!-- MODAL CHƠI MINI-GAME PART 4: PHI VỤ GOLDY & XE TRƯỢT TUYẾT 204 -->
+    <div id="part4GameModal" class="hidden fixed inset-0 bg-black z-[196] flex flex-col">
+        <div class="bg-gradient-to-r from-slate-950 via-sky-950 to-emerald-950 border-b border-amber-400/40 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 text-white shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl sm:text-2xl">🛷</span>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-black truncate text-amber-300">Part 4: Phi Vụ Goldy &amp; Xe Trượt Tuyết 204</p>
+                    <p class="text-[10px] sm:text-xs text-sky-200 truncate">Về đích 204m nhận +180 ~ 280 PTS • Chưa về đích (≥1.5s / ≥5m) nhận +40 ~ 75 PTS an ủi (Dùng chung lượt hôm nay)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="part4ModalScorePill" class="hidden sm:inline-flex items-center gap-1 bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold px-2.5 py-1 rounded-full">⭐ Điểm tích lũy: 150 PTS</span>
+                <span id="part4ModalRewardPill" class="bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full">🎲 Lượt hôm nay: 0/3</span>
+                <button type="button" onclick="closePart4GameModal()" class="bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow transition flex items-center gap-1">
+                    <span>✕</span> <span class="hidden sm:inline">Thoát Game</span>
+                </button>
+            </div>
+        </div>
+        <iframe id="part4GameFrame" src="about:blank" title="Mini-Game Phi Vụ Goldy &amp; Xe Trượt Tuyết 204" class="flex-1 w-full h-full border-0 bg-slate-950" allow="autoplay"></iframe>
+    </div>
+
     <!-- MODAL CHÚC MỪNG ĐIỂM DANH HẰNG NGÀY (DAILY CHECK-IN 50-120 PTS) -->
     <div id="dailyCheckinRewardModal" class="hidden fixed inset-0 bg-black/75 z-[192] flex items-center justify-center p-4" onclick="closeDailyCheckinModal()">
         <div class="bg-gradient-to-b from-amber-50 via-white to-red-50 border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl space-y-4 greeting-card-anim" onclick="event.stopPropagation()">
@@ -812,29 +844,32 @@
         </div>
     </div>
 
-    <!-- MODAL KẾT QUẢ MỞ HỘP QUÀ BÍ ẨN TỪ BTC (COLLECTION MILESTONE) -->
+    <!-- MODAL VÉ XÁC NHẬN HOÀN THÀNH BỘ SƯU TẬP (BTC TẶNG QUÀ TRỰC TIẾP) -->
     <div id="mysteryBoxResultModal" class="hidden fixed inset-0 bg-black/80 z-[194] flex items-center justify-center p-4" onclick="closeMysteryBoxResultModal()">
         <div class="bg-gradient-to-b from-slate-900 via-red-950 to-slate-900 text-white border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl space-y-4 greeting-card-anim" onclick="event.stopPropagation()">
-            <div id="mysteryModalIcon" class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-amber-300 via-amber-500 to-red-600 text-slate-950 flex items-center justify-center text-5xl shadow-2xl animate-bounce">
-                🎁
+            <div id="mysteryModalIcon" class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-amber-300 via-amber-500 to-red-600 text-slate-950 flex items-center justify-center text-5xl shadow-2xl">
+                🎫
             </div>
             <span class="inline-block bg-amber-400 text-red-950 font-black text-[11px] px-3.5 py-1 rounded-full uppercase tracking-wider shadow">
-                🌟 Phần Thưởng Độc Quyền Từ BTC Phòng 204
+                🎫 Vé Xác Nhận Chính Thức • BTC Phòng 204
             </span>
             <h3 id="mysteryModalGiftName" class="text-xl sm:text-2xl font-black text-amber-300 leading-snug">
-                Hộp Quà Bí Ẩn BTC
+                Vé Xác Nhận Đã Đổi Đủ Bộ Vật Phẩm
             </h3>
-            <p id="mysteryModalGiftDesc" class="text-xs sm:text-sm text-amber-100/90 leading-relaxed"></p>
-            <div class="bg-white/10 border-2 border-dashed border-amber-300 rounded-2xl p-3.5 space-y-1">
-                <p class="text-[10px] uppercase tracking-wider text-amber-200 font-bold">Mã xác nhận nhận quà tại Phòng 204</p>
-                <p id="mysteryModalGiftCode" class="text-lg sm:text-xl font-black text-emerald-300 tracking-widest font-mono">BTC204-XXXX</p>
+            <p id="mysteryModalGiftDesc" class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+                Chúc mừng bạn đã sưu tập đủ trọn bộ vật phẩm Noel! Quà tặng sẽ do Ban Tổ Chức tự chuẩn bị &amp; trao trực tiếp cho bạn tại sự kiện (không cố định trước).
+            </p>
+            <div class="bg-white/10 border-2 border-dashed border-amber-300 rounded-2xl p-3.5 space-y-1.5">
+                <p class="text-[10px] uppercase tracking-wider text-amber-200 font-bold">Mã vé xác nhận đổi đủ vật phẩm</p>
+                <p id="mysteryModalGiftCode" class="text-lg sm:text-xl font-black text-emerald-300 tracking-widest font-mono">VE204-XXXX</p>
+                <p id="mysteryModalTicketOwnerStatus" class="text-xs font-bold text-amber-200"></p>
                 <p id="mysteryModalGiftTime" class="text-[11px] text-gray-300"></p>
             </div>
             <p class="text-[11px] text-amber-200/80 italic">
-                💡 Hãy chụp màn hình hoặc đưa mã này trong mục "Lịch sử đổi quà" cho Ban Tổ Chức tại buổi Offline Phòng 204 nhé!
+                💡 Hãy giữ vé này (hoặc mở lại trong mục "Vé Xác Nhận Đã Đổi Đủ") và đưa cho Ban Tổ Chức để BTC tự tay tặng quà cho bạn nhé!
             </p>
             <button type="button" onclick="closeMysteryBoxResultModal()" class="w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-105 text-red-950 font-black text-sm py-3 rounded-xl shadow-lg transition">
-                🎉 Tuyệt vời! Lưu vào Lịch Sử Quà
+                🎫 Đã Hiểu! Lưu Vé Vào Lịch Sử
             </button>
         </div>
     </div>
@@ -1339,9 +1374,9 @@
                     <div id="part1UnlockedWrapper" class="space-y-5">
 
                     <!-- =========================================================== -->
-                    <!-- THANH TAB RIÊNG: TRANG CHÍNH / CÂY THÔNG / BẢNG TIN / CHAT / ĐỔI QUÀ -->
+                    <!-- THANH TAB RIÊNG: TRANG CHÍNH / CÂY THÔNG / BẢNG TIN / CHAT / ĐỔI QUÀ / QUÀ BTC -->
                     <!-- =========================================================== -->
-                    <div id="hubSubNav" class="hub-subnav sticky top-2 z-30 grid grid-cols-5 gap-1 sm:gap-2 p-1.5 sm:p-2 rounded-2xl">
+                    <div id="hubSubNav" class="hub-subnav sticky top-2 z-30 grid grid-cols-3 sm:grid-cols-6 gap-1 sm:gap-2 p-1.5 sm:p-2 rounded-2xl">
                         <button type="button" id="hubTabHome" onclick="switchHubTab('home')" class="hub-tab active">
                             <span class="hub-tab-icon">🏠</span><span class="hub-tab-label">Trang Chính</span>
                         </button>
@@ -1358,8 +1393,12 @@
                             <span id="hubChatBadge" class="hub-tab-badge hidden">0</span>
                         </button>
                         <button type="button" id="hubTabShop" onclick="switchHubTab('shop')" class="hub-tab">
-                            <span class="hub-tab-icon">🎁</span><span class="hub-tab-label">Đổi Quà</span>
+                            <span class="hub-tab-icon">🛒</span><span class="hub-tab-label">Đổi Quà</span>
                             <span id="hubShopBadge" class="hub-tab-badge" style="background:#d97706">0/6</span>
+                        </button>
+                        <button type="button" id="hubTabGifts" onclick="switchHubTab('gifts')" class="hub-tab">
+                            <span class="hub-tab-icon">🎁</span><span class="hub-tab-label">Quà BTC</span>
+                            <span id="hubGiftsBadge" class="hub-tab-badge" style="background:#f59e0b">5</span>
                         </button>
                     </div>
 
@@ -1367,6 +1406,41 @@
                     <!-- TAB 1: TRANG CHÍNH (CHECK-IN QUÀ + HỒ SƠ + BẢNG XẾP HẠNG)    -->
                     <!-- =========================================================== -->
                     <div id="hubPanelHome" class="hub-panel space-y-6">
+
+                        <section class="journey-card relative overflow-hidden rounded-3xl p-4 sm:p-6 text-white shadow-xl border border-amber-200/50">
+                            <div class="relative z-10 grid lg:grid-cols-[1.1fr_.9fr] gap-5 items-center">
+                                <div>
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/20 px-3 py-1 text-[10px] sm:text-xs font-black uppercase tracking-wider">🎄 Secret Santa 204 • Mùa lễ hội 2026</span>
+                                    <h2 id="journeyWelcomeTitle" class="mt-3 text-2xl sm:text-4xl font-black leading-tight">Chào bạn, hành trình Noel bắt đầu rồi!</h2>
+                                    <p id="journeyWelcomeCopy" class="mt-2 max-w-xl text-xs sm:text-sm text-red-50 leading-relaxed">Gom khoảnh khắc, hoàn thành thử thách và cùng Phòng 204 tiến tới đêm mở quà.</p>
+                                    <div class="mt-4 flex flex-wrap items-center gap-2">
+                                        <button type="button" onclick="continueEventJourney()" class="rounded-xl bg-amber-300 hover:bg-amber-200 text-red-950 font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">✨ Tiếp tục hành trình</button>
+                                        <button type="button" onclick="switchHubTab('feed'); startDailyPromptPost()" class="rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-xs sm:text-sm px-4 py-2.5 transition">📸 Chia sẻ khoảnh khắc</button>
+                                        <button type="button" onclick="openBtcGiftsModal()" class="rounded-xl bg-emerald-400/90 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">🎁 Xem 5 Quà BTC</button>
+                                    </div>
+                                </div>
+                                <div class="rounded-2xl bg-slate-950/35 border border-amber-200/40 p-4 text-center shadow-inner">
+                                    <p class="text-[10px] uppercase tracking-[.22em] text-amber-200 font-black">🎁 Đếm ngược đến đêm hội</p>
+                                    <p id="journeyCountdown" class="mt-2 font-mono text-2xl sm:text-3xl font-black text-white tabular-nums">Đang chuẩn bị...</p>
+                                    <p id="journeyCountdownNote" class="mt-1 text-[10px] sm:text-xs text-red-100">Chặng cuối đang chờ lịch mở từ BTC.</p>
+                                    <div class="mt-3 h-2 rounded-full bg-black/30 overflow-hidden"><div id="journeyProgressBar" class="h-full rounded-full bg-gradient-to-r from-amber-300 to-lime-300 transition-all duration-500" style="width:0%"></div></div>
+                                    <p id="journeyProgressText" class="mt-1.5 text-[10px] text-amber-100 font-bold">0/4 chặng hoàn thành</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="bg-white/90 rounded-2xl p-3.5 sm:p-4 border border-amber-200 shadow-sm">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <div><h3 class="text-sm sm:text-base font-black text-red-800">🗺️ Bản đồ hành trình</h3><p class="text-[10px] sm:text-xs text-gray-500">Mỗi chặng mở ra một phần của đêm hội.</p></div>
+                                <span id="journeyNextHint" class="text-[10px] sm:text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-1">Chọn chặng để tiếp tục</span>
+                            </div>
+                            <div id="journeySteps" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                        </section>
+
+                        <section class="grid sm:grid-cols-[1fr_auto] gap-3 items-center bg-gradient-to-r from-rose-50 via-white to-amber-50 rounded-2xl p-3.5 sm:p-4 border border-rose-200 shadow-sm">
+                            <div><p class="text-[10px] uppercase tracking-wider font-black text-rose-700">💌 Gợi ý chia sẻ hôm nay</p><p id="dailyFeedPrompt" class="mt-1 text-xs sm:text-sm font-semibold text-gray-700 leading-relaxed">Đang chọn một câu hỏi Noel cho bạn...</p></div>
+                            <button type="button" onclick="startDailyPromptPost()" class="rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs px-3.5 py-2.5 shadow transition whitespace-nowrap">Dùng gợi ý này →</button>
+                        </section>
 
                         <!-- 4 THẺ LỐI TẮT NỔI BẬT TỚI CÂY THÔNG / BẢNG TIN / KÊNH CHAT / ĐỔI QUÀ -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1746,8 +1820,16 @@
                                         <span>🛒 Cửa Hàng 6 Vật Phẩm Noel &amp; Kho Báu Phòng 204</span>
                                     </h3>
                                     <p class="text-xs sm:text-sm text-amber-100/90">
-                                        Điểm danh mỗi ngày (<strong>50–120 PTS</strong>) &amp; chơi Minigame dùng chung lượt: <strong>Part 2 (100–180 PTS)</strong> &amp; <strong>Part 3 Boss (160–260 PTS)</strong> (3 lượt/ngày + Nhiệm vụ tăng lượt) để đổi trọn bộ <strong>6 Vật Phẩm Noel</strong> (từ <strong>Icon 204: 204 PTS</strong>), mở khóa <strong>Hộp Quà Bí Ẩn Từ BTC</strong>!
+                                        Điểm danh mỗi ngày (<strong>50–120 PTS</strong>) &amp; chơi Minigame dùng chung lượt: <strong>Part 2 (100–180 PTS)</strong>, <strong>Part 3 Boss (160–260 PTS)</strong> &amp; <strong>Part 4 Xe Trượt Tuyết (180–280 PTS)</strong> để đổi trọn bộ <strong>6 Vật Phẩm Noel</strong> (có thể gắn lên Avatar!), nhận <strong>Vé Xác Nhận Đổi Đủ Bộ</strong> từ BTC!
                                     </p>
+                                    <div class="pt-1.5 flex flex-wrap items-center gap-2">
+                                        <button type="button" onclick="openBtcGiftsModal()" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-300 to-yellow-300 hover:brightness-105 text-red-950 font-black text-xs px-3.5 py-2 rounded-xl shadow transition">
+                                            <span>🎁</span> <span>Xem 5 Quà BTC Thực Tế (Áo Fpoly, Mũ 10 Fest...)</span>
+                                        </button>
+                                        <button type="button" onclick="switchHubTab('gifts')" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-xs px-3 py-2 rounded-xl transition">
+                                            <span>✨</span> <span>Mở Tab Quà BTC →</span>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="bg-black/35 border-2 border-amber-300/70 rounded-2xl px-5 py-3 text-center shrink-0">
                                     <p class="text-[11px] uppercase tracking-wider text-amber-200 font-bold">Điểm tích lũy hiện có</p>
@@ -1826,23 +1908,23 @@
                             <div id="noelShopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
                         </div>
 
-                        <!-- KHU VỰC 2: SƯ ĐOÀN SƯU TẬP & NHẬN QUÀ BÍ ẨN TỪ BTC (COLLECTION MILESTONE) -->
+                        <!-- KHU VỰC 2: SƯ ĐOÀN SƯU TẬP & VÉ XÁC NHẬN ĐỔI ĐỦ ĐỂ BTC TẶNG QUÀ -->
                         <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white rounded-3xl p-4 sm:p-6 border-2 border-amber-400 shadow-2xl space-y-5">
                             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                 <div class="space-y-1.5">
                                     <span class="inline-block bg-amber-400 text-slate-950 font-black text-[10px] px-3 py-0.5 rounded-full uppercase tracking-wider">
-                                        🏆 Collection Milestone • Sư Đoàn Sưu Tập
+                                        🏆 Collection Milestone • Vé Xác Nhận BTC
                                     </span>
                                     <h4 class="text-lg sm:text-xl font-black text-amber-300 flex items-center gap-2">
-                                        <span>🎁 2. Sư Đoàn Sưu Tập &amp; Mở Hộp Quà Bí Ẩn Từ BTC</span>
+                                        <span>🎫 2. Sư Đoàn Sưu Tập &amp; Nhận Vé Xác Nhận Đủ Bộ Từ BTC</span>
                                     </h4>
                                     <p class="text-xs sm:text-sm text-indigo-100 leading-relaxed">
-                                        Khi sở hữu đủ trọn bộ <strong>6 Vật Phẩm Noel</strong> (🏷️ Icon 204, 🎅 Mũ Santa, 🧦 Tất Giáng Sinh, 🔔 Chuông Bạc, 🦌 Sừng Tuần Lộc, 🎄 Cây Thông 204), nút mở Hộp Quà Bí Ẩn từ Ban Tổ Chức sẽ sáng lên!
+                                        Khi sở hữu đủ trọn bộ <strong>6 Vật Phẩm Noel</strong> theo yêu cầu của BTC (🏷️ Icon 204, 🎅 Mũ Santa, 🧦 Tất Giáng Sinh, 🔔 Chuông Bạc, 🦌 Sừng Tuần Lộc, 🎄 Cây Thông 204), bạn sẽ nhận được <strong>1 Vé Xác Nhận Đã Đổi Đủ Bộ</strong> để Ban Tổ Chức trực tiếp chuẩn bị và tự tay tặng quà cho bạn (không cố định quà trước)!
                                     </p>
                                 </div>
                                 <div class="text-center shrink-0">
                                     <button type="button" id="btnOpenBtcMysteryBox" onclick="claimBtcMysteryBox()" disabled class="w-full md:w-auto px-6 py-3.5 rounded-2xl font-black text-xs sm:text-sm bg-slate-700 text-slate-300 border-2 border-slate-500 cursor-not-allowed transition flex items-center justify-center gap-2 shadow-lg">
-                                        <span>🔒</span> <span>Mở Hộp Quà Bí Ẩn Từ BTC (0/6)</span>
+                                        <span>🔒</span> <span>Cần Đủ Bộ Để Nhận Vé (0/6)</span>
                                     </button>
                                 </div>
                             </div>
@@ -1858,16 +1940,23 @@
                                 </div>
                             </div>
 
-                            <!-- Lịch sử đổi quà ngẫu nhiên từ BTC (lich_su_doi_qua) -->
+                            <!-- Danh sách Vé Xác Nhận Đã Nhận (lich_su_doi_qua) -->
                             <div class="bg-black/30 border border-white/15 rounded-2xl p-4 space-y-2.5">
                                 <p class="text-xs font-black text-amber-300 flex items-center gap-1.5">
-                                    <span>📜</span> <span>Lịch Sử Nhận Quà Bí Ẩn Từ BTC (<code class="text-[11px]">lich_su_doi_qua</code>):</span>
+                                    <span>🎫</span> <span>Vé Xác Nhận Đã Đổi Đủ Bộ Của Bạn (<code class="text-[11px]">lich_su_doi_qua</code>):</span>
                                 </p>
                                 <div id="btcGiftHistoryList" class="space-y-2 text-xs text-indigo-100">
-                                    <p class="text-indigo-300/70 italic">Chưa có lịch sử mở Hộp Quà Bí Ẩn nào. Hãy sưu tập đủ 6 vật phẩm Noel để mở hộp quà đầu tiên nhé!</p>
+                                    <p class="text-indigo-300/70 italic">Bạn chưa có Vé Xác Nhận nào. Hãy sưu tập đủ 6 vật phẩm Noel để nhận Vé Xác Nhận từ BTC nhé!</p>
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- =========================================================== -->
+                    <!-- TAB 6: QUÀ BTC THỰC TẾ (BTC REAL GIFTS SHOWCASE)            -->
+                    <!-- =========================================================== -->
+                    <div id="hubPanelGifts" class="hub-panel hidden space-y-6">
+                        <div id="btcGiftsShowcaseContainer"></div>
                     </div>
 
                     </div>
@@ -1943,7 +2032,7 @@
                     <div class="bg-gradient-to-br from-amber-50 via-white to-red-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-6 shadow-md space-y-4">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <h4 class="text-sm sm:text-base font-extrabold text-red-800 flex items-center gap-1.5">
-                                <span>🎒</span> Cửa Hàng 6 Vật Phẩm Noel (Có Icon 204) &amp; Hộp Quà Bí Ẩn BTC
+                                <span>🎒</span> Cửa Hàng 6 Vật Phẩm Noel (Có Icon 204) &amp; Vé Xác Nhận BTC
                             </h4>
                             <span id="part2ShopStatusBadge" class="text-[11px] bg-emerald-100 text-emerald-800 font-extrabold px-2.5 py-0.5 rounded-full border border-emerald-300">🟢 Đang mở đổi vật phẩm</span>
                         </div>
@@ -1967,9 +2056,9 @@
                                 <span id="part2Item3Status" class="inline-block mt-1.5 text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded">5,000 PTS</span>
                             </div>
                             <div class="bg-gradient-to-b from-red-600 to-red-800 text-white p-3 rounded-xl border-2 border-amber-300 shadow">
-                                <div class="text-3xl mb-1">🎁</div>
-                                <p class="text-xs font-extrabold">Hộp Quà Bí Ẩn BTC</p>
-                                <p class="text-[10px] text-amber-200">Đủ trọn bộ 6 món</p>
+                                <div class="text-3xl mb-1">🎫</div>
+                                <p class="text-xs font-extrabold">Vé Xác Nhận Đủ Bộ</p>
+                                <p class="text-[10px] text-amber-200">Đổi đủ 6 món → BTC tặng quà</p>
                                 <span id="part2SecretStatus" class="inline-block mt-1.5 text-[10px] bg-amber-400 text-red-950 font-black px-2 py-0.5 rounded">0/6 món</span>
                             </div>
                         </div>
@@ -2070,16 +2159,77 @@
                     </span>
                     <h3 id="part4TitleEl" class="text-2xl sm:text-3xl font-extrabold text-gray-800">Part 4: The Reveal — Đổi Quà Bí Mật BTC &amp; Đêm Hội Mở Quà</h3>
                     <p id="part4DescEl" class="text-gray-600 text-xs sm:text-base leading-relaxed max-w-2xl mx-auto">
-                        Chặng cuối dành cho sự kiện sắp tới: Quy đổi các <strong>Ấn Phẩm</strong> đã sưu tầm từ Mini-Game lấy <strong>Món Quà Bí Mật của BTC</strong>, công bố các cặp Secret Santa và vinh danh <strong>Top Bảng Xếp Hạng Chung Cuộc</strong>!
+                        Chặng cuối dành cho sự kiện sắp tới: Tham gia <strong>Phi Vụ Goldy &amp; Xe Trượt Tuyết 204</strong> (+180~280 PTS), quy đổi các <strong>Ấn Phẩm</strong> đã sưu tầm lấy <strong>Món Quà Bí Mật của BTC</strong>, công bố các cặp Secret Santa và vinh danh <strong>Top Bảng Xếp Hạng Chung Cuộc</strong>!
                     </p>
                     <div id="part4CountdownBanner" class="hidden max-w-lg mx-auto bg-slate-900 text-white rounded-2xl p-4 border-2 border-amber-400 shadow-lg space-y-1"></div>
                     <div id="part4UnlockedBar" class="hidden max-w-xl mx-auto bg-gradient-to-r from-emerald-600 to-green-700 text-white rounded-2xl p-4 border-2 border-lime-300 shadow-lg space-y-1.5">
-                        <p class="text-xs sm:text-sm font-black uppercase tracking-wide">🟢 Chặng 4 Đã Chính Thức Mở Khóa!</p>
+                        <p class="text-xs sm:text-sm font-black uppercase tracking-wide">🟢 Chặng 4 Đã Chính Thức Mở Khóa — Đêm Hội Grand Finale 204!</p>
                         <p id="part4UnlockedNote" class="text-xs text-emerald-50"></p>
+                        <p class="text-xs font-extrabold text-amber-200">🏆 Điểm tích lũy hiện tại của bạn: <span id="part4MyScoreText">150</span> PTS</p>
                     </div>
-                    <button onclick="switchEventPart(1)" class="btn-green px-5 py-2.5 text-xs sm:text-sm inline-flex items-center gap-2">
-                        <span>← Quay lại Part 1 &amp; Bảng Tin Giáng Sinh</span>
-                    </button>
+
+                    <!-- THẺ KHỞI CHẠY MINI-GAME PART 4: PHI VỤ GOLDY & XE TRƯỢT TUYẾT 204 -->
+                    <div id="part4GameLauncherCard" class="bg-gradient-to-br from-slate-950 via-sky-950 to-emerald-950 text-white border-2 border-amber-400/60 rounded-2xl p-4 sm:p-5 shadow-xl overflow-hidden space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-5 gap-4 items-center">
+                            <div class="sm:col-span-2 relative rounded-xl overflow-hidden border-2 border-sky-300/50 shadow-lg bg-black/50">
+                                <img src="room204.jpg" alt="Phi Vụ Goldy &amp; Xe Trượt Tuyết Phòng 204" class="w-full h-40 sm:h-44 object-cover brightness-90" />
+                                <span class="absolute top-2 left-2 bg-sky-600/95 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">GRAND FINALE 204</span>
+                                <span class="absolute bottom-2 right-2 bg-slate-950/90 text-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-lg border border-amber-400/50">🛷🐕 GOLDY 204M</span>
+                            </div>
+                            <div class="sm:col-span-3 space-y-2.5 text-left">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <h4 class="text-base sm:text-lg font-black text-amber-300">🛷 Phi Vụ Goldy &amp; Xe Trượt Tuyết 204</h4>
+                                    <span id="part4RewardProgressBadge" class="text-[11px] bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 font-extrabold px-2.5 py-0.5 rounded-full">🎲 Lượt thưởng hôm nay: 0/3</span>
+                                </div>
+                                <p class="text-xs text-sky-100 leading-relaxed">
+                                    Lái xe trượt tuyết cùng bé Goldy vượt bầu trời đêm Noel, thu thập hộp quà, né chướng ngại vật và chạm đích <strong>204m</strong> để mở kho báu cuối mùa!
+                                </p>
+                                <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                                    <span class="bg-amber-500/25 border border-amber-300/40 px-2 py-1 rounded-lg text-amber-200">🏆 Về đích 204m: 180 – 280 PTS / trận</span>
+                                    <span class="bg-sky-500/25 border border-sky-300/40 px-2 py-1 rounded-lg text-sky-200">💝 Chưa về đích (≥1.5s/5m): 40 – 75 PTS an ủi</span>
+                                    <span id="part4GameBestBadge" class="bg-emerald-500/25 border border-emerald-300/40 px-2 py-1 rounded-lg text-emerald-200">🏁 Về đích: 0 lần • Kỷ lục: 0đ</span>
+                                </div>
+                                <div class="pt-1 flex flex-col sm:flex-row sm:items-center gap-2">
+                                    <button type="button" id="btnLaunchPart4Game" onclick="openPart4GameModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-300 via-yellow-300 to-emerald-400 text-slate-950 shadow-lg hover:brightness-105 transition inline-flex items-center justify-center gap-2">
+                                        <span>🛷</span> <span>Khởi Hành Xe Trượt Tuyết (+180~280 PTS)</span>
+                                    </button>
+                                    <span id="part4GameLockNote" class="text-[11px] text-amber-200/90 font-semibold"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KHUNG NHIỆM VỤ NHẬN THÊM LƯỢT CHƠI NGAY TRONG PART 4 -->
+                        <div class="bg-black/35 border border-sky-400/35 rounded-2xl p-3.5 space-y-2.5 text-left">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-xs font-black text-amber-300 flex items-center gap-1.5">
+                                    <span>🎯</span> <span>Hết lượt chơi hôm nay? Làm Nhiệm Vụ Nhận Thêm Lượt Ngay (Dùng chung Part 2, 3 &amp; 4):</span>
+                                </p>
+                                <button type="button" onclick="openBtcDonateModal()" class="text-[11px] bg-gradient-to-r from-rose-500 to-amber-400 text-slate-950 font-black px-2.5 py-1 rounded-lg shadow hover:brightness-105 transition">
+                                    💖 Donate BTC (+5 Lượt &amp; +150 PTS)
+                                </button>
+                            </div>
+                            <div id="part4QuestsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+                        </div>
+                    </div>
+
+                    <div class="max-w-xl mx-auto rounded-3xl bg-gradient-to-br from-red-950 via-rose-900 to-amber-900 p-5 sm:p-7 text-white shadow-2xl border border-amber-300/70">
+                        <div id="revealGiftVisual" class="text-6xl sm:text-7xl drop-shadow-[0_0_22px_rgba(253,224,71,.55)]">🎁</div>
+                        <p class="mt-3 text-[10px] uppercase tracking-[.24em] text-amber-200 font-black">Một điều ấm áp đang chờ bạn</p>
+                        <p id="revealGiftCopy" class="mt-2 text-xs sm:text-sm text-rose-50">Khi chặng cuối được mở, hãy mở thiệp bí mật của riêng bạn và nhận lời chúc Noel.</p>
+                        <button type="button" onclick="revealPrivateGift()" class="mt-4 rounded-xl bg-amber-300 hover:bg-amber-200 text-red-950 font-black text-xs sm:text-sm px-5 py-3 shadow-xl transition">✨ Mở thiệp bí mật của mình</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button type="button" onclick="openBtcGiftsModal()" class="bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-105 text-red-950 font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md transition inline-flex items-center gap-2">
+                            <span>🎁</span> <span>Xem Danh Sách Quà BTC Thực Tế</span>
+                        </button>
+                        <button type="button" onclick="switchEventPart(1); switchHubTab('shop');" class="bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 hover:brightness-105 text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md transition inline-flex items-center gap-2">
+                            <span>🛒</span> <span>Mở Cửa Hàng Đổi 6 Vật Phẩm Noel →</span>
+                        </button>
+                        <button type="button" onclick="switchEventPart(1)" class="btn-green px-5 py-2.5 text-xs sm:text-sm inline-flex items-center gap-2">
+                            <span>← Quay lại Part 1 &amp; Bảng Tin Giáng Sinh</span>
+                        </button>
+                    </div>
                 </div>
 
             </div>
@@ -2358,6 +2508,8 @@
 
     </div>
 
+    <script src="avatar_gifts.js"></script>
+    <script src="decor_tree.js"></script>
     <script>
         // =========================================================================
         // CẤU HÌNH HỆ THỐNG & ĐỒNG BỘ DỮ LIỆU ĐA THIẾT BỊ (CLOUD / SQL SERVER)
@@ -2860,6 +3012,20 @@
 
         let currentStudentRecord = null;
         let allSheetRecordsCache = [];
+        Object.defineProperty(window, 'currentStudentRecord', {
+            get: () => currentStudentRecord,
+            set: (v) => { currentStudentRecord = v; },
+            configurable: true
+        });
+        Object.defineProperty(window, 'allSheetRecordsCache', {
+            get: () => allSheetRecordsCache,
+            set: (v) => { allSheetRecordsCache = v; },
+            configurable: true
+        });
+        Object.defineProperty(window, 'STORAGE_KEY_USER', {
+            get: () => STORAGE_KEY_USER,
+            configurable: true
+        });
         let giftCheckinMap = new Map(); // Lưu riêng bản ghi Check-in Quà theo MSSV (Chỉ chủ tài khoản & BTC xem được)
         let btcDonateMap = new Map();   // Lưu riêng bản ghi Bill Donate Quỹ Quà BTC theo MSSV (Chờ BTC duyệt / Đã duyệt)
         let broadcastMessagesList = []; // Lưu danh sách Thông Báo Toàn Sự Kiện từ Ban Tổ Chức (Admin Broadcast)
@@ -2880,6 +3046,7 @@
         let _lastDonateSig = '';
         let _lastBroadcastSig = '';
         let _lastCfgSig = '';
+        let _lastTreeWishSig = '';
 
         const DEFAULT_EVENT_SCHEDULE = {
             parts: {
@@ -3441,6 +3608,7 @@
         }
 
         function switchEventPart(partNum) {
+            window._currentEventPart = Number(partNum) || 1;
             [1, 2, 3, 4].forEach(n => {
                 const tab = document.getElementById('partTab' + n);
                 const content = document.getElementById('eventPart' + n + 'Content');
@@ -3455,6 +3623,161 @@
                 }
             });
             updatePartCountdowns();
+            renderWelcomeExperience();
+        }
+
+        const DAILY_FEED_PROMPTS = [
+            'Kể về một món quà Noel bạn vẫn còn nhớ đến.',
+            'Chia sẻ một khoảnh khắc vui nhất của bạn với Phòng 204.',
+            'Nếu được gửi một lời chúc cho cả lớp, bạn sẽ viết gì?',
+            'Bài hát nào khiến bạn cảm thấy mùa Giáng Sinh đã đến?',
+            'Kể về một điều nhỏ khiến tuần này của bạn vui hơn.',
+            'Bạn mong chờ điều gì nhất trong đêm hội Noel năm nay?'
+        ];
+
+        function getJourneyStorageKey() {
+            const mssv = currentStudentRecord && currentStudentRecord.mssv ? normalizeMssv(currentStudentRecord.mssv) : 'guest';
+            return `ss26_journey_${mssv}`;
+        }
+
+        function readJourneyProgress() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(getJourneyStorageKey()) || '{}');
+                return saved && typeof saved === 'object' ? saved : {};
+            } catch (e) { return {}; }
+        }
+
+        function setJourneyPartDone(partNum) {
+            if (!currentStudentRecord || !currentStudentRecord.mssv) return;
+            const progress = readJourneyProgress();
+            progress[partNum] = true;
+            try { localStorage.setItem(getJourneyStorageKey(), JSON.stringify(progress)); } catch (e) {}
+            renderWelcomeExperience();
+        }
+
+        function getDailyFeedPrompt() {
+            const dateNum = Number(getVietnamTodayDateStr().replace(/-/g, '')) || 0;
+            return DAILY_FEED_PROMPTS[dateNum % DAILY_FEED_PROMPTS.length];
+        }
+
+        function startDailyPromptPost() {
+            switchEventPart(1);
+            switchHubTab('feed');
+            const input = document.getElementById('feedCaptionInput');
+            const prompt = getDailyFeedPrompt();
+            if (input) {
+                if (!input.value.trim()) input.value = `💌 ${prompt}\n\n`;
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => input.focus(), 250);
+            }
+        }
+
+        function continueEventJourney(preferredPart = null) {
+            const saved = readJourneyProgress();
+            const questsDone = currentStudentRecord ? getCompletedQuestsToday(currentStudentRecord).filter(id => id !== 'donate_btc').length : 0;
+            const done = [false, Boolean(saved[1] || questsDone >= 3), Boolean(saved[2]), Boolean(saved[3]), Boolean(saved[4])];
+            let next = Number(preferredPart) || done.findIndex((value, i) => i > 0 && !value);
+            if (next === -1) next = 4;
+            if (next < 1) next = 1;
+            switchEventPart(next);
+            if (next === 1) switchHubTab('home');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderWelcomeExperience() {
+            const title = document.getElementById('journeyWelcomeTitle');
+            const copy = document.getElementById('journeyWelcomeCopy');
+            const prompt = document.getElementById('dailyFeedPrompt');
+            if (prompt) prompt.textContent = getDailyFeedPrompt();
+            if (title) {
+                const name = String((currentStudentRecord && currentStudentRecord.hoten) || '').trim().split(/\s+/).slice(-1)[0];
+                title.textContent = name ? `Chào ${name}, hành trình Noel bắt đầu rồi!` : 'Chào bạn, hành trình Noel bắt đầu rồi!';
+            }
+            if (copy) copy.textContent = 'Gom khoảnh khắc, hoàn thành thử thách và cùng Phòng 204 tiến tới đêm mở quà.';
+
+            const saved = readJourneyProgress();
+            const questsDone = currentStudentRecord ? getCompletedQuestsToday(currentStudentRecord).filter(id => id !== 'donate_btc').length : 0;
+            if (questsDone >= 3 && !saved[1] && currentStudentRecord && currentStudentRecord.mssv) {
+                saved[1] = true;
+                try { localStorage.setItem(getJourneyStorageKey(), JSON.stringify(saved)); } catch (e) {}
+            }
+            const steps = [
+                { n: 1, icon: '🎄', title: 'Gathering', note: 'Gặp gỡ & chia sẻ' },
+                { n: 2, icon: '🧹', title: 'Dọn Phòng 204', note: 'Hoàn thành 4 ca' },
+                { n: 3, icon: '🐩', title: 'Boss Cún Bông', note: 'Chiến thắng trận đấu' },
+                { n: 4, icon: '🎁', title: 'Đêm mở quà', note: 'Mở thiệp bí mật' }
+            ];
+            const completed = steps.filter(step => Boolean(saved[step.n])).length;
+            const bar = document.getElementById('journeyProgressBar');
+            const progressText = document.getElementById('journeyProgressText');
+            const stepRoot = document.getElementById('journeySteps');
+            const nextHint = document.getElementById('journeyNextHint');
+            if (bar) bar.style.width = `${completed * 25}%`;
+            if (progressText) progressText.textContent = `${completed}/4 chặng hoàn thành`;
+            const nextStep = steps.find(step => !saved[step.n]);
+            if (nextHint) nextHint.textContent = nextStep ? `Chặng tiếp theo: ${nextStep.title}` : '🎉 Bạn đã đi hết hành trình!';
+            const revealVisual = document.getElementById('revealGiftVisual');
+            const revealCopy = document.getElementById('revealGiftCopy');
+            if (revealVisual && saved[4]) revealVisual.textContent = '💌';
+            if (revealCopy && saved[4]) revealCopy.textContent = 'Thiệp Noel riêng của bạn đã sẵn sàng. Chúc bạn có một đêm hội thật vui!';
+            if (stepRoot) {
+                stepRoot.innerHTML = steps.map(step => {
+                    const isDone = Boolean(saved[step.n]);
+                    const isCurrent = !isDone && Number(window._currentEventPart || 1) === step.n;
+                    const unlock = getPartUnlockState(step.n);
+                    const status = isDone ? '✅ Hoàn thành' : (isCurrent ? '📍 Bạn đang ở đây' : (unlock.unlocked ? '✨ Sẵn sàng' : (unlock.mode === 'auto' && unlock.openTs ? formatShortDateBadge(unlock.openAt) : '🔒 Chờ BTC')));
+                    const tone = isDone ? 'border-emerald-300 bg-emerald-50' : (isCurrent ? 'border-amber-400 bg-amber-50 ring-2 ring-amber-200' : 'border-gray-200 bg-white');
+                    return `<button type="button" onclick="continueEventJourney(${step.n})" class="journey-step rounded-2xl border-2 ${tone} p-3 text-left shadow-sm min-h-[112px]">
+                        <span class="flex items-center justify-between"><span class="text-2xl">${step.icon}</span><span class="text-[9px] font-black text-gray-500">CHẶNG 0${step.n}</span></span>
+                        <span class="mt-2 block text-xs font-black text-gray-800">${step.title}</span>
+                        <span class="block text-[10px] text-gray-500">${step.note}</span>
+                        <span class="mt-1.5 block text-[9px] font-extrabold ${isDone ? 'text-emerald-700' : 'text-red-700'}">${status}</span>
+                    </button>`;
+                }).join('');
+            }
+            updateJourneyCountdown();
+        }
+
+        function updateJourneyCountdown() {
+            const output = document.getElementById('journeyCountdown');
+            const note = document.getElementById('journeyCountdownNote');
+            if (!output) return;
+            const part4 = getPartUnlockState(4);
+            const target = part4.openTs > 0 ? part4.openTs : new Date(2026, 11, 24, 19, 0, 0).getTime();
+            const remaining = target - Date.now();
+            if (remaining <= 0) {
+                output.textContent = part4.unlocked ? 'Đêm hội đang diễn ra!' : 'Sẵn sàng đón Noel!';
+                if (note) note.textContent = part4.unlocked ? 'Chặng cuối đã mở — đến giờ khám phá thiệp của bạn.' : 'Mốc Noel dự kiến đã tới; hãy xem thông báo mới từ BTC.';
+                return;
+            }
+            const total = Math.floor(remaining / 1000);
+            const days = Math.floor(total / 86400);
+            const hours = Math.floor((total % 86400) / 3600);
+            const minutes = Math.floor((total % 3600) / 60);
+            const seconds = total % 60;
+            const pad = value => String(value).padStart(2, '0');
+            output.textContent = `${days} ngày ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+            if (note) note.textContent = part4.openTs > 0 ? `Chặng cuối mở theo lịch BTC: ${formatVietnamDateTime(part4.openAt)}` : 'Đếm đến đêm Noel dự kiến • 24/12/2026';
+        }
+
+        function revealPrivateGift() {
+            if (!currentStudentRecord) return;
+            if (!getPartUnlockState(4).unlocked) {
+                showToast('🎁 Thiệp bí mật sẽ mở khi BTC mở Chặng 4. Hãy theo dõi lịch và thông báo nhé!', '⏳');
+                return;
+            }
+            setJourneyPartDone(4);
+            const visual = document.getElementById('revealGiftVisual');
+            const copy = document.getElementById('revealGiftCopy');
+            if (visual) {
+                visual.textContent = '💌';
+                visual.classList.remove('reveal-gift-opening');
+                void visual.offsetWidth;
+                visual.classList.add('reveal-gift-opening');
+            }
+            if (copy) copy.textContent = 'Thiệp Noel riêng của bạn đã sẵn sàng. Chúc bạn có một đêm hội thật vui!';
+            if (window._spawnCanvasBurst) window._spawnCanvasBurst(window.innerWidth / 2, window.innerHeight / 3, 48);
+            showMyPrivateWishModal();
         }
 
         // ---------------- Quản lý Lịch Mở Khóa Part 1-2-3-4 (Admin & Realtime) ----------------
@@ -3646,7 +3969,7 @@
             const secEl = document.getElementById('part2SecretStatus');
             if (secEl) {
                 secEl.textContent = ownedCount >= totalShopItems
-                    ? `🎁 Đủ ${totalShopItems}/${totalShopItems} • Mở Ngay!`
+                    ? `🎫 Đủ ${totalShopItems}/${totalShopItems} • Nhận Vé Ngay!`
                     : `Đã có ${ownedCount}/${totalShopItems} món`;
             }
 
@@ -3736,8 +4059,54 @@
                     : (p3.mode === 'auto' && p3.openTs > 0 ? `Mở lúc ${formatVietnamDateTime(p3.openAt)}` : 'Admin chưa mở khóa chặng này.');
             }
 
+            // Cập nhật trạng thái Launcher & Modal của Part 4: Phi Vụ Goldy & Xe Trượt Tuyết 204
+            const p4 = getPartUnlockState(4);
+            const p4ScoreEl = document.getElementById('part4MyScoreText');
+            const p4Wins = Math.max(0, Number(currentStudentRecord && currentStudentRecord.part4Wins) || 0);
+            const p4Best = Math.max(0, Number(currentStudentRecord && currentStudentRecord.part4Best) || 0);
+            const p4ProgEl = document.getElementById('part4RewardProgressBadge');
+            const p4BestEl = document.getElementById('part4GameBestBadge');
+            const p4LaunchBtn = document.getElementById('btnLaunchPart4Game');
+            const p4LockNote = document.getElementById('part4GameLockNote');
+            const p4ModalScore = document.getElementById('part4ModalScorePill');
+            const p4ModalReward = document.getElementById('part4ModalRewardPill');
+
+            const p4LauncherCard = document.getElementById('part4GameLauncherCard');
+            if (p4LauncherCard) p4LauncherCard.classList.toggle('hidden', !p4.unlocked);
+            if (!p4.unlocked) {
+                const p4Modal = document.getElementById('part4GameModal');
+                if (p4Modal && !p4Modal.classList.contains('hidden')) closePart4GameModal();
+            }
+
+            if (p4ScoreEl) p4ScoreEl.textContent = myScore.toLocaleString('vi-VN');
+            if (p4ProgEl) p4ProgEl.textContent = `🎲 Lượt thưởng hôm nay: ${playsToday}/${maxPlaysToday}`;
+            if (p4BestEl) p4BestEl.textContent = `🏁 Về đích: ${p4Wins} lần • Kỷ lục: ${p4Best.toLocaleString('vi-VN')}đ`;
+            if (p4ModalScore) p4ModalScore.textContent = `⭐ Điểm tích lũy: ${myScore.toLocaleString('vi-VN')} PTS`;
+            if (p4ModalReward) p4ModalReward.textContent = `🎲 Lượt hôm nay: ${playsToday}/${maxPlaysToday}`;
+
+            if (p4LaunchBtn) {
+                p4LaunchBtn.disabled = !p4.unlocked;
+                if (p4.unlocked) {
+                    p4LaunchBtn.className = 'w-full sm:w-auto px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-300 via-yellow-300 to-emerald-400 text-slate-950 shadow-lg hover:brightness-105 transition inline-flex items-center justify-center gap-2 cursor-pointer';
+                    p4LaunchBtn.innerHTML = playsToday >= maxPlaysToday
+                        ? '<span>🎯</span> <span>Làm Nhiệm Vụ Nhận Thêm Lượt (Hoặc Lái Xe Giải Trí)</span>'
+                        : `<span>🛷</span> <span>Khởi Hành Xe Trượt Tuyết (+${PART4_WIN_MIN}~${PART4_WIN_MAX} PTS)</span>`;
+                } else {
+                    p4LaunchBtn.className = 'w-full sm:w-auto px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-slate-700/80 text-slate-300 border border-slate-500/50 cursor-not-allowed inline-flex items-center justify-center gap-2 opacity-80';
+                    p4LaunchBtn.innerHTML = '<span>🔒</span> <span>Chờ Mở Khóa Part 4</span>';
+                }
+            }
+            if (p4LockNote) {
+                p4LockNote.textContent = p4.unlocked
+                    ? (playsToday >= maxPlaysToday
+                        ? `⚠️ Đã hết ${playsToday}/${maxPlaysToday} lượt thưởng hôm nay! Làm nhiệm vụ bên dưới để nhận thêm lượt (vẫn có thể chơi phá kỷ lục).`
+                        : `Còn ${maxPlaysToday - playsToday} lượt nhận thưởng (Về đích: ${PART4_WIN_MIN}–${PART4_WIN_MAX} PTS • Chưa về đích ≥1.5s/5m: ${PART4_DEFEAT_MIN}–${PART4_DEFEAT_MAX} PTS)`)
+                    : (p4.mode === 'auto' && p4.openTs > 0 ? `Mở lúc ${formatVietnamDateTime(p4.openAt)}` : 'Admin chưa mở khóa chặng này.');
+            }
+
             renderRewardShopAndInventory();
             updatePartCountdowns();
+            renderWelcomeExperience();
         }
 
         // =========================================================================
@@ -3750,6 +4119,10 @@
         const PART3_WIN_MAX = 260;
         const PART3_DEFEAT_MIN = 40;
         const PART3_DEFEAT_MAX = 70;
+        const PART4_WIN_MIN = 180;
+        const PART4_WIN_MAX = 280;
+        const PART4_DEFEAT_MIN = 40;
+        const PART4_DEFEAT_MAX = 75;
         const DAILY_CHECKIN_MIN = 50;
         const DAILY_CHECKIN_MAX = 120;
         const DONATE_BONUS_PTS = 150;
@@ -3822,13 +4195,12 @@
             { id: 'cay_thong', name: 'Cây Thông Noel 204', icon: '🎄', price: 5000, desc: 'Biểu tượng rực rỡ nhất của đại gia đình Phòng 204 mùa Giáng Sinh 2026!' }
         ];
 
-        const BTC_MYSTERY_GIFTS = [
-            { id: 'voucher_204', name: 'Voucher Đồ Uống / Trà Sữa Phòng 204', icon: '🧋', desc: '1 phần đồ uống tự chọn do Ban Tổ Chức tài trợ trong buổi Offline Phòng 204!' },
-            { id: 'blindbox_noel', name: 'Hộp Quà Hiện Vật Blindbox Giáng Sinh', icon: '🎁', desc: '1 món quà hiện vật bí ẩn đặc biệt từ Ban Tổ Chức trao tặng tại đêm hội mở quà!' },
-            { id: 'vip_pass_204', name: 'Đặc Quyền VIP Secret Santa Phòng 204', icon: '👑', desc: 'Đặc quyền ưu tiên khui quà & nhận 1 phụ kiện Giáng Sinh giới hạn từ BTC!' },
-            { id: 'sweet_box_204', name: 'Combo Socola & Thiệp Đặc Biệt BTC', icon: '🍫', desc: 'Set quà ngọt ngào kèm thiệp chúc viết tay độc quyền từ Ban Tổ Chức Phòng 204!' },
-            { id: 'lucky_star_204', name: 'Ngôi Sao May Mắn Phòng 204 (Quà Đặc Biệt)', icon: '🌟', desc: 'Phần quà hiện vật giá trị dành riêng cho nhà sưu tập hoàn thành trọn bộ 6 vật phẩm Noel!' }
-        ];
+        const BTC_TICKET_TEMPLATE = {
+            id: 'btc_full_collection_ticket',
+            name: 'Vé Xác Nhận Đã Đổi Đủ Bộ (6/6 Vật Phẩm Noel)',
+            icon: '🎫',
+            desc: 'Xác nhận bạn đã hoàn thành đủ trọn bộ vật phẩm Noel theo yêu cầu của BTC. Ban Tổ Chức sẽ tự chuẩn bị và trao quà trực tiếp cho bạn tại sự kiện (quà không cố định trước)!'
+        };
 
         function getVietnamTodayDateStr() {
             const vnNow = new Date(Date.now() + 7 * 3600 * 1000);
@@ -3936,7 +4308,7 @@
                         <span>Còn ${remPlays}/${maxPlays} lượt</span>
                     </div>
                     <div class="pt-1.5 mt-1 border-t border-white/10 text-[11px] text-amber-200/90 leading-relaxed">
-                        💡 Dùng chung cho cả <strong>Part 2: Dọn Phòng 204 (${MINIGAME_REWARD_MIN}–${MINIGAME_REWARD_MAX} PTS)</strong> &amp; <strong>Part 3: Boss Cún Bông (${PART3_WIN_MIN}–${PART3_WIN_MAX} PTS/thắng • ${PART3_DEFEAT_MIN}–${PART3_DEFEAT_MAX} PTS an ủi)</strong>.
+                        💡 Dùng chung cho <strong>Part 2: Dọn Phòng 204 (${MINIGAME_REWARD_MIN}–${MINIGAME_REWARD_MAX} PTS)</strong>, <strong>Part 3: Boss Cún Bông (${PART3_WIN_MIN}–${PART3_WIN_MAX} PTS/thắng • ${PART3_DEFEAT_MIN}–${PART3_DEFEAT_MAX} PTS an ủi)</strong> &amp; <strong>Part 4: Xe Trượt Tuyết (${PART4_WIN_MIN}–${PART4_WIN_MAX} PTS/về đích • ${PART4_DEFEAT_MIN}–${PART4_DEFEAT_MAX} PTS an ủi)</strong>.
                     </div>
                 `;
             }
@@ -4100,6 +4472,31 @@
         let _queuedPart2Progress = null;
         let _isSavingPart3Result = false;
         let _lastPart3ResultTs = 0;
+        let _isSavingPart4Result = false;
+        let _lastPart4ResultTs = 0;
+
+        function openBtcGiftsModal() {
+            if (window.AvatarGifts204 && typeof window.AvatarGifts204.openBtcGiftsShowcaseModal === 'function') {
+                window.AvatarGifts204.openBtcGiftsShowcaseModal();
+            } else {
+                switchEventPart(1);
+                switchHubTab('gifts');
+            }
+        }
+
+        function openMemberPersonalTree(mssv) {
+            const norm = normalizeMssv(mssv);
+            if (!norm) {
+                showToast('Thành viên này chưa có MSSV để mở Cây Thông Cá Nhân!', '🎄');
+                return;
+            }
+            switchEventPart(1);
+            if (window.DecorTree204 && typeof window.DecorTree204.openTreeForMssv === 'function') {
+                window.DecorTree204.openTreeForMssv(norm);
+            } else {
+                switchHubTab('tree');
+            }
+        }
 
         // MODAL DONATE CHO BAN TỔ CHỨC (TÙY TÂM 5K - 10K) & GỬI ẢNH BILL ĐỂ ADMIN XÁC NHẬN (+5 LƯỢT CHƠI & +150 PTS)
         function openBtcDonateModal() {
@@ -4492,6 +4889,8 @@
             if (p2Grid) p2Grid.innerHTML = buildCards(true);
             const p3Grid = document.getElementById('part3QuestsGrid');
             if (p3Grid) p3Grid.innerHTML = buildCards(true);
+            const p4Grid = document.getElementById('part4QuestsGrid');
+            if (p4Grid) p4Grid.innerHTML = buildCards(true);
             const shopGrid = document.getElementById('shopQuestsGrid');
             if (shopGrid) shopGrid.innerHTML = buildCards(true);
         }
@@ -4611,6 +5010,9 @@
                     } else {
                         btnHtml = `<button type="button" onclick="redeemNoelItem('${item.id}')" class="w-full py-2.5 px-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-600 border border-gray-300 font-bold text-xs transition">🔒 Thiếu ${missing.toLocaleString('vi-VN')} PTS</button>`;
                     }
+                    const equipBtnHtml = (hasIt && window.AvatarGifts204 && typeof window.AvatarGifts204.buildShopEquipButtonHtml === 'function')
+                        ? window.AvatarGifts204.buildShopEquipButtonHtml(item.id, rec)
+                        : '';
 
                     return `
                         <div class="bg-gradient-to-b from-white to-amber-50/40 rounded-2xl p-4 border-2 ${hasIt ? 'border-emerald-400' : (item.id === 'icon_204' ? 'border-rose-400 ring-2 ring-amber-200' : 'border-amber-200')} shadow-sm flex flex-col justify-between gap-3">
@@ -4626,13 +5028,20 @@
                                     <p class="text-[11px] text-gray-600 mt-1 leading-relaxed">${escapeHtml(item.desc)}</p>
                                 </div>
                             </div>
-                            ${btnHtml}
+                            <div class="space-y-1.5">
+                                ${btnHtml}
+                                ${equipBtnHtml}
+                            </div>
                         </div>
                     `;
                 }).join('');
             }
 
-            // Render Khu vực 2: Sư Đoàn Sưu Tập & Nhận Quà Bí Ẩn Từ BTC
+            if (window._currentHubTab === 'gifts' && window.AvatarGifts204 && typeof window.AvatarGifts204.renderBtcGiftsShowcase === 'function') {
+                window.AvatarGifts204.renderBtcGiftsShowcase('#btcGiftsShowcaseContainer');
+            }
+
+            // Render Khu vực 2: Sư Đoàn Sưu Tập & Vé Xác Nhận Đủ Bộ Từ BTC
             const pct = Math.round((ownedCount / totalItems) * 100);
             const progText = document.getElementById('btcCollectionProgressText');
             const progLabel = document.getElementById('btcCollectionStatusLabel');
@@ -4644,13 +5053,13 @@
 
             if (ownedCount >= totalItems) {
                 if (progLabel) {
-                    progLabel.textContent = `🟢 ĐÃ ĐỦ TRỌN BỘ ${totalItems} MÓN — SẴN SÀNG MỞ QUÀ!`;
+                    progLabel.textContent = `🟢 ĐÃ ĐỦ TRỌN BỘ ${totalItems} MÓN — SẴN SÀNG NHẬN VÉ XÁC NHẬN!`;
                     progLabel.className = 'text-emerald-300 font-black';
                 }
                 if (mysteryBtn) {
                     mysteryBtn.disabled = false;
                     mysteryBtn.className = 'w-full md:w-auto px-6 py-3.5 rounded-2xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 text-slate-950 border-2 border-white cursor-pointer hover:brightness-105 transition flex items-center justify-center gap-2 shadow-2xl animate-bounce';
-                    mysteryBtn.innerHTML = '<span>🎁</span> <span>Mở Hộp Quà Bí Ẩn Từ BTC Ngay!</span>';
+                    mysteryBtn.innerHTML = '<span>🎫</span> <span>Nhận Vé Xác Nhận Đủ Bộ Từ BTC Ngay!</span>';
                 }
             } else {
                 if (progLabel) {
@@ -4660,30 +5069,44 @@
                 if (mysteryBtn) {
                     mysteryBtn.disabled = true;
                     mysteryBtn.className = 'w-full md:w-auto px-6 py-3.5 rounded-2xl font-black text-xs sm:text-sm bg-slate-700 text-slate-300 border-2 border-slate-500 cursor-not-allowed transition flex items-center justify-center gap-2 shadow-lg';
-                    mysteryBtn.innerHTML = `<span>🔒</span> <span>Mở Hộp Quà Bí Ẩn Từ BTC (${ownedCount}/${totalItems})</span>`;
+                    mysteryBtn.innerHTML = `<span>🔒</span> <span>Cần Đủ Bộ Để Nhận Vé (${ownedCount}/${totalItems})</span>`;
                 }
             }
 
-            // Render Lịch sử đổi quà ngẫu nhiên từ BTC (lich_su_doi_qua)
+            // Render Danh sách Vé Xác Nhận Đủ Bộ Từ BTC (lich_su_doi_qua)
             const histEl = document.getElementById('btcGiftHistoryList');
             if (histEl) {
                 if (historyList.length === 0) {
-                    histEl.innerHTML = `<p class="text-indigo-300/75 italic">Chưa có lịch sử mở Hộp Quà Bí Ẩn nào. Hãy sưu tập đủ ${totalItems} vật phẩm Noel để mở hộp quà đầu tiên nhé!</p>`;
+                    histEl.innerHTML = `<p class="text-indigo-300/75 italic">Bạn chưa có Vé Xác Nhận nào. Hãy sưu tập đủ ${totalItems} vật phẩm Noel để nhận Vé Xác Nhận từ BTC nhé!</p>`;
                 } else {
-                    histEl.innerHTML = historyList.map((g, i) => `
-                        <div class="bg-white/10 border border-amber-300/40 rounded-xl p-3 flex items-center justify-between gap-3 flex-wrap">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="text-2xl shrink-0">${escapeHtml(g.icon || '🎁')}</span>
-                                <div class="min-w-0">
-                                    <p class="font-black text-amber-300 text-xs sm:text-sm truncate">#${i + 1} • ${escapeHtml(g.name || 'Quà Bí Ẩn BTC')}</p>
-                                    <p class="text-[11px] text-indigo-200">${escapeHtml(g.time || '')}</p>
+                    histEl.innerHTML = historyList.map((g, i) => {
+                        const isGiven = g && g.status === 'GIVEN';
+                        const statusPill = isGiven
+                            ? `<span class="bg-emerald-500/25 border border-emerald-300/60 text-emerald-200 font-extrabold text-[10px] px-2 py-0.5 rounded-full">✅ BTC đã trao quà</span>`
+                            : `<span class="bg-amber-400/20 border border-amber-300/50 text-amber-200 font-extrabold text-[10px] px-2 py-0.5 rounded-full">⏳ Chờ BTC trao quà</span>`;
+                        return `
+                            <div class="bg-white/10 border border-amber-300/40 rounded-xl p-3 flex items-center justify-between gap-3 flex-wrap">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="text-2xl shrink-0">${escapeHtml((g && g.icon) || '🎫')}</span>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <p class="font-black text-amber-300 text-xs sm:text-sm truncate">#${i + 1} • ${escapeHtml((g && g.name) || BTC_TICKET_TEMPLATE.name)}</p>
+                                            ${statusPill}
+                                        </div>
+                                        <p class="text-[11px] text-indigo-200">${escapeHtml((g && g.time) || '')}${isGiven && g.givenAt ? ` • Trao lúc ${escapeHtml(g.givenAt)}` : ''}</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <span class="bg-emerald-400/20 border border-emerald-300/50 text-emerald-200 font-mono font-black text-xs px-3 py-1 rounded-lg">
+                                        Mã vé: ${escapeHtml((g && g.code) || 'VE204')}
+                                    </span>
+                                    <button type="button" onclick="viewMyBtcTicket(${i})" class="bg-amber-400 hover:brightness-105 text-red-950 font-black text-[11px] px-2.5 py-1 rounded-lg shadow transition">
+                                        🎫 Xem Vé
+                                    </button>
                                 </div>
                             </div>
-                            <span class="bg-emerald-400/20 border border-emerald-300/50 text-emerald-200 font-mono font-black text-xs px-3 py-1 rounded-lg shrink-0">
-                                Mã: ${escapeHtml(g.code || 'BTC204')}
-                            </span>
-                        </div>
-                    `).join('');
+                        `;
+                    }).join('');
                 }
             }
         }
@@ -4721,11 +5144,15 @@
                 ownedList.push(item.id);
                 const mssvVal = normalizeMssv(currentStudentRecord.mssv);
                 const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
+                const nextEquipped = Array.isArray(currentStudentRecord.equipped_items)
+                    ? Array.from(new Set([...currentStudentRecord.equipped_items, item.id]))
+                    : currentStudentRecord.equipped_items;
                 const nextMeta = {
                     ...currentStudentRecord,
                     diem: newScore,
                     diem_tich_luoi: newScore,
-                    vat_pham_so_huu: ownedList
+                    vat_pham_so_huu: ownedList,
+                    ...(Array.isArray(nextEquipped) ? { equipped_items: nextEquipped } : {})
                 };
 
                 const payload = {
@@ -4748,7 +5175,7 @@
                 const newOwnedCount = NOEL_REWARD_SHOP_ITEMS.filter(it => ownedList.includes(it.id)).length;
                 const totalShopItems = NOEL_REWARD_SHOP_ITEMS.length;
                 if (newOwnedCount >= totalShopItems) {
-                    showToast(`🎉 Chúc mừng! Bạn đã sưu tập đủ ${totalShopItems}/${totalShopItems} Vật Phẩm Noel! Hãy kéo xuống bấm "Mở Hộp Quà Bí Ẩn Từ BTC" ngay!`, '🏆');
+                    showToast(`🎉 Chúc mừng! Bạn đã sưu tập đủ ${totalShopItems}/${totalShopItems} Vật Phẩm Noel! Hãy kéo xuống bấm "Nhận Vé Xác Nhận Đủ Bộ Từ BTC" ngay!`, '🎫');
                 } else {
                     showToast(`✅ Đổi thành công "${item.name}" vào Túi đồ! (Đã có ${newOwnedCount}/${totalShopItems} món)`, item.icon);
                 }
@@ -4761,42 +5188,89 @@
             }
         }
 
+        function showBtcTicketModal(entry, ownerName = '', ownerMssv = '') {
+            if (!entry) return;
+            const modal = document.getElementById('mysteryBoxResultModal');
+            const iconEl = document.getElementById('mysteryModalIcon');
+            const nameEl = document.getElementById('mysteryModalGiftName');
+            const descEl = document.getElementById('mysteryModalGiftDesc');
+            const codeEl = document.getElementById('mysteryModalGiftCode');
+            const ownerStatusEl = document.getElementById('mysteryModalTicketOwnerStatus');
+            const timeEl = document.getElementById('mysteryModalGiftTime');
+
+            const isGiven = entry.status === 'GIVEN';
+            const displayOwner = ownerName || entry.ownerName || (currentStudentRecord && currentStudentRecord.hoten) || 'Thành viên';
+            const displayMssv = ownerMssv || entry.mssv || (currentStudentRecord && normalizeMssv(currentStudentRecord.mssv)) || '';
+            const statusText = isGiven ? '✅ BTC đã trao quà' : '⏳ Hợp lệ • Chờ BTC trao quà';
+
+            if (iconEl) iconEl.textContent = entry.icon || '🎫';
+            if (nameEl) nameEl.textContent = entry.name || BTC_TICKET_TEMPLATE.name;
+            if (descEl) descEl.textContent = BTC_TICKET_TEMPLATE.desc;
+            if (codeEl) codeEl.textContent = entry.code || 'VE204';
+            if (ownerStatusEl) {
+                ownerStatusEl.textContent = `👤 ${displayOwner}${displayMssv ? ` (${displayMssv})` : ''} • ${statusText}`;
+            }
+            if (timeEl) {
+                timeEl.textContent = `Thời gian cấp vé: ${entry.time || ''}${isGiven && entry.givenAt ? ` • BTC trao lúc: ${entry.givenAt}` : ''}`;
+            }
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function viewMyBtcTicket(idx) {
+            if (!currentStudentRecord) return;
+            const historyList = Array.isArray(currentStudentRecord.lich_su_doi_qua)
+                ? currentStudentRecord.lich_su_doi_qua
+                : [];
+            const entry = historyList[idx];
+            if (!entry) return;
+            showBtcTicketModal(entry, currentStudentRecord.hoten, normalizeMssv(currentStudentRecord.mssv));
+        }
+
         async function claimBtcMysteryBox() {
             if (!currentStudentRecord || !currentStudentRecord.mssv) return;
             const ownedList = Array.isArray(currentStudentRecord.vat_pham_so_huu)
                 ? [...currentStudentRecord.vat_pham_so_huu]
                 : [];
+            const totalItems = NOEL_REWARD_SHOP_ITEMS.length;
             const hasAllItems = NOEL_REWARD_SHOP_ITEMS.every(it => ownedList.includes(it.id));
             if (!hasAllItems) {
-                showToast(`🔒 Bạn cần sưu tập đủ cả ${NOEL_REWARD_SHOP_ITEMS.length} Vật Phẩm Noel trong Cửa hàng để mở Hộp Quà Bí Ẩn Từ BTC!`, '🎁');
+                showToast(`🔒 Bạn cần sưu tập đủ cả ${totalItems} Vật Phẩm Noel theo yêu cầu của BTC để nhận Vé Xác Nhận!`, '🎫');
                 return;
             }
 
             if (_isRedeemingShopItem) return;
+            if (!confirm(`Bạn đã sưu tập đủ ${totalItems}/${totalItems} Vật Phẩm Noel!\n\nBấm OK để quy đổi 5 vật phẩm ghép vé (vẫn giữ huy hiệu 🏷️ Icon 204) thành 1 Vé Xác Nhận Đủ Bộ gửi Ban Tổ Chức trực tiếp tặng quà nhé?`)) {
+                return;
+            }
+
             _isRedeemingShopItem = true;
-            showToast('🎲 Đang kích hoạt vòng quay Hộp Quà Bí Ẩn Từ BTC...', '🎁');
+            showToast('🎫 Đang phát hành Vé Xác Nhận Đổi Đủ Bộ từ BTC...', '🎫');
 
             try {
-                const picked = BTC_MYSTERY_GIFTS[Math.floor(Math.random() * BTC_MYSTERY_GIFTS.length)];
                 const randSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
-                const giftCode = `BTC204-${ normalizeMssv(currentStudentRecord.mssv).slice(-4) }-${randSuffix}`;
+                const mssvVal = normalizeMssv(currentStudentRecord.mssv);
+                const ticketCode = `VE204-${mssvVal.slice(-4)}-${randSuffix}`;
                 const nowStr = getFormattedNowStr();
 
                 const prevHistory = Array.isArray(currentStudentRecord.lich_su_doi_qua)
                     ? [...currentStudentRecord.lich_su_doi_qua]
                     : [];
                 const newEntry = {
-                    code: giftCode,
-                    id: picked.id,
-                    name: picked.name,
-                    icon: picked.icon,
+                    type: 'COLLECTION_TICKET',
+                    code: ticketCode,
+                    id: BTC_TICKET_TEMPLATE.id,
+                    name: BTC_TICKET_TEMPLATE.name,
+                    icon: BTC_TICKET_TEMPLATE.icon,
+                    status: 'PENDING_GIFT',
+                    ownerName: currentStudentRecord.hoten || '',
+                    mssv: mssvVal,
+                    itemsCount: totalItems,
                     time: nowStr
                 };
                 prevHistory.unshift(newEntry);
 
-                // Giữ lại huy hiệu Icon 204 cho thành viên sau khi mở Hộp Quà Bí Ẩn, chỉ tiêu hao 5 vật phẩm Noel ghép hộp
+                // Giữ lại huy hiệu Icon 204 cho thành viên sau khi nhận Vé Xác Nhận, chỉ tiêu hao 5 vật phẩm ghép vé
                 const currentPts = getScoreFromRow(currentStudentRecord);
-                const mssvVal = normalizeMssv(currentStudentRecord.mssv);
                 const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
                 const nextMeta = {
                     ...currentStudentRecord,
@@ -4818,28 +5292,15 @@
                 renderPart1UserInfo(updated, allSheetRecordsCache);
                 applyEventScheduleUI();
 
-                // Hiển thị Modal chúc mừng trúng quà bí ẩn BTC
-                const modal = document.getElementById('mysteryBoxResultModal');
-                const iconEl = document.getElementById('mysteryModalIcon');
-                const nameEl = document.getElementById('mysteryModalGiftName');
-                const descEl = document.getElementById('mysteryModalGiftDesc');
-                const codeEl = document.getElementById('mysteryModalGiftCode');
-                const timeEl = document.getElementById('mysteryModalGiftTime');
-
-                if (iconEl) iconEl.textContent = picked.icon;
-                if (nameEl) nameEl.textContent = picked.name;
-                if (descEl) descEl.textContent = picked.desc;
-                if (codeEl) codeEl.textContent = giftCode;
-                if (timeEl) timeEl.textContent = `Thời gian mở: ${nowStr}`;
-                if (modal) modal.classList.remove('hidden');
+                showBtcTicketModal(newEntry, updated.hoten, mssvVal);
 
                 if (window._spawnCanvasBurst) {
                     window._spawnCanvasBurst(window.innerWidth / 2, window.innerHeight / 3, 60);
                 }
                 loadLeaderboardData(false, { fast: _hasFullFetchedOnce });
             } catch (err) {
-                console.error('Lỗi mở Hộp Quà Bí Ẩn:', err);
-                showToast('⚠️ Không thể mở Hộp Quà Bí Ẩn lúc này. Vui lòng thử lại!', '⚠️');
+                console.error('Lỗi nhận Vé Xác Nhận BTC:', err);
+                showToast('⚠️ Không thể phát hành Vé Xác Nhận lúc này. Vui lòng thử lại!', '⚠️');
             } finally {
                 _isRedeemingShopItem = false;
             }
@@ -4874,7 +5335,8 @@
             }
             if (modal) modal.classList.add('hidden');
             const p3Modal = document.getElementById('part3GameModal');
-            if (!p3Modal || p3Modal.classList.contains('hidden')) {
+            const p4Modal = document.getElementById('part4GameModal');
+            if ((!p3Modal || p3Modal.classList.contains('hidden')) && (!p4Modal || p4Modal.classList.contains('hidden'))) {
                 document.body.style.overflow = '';
             }
         }
@@ -4886,6 +5348,7 @@
             const levelCleared = Math.min(4, Math.max(0, parseInt(data.levelCleared, 10) || 0));
             const gameScore = Math.max(0, parseInt(data.gameScore, 10) || 0);
             if (levelCleared <= 0 && gameScore <= 0) return;
+            if (levelCleared >= 4) setJourneyPartDone(2);
 
             if (_isSavingPart2Progress) {
                 _queuedPart2Progress = {
@@ -5013,7 +5476,8 @@
             }
             if (modal) modal.classList.add('hidden');
             const p2Modal = document.getElementById('part2GameModal');
-            if (!p2Modal || p2Modal.classList.contains('hidden')) {
+            const p4Modal = document.getElementById('part4GameModal');
+            if ((!p2Modal || p2Modal.classList.contains('hidden')) && (!p4Modal || p4Modal.classList.contains('hidden'))) {
                 document.body.style.overflow = '';
             }
         }
@@ -5071,6 +5535,7 @@
             const isWin = (outcome === 'fight' || outcome === 'mercy');
             const isDefeat = (outcome === 'defeat');
             if (!isWin && !isDefeat) return;
+            if (isWin) setJourneyPartDone(3);
 
             const nowTs = Date.now();
             if (nowTs - _lastPart3ResultTs < 1200) return;
@@ -5211,6 +5676,237 @@
             }
         }
 
+        function openPart4GameModal() {
+            const p4 = getPartUnlockState(4);
+            if (!p4.unlocked) {
+                showToast('🔒 Mini-Game Part 4 (Phi Vụ Goldy & Xe Trượt Tuyết 204) sẽ mở theo lịch của Ban Tổ Chức!', '⏳');
+                return;
+            }
+            const modal = document.getElementById('part4GameModal');
+            const frame = document.getElementById('part4GameFrame');
+            if (!modal || !frame) return;
+            applyEventScheduleUI();
+            frame.src = 'part_4_phi_v_goldy_xe_tr_t_tuy_t_204.html?embed=1';
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePart4GameModal() {
+            const modal = document.getElementById('part4GameModal');
+            const frame = document.getElementById('part4GameFrame');
+            if (frame) {
+                frame.src = 'about:blank';
+            }
+            if (modal) modal.classList.add('hidden');
+            const p2Modal = document.getElementById('part2GameModal');
+            const p3Modal = document.getElementById('part3GameModal');
+            if ((!p2Modal || p2Modal.classList.contains('hidden')) && (!p3Modal || p3Modal.classList.contains('hidden'))) {
+                document.body.style.overflow = '';
+            }
+        }
+
+        function postPart4InitToFrame(targetWin = null) {
+            const frame = document.getElementById('part4GameFrame');
+            const win = (frame && frame.contentWindow) || targetWin;
+            if (!win) return;
+            const rec = currentStudentRecord;
+            const playsToday = getTodayMinigamePlays(rec);
+            const maxPlays = getMaxDailyMinigamePlays(rec);
+            try {
+                win.postMessage({
+                    type: 'PART4_INIT',
+                    playerName: (rec && rec.hoten) || 'Thành viên 204',
+                    mssv: (rec && rec.mssv) || '',
+                    score: rec ? getScoreFromRow(rec) : 150,
+                    playsToday: playsToday,
+                    maxPlays: maxPlays,
+                    winMin: PART4_WIN_MIN,
+                    winMax: PART4_WIN_MAX,
+                    defeatMin: PART4_DEFEAT_MIN,
+                    defeatMax: PART4_DEFEAT_MAX
+                }, '*');
+            } catch (e) {}
+        }
+
+        // LUỒNG B (PART 4): PHI VỤ GOLDY & XE TRƯỢT TUYẾT 204 (VỀ ĐÍCH 180-280 PTS, CHƯA VỀ ĐÍCH 40-75 PTS)
+        async function handlePart4GameResult(data, sourceWin = null) {
+            if (!data || typeof data !== 'object') return;
+            if (_isSavingPart4Result) return;
+
+            const frame = document.getElementById('part4GameFrame');
+            const replyWin = (frame && frame.contentWindow) || sourceWin;
+            const postReply = (payload) => {
+                if (!replyWin) return;
+                try {
+                    replyWin.postMessage({ type: 'PART4_REWARD_APPLIED', ...payload }, '*');
+                } catch (e) {}
+            };
+
+            if (!currentStudentRecord || !currentStudentRecord.mssv || !getPartUnlockState(4).unlocked) {
+                const fallbackPlays = getTodayMinigamePlays(currentStudentRecord);
+                const fallbackMax = getMaxDailyMinigamePlays(currentStudentRecord);
+                postReply({
+                    awardedPts: 0,
+                    playsToday: fallbackPlays,
+                    maxPlays: fallbackMax,
+                    newTotalScore: currentStudentRecord ? getScoreFromRow(currentStudentRecord) : 0,
+                    limitReached: true,
+                    outcome: String(data.outcome || 'defeat'),
+                    reason: 'Chặng 4 chưa mở khóa hoặc bạn chưa đăng nhập tài khoản.'
+                });
+                return;
+            }
+
+            const outcome = String(data.outcome || '').toLowerCase();
+            const isWin = (outcome === 'victory');
+            const isDefeat = (outcome === 'defeat');
+            if (!isWin && !isDefeat) return;
+
+            const nowTs = Date.now();
+            if (nowTs - _lastPart4ResultTs < 1200) return;
+            _lastPart4ResultTs = nowTs;
+
+            const gameScore = Math.max(0, parseInt(data.gameScore, 10) || 0);
+            const progressPct = Math.max(0, Math.min(100, Number(data.progressPct) || 0));
+            const distance = Math.max(0, Number(data.distance) || 0);
+            const gifts = Math.max(0, parseInt(data.gifts, 10) || 0);
+
+            const todayStr = getVietnamTodayDateStr();
+            const playsToday = getTodayMinigamePlays(currentStudentRecord);
+            const maxPlaysToday = getMaxDailyMinigamePlays(currentStudentRecord);
+            const currentScore = getScoreFromRow(currentStudentRecord);
+            const prevBest = Math.max(0, Number(currentStudentRecord.part4Best) || 0);
+            const nextBest = Math.max(prevBest, gameScore);
+
+            if (isDefeat && distance < 5 && gameScore <= 0 && progressPct <= 0) {
+                postReply({
+                    awardedPts: 0,
+                    playsToday: playsToday,
+                    maxPlays: maxPlaysToday,
+                    newTotalScore: currentScore,
+                    limitReached: false,
+                    outcome: 'defeat',
+                    reason: 'Chuyến bay quá ngắn nên chưa nhận điểm an ủi (không bị trừ lượt chơi).'
+                });
+                return;
+            }
+
+            const isCapped = (playsToday >= maxPlaysToday);
+            let earnedPts = 0;
+            let reason = '';
+
+            if (isCapped) {
+                earnedPts = 0;
+                reason = 'Đã hết lượt nhận thưởng hôm nay — hãy làm nhiệm vụ để nhận thêm lượt!';
+            } else if (isWin) {
+                const winSpan = PART4_WIN_MAX - PART4_WIN_MIN;
+                const giftBonus = Math.min(0.65, gifts * 0.04);
+                const scoreBonus = Math.min(0.35, gameScore / 4000);
+                const factor = Math.min(1, Math.max(0, giftBonus + scoreBonus));
+                earnedPts = Math.min(
+                    PART4_WIN_MAX,
+                    Math.max(PART4_WIN_MIN, Math.round(PART4_WIN_MIN + winSpan * factor))
+                );
+                reason = `Hoàn thành chặng 204m cùng Goldy (Nhặt ${gifts} quà • ${gameScore.toLocaleString('vi-VN')}đ)!`;
+            } else {
+                const defSpan = PART4_DEFEAT_MAX - PART4_DEFEAT_MIN;
+                const distFactor = Math.min(0.75, (progressPct / 100) * 0.75);
+                const scoreFactor = Math.min(0.25, gameScore / 2500);
+                const factor = Math.min(1, Math.max(0, distFactor + scoreFactor));
+                earnedPts = Math.min(
+                    PART4_DEFEAT_MAX,
+                    Math.max(PART4_DEFEAT_MIN, Math.round(PART4_DEFEAT_MIN + defSpan * factor))
+                );
+                reason = `Điểm an ủi chặng ${Math.round(distance)}m (${progressPct}% hành trình cùng Goldy)!`;
+            }
+
+            if (isCapped && !isWin && nextBest <= prevBest) {
+                postReply({
+                    awardedPts: 0,
+                    playsToday: playsToday,
+                    maxPlays: maxPlaysToday,
+                    newTotalScore: currentScore,
+                    limitReached: true,
+                    outcome: 'defeat',
+                    reason: reason
+                });
+                showToast(`⚠️ Bạn đã dùng hết ${playsToday}/${maxPlaysToday} lượt thưởng hôm nay! Hãy làm Nhiệm Vụ (Donate BTC +5 lượt, Đăng Bảng Tin +1 lượt...) để nhận thêm lượt chơi!`, '🎯');
+                return;
+            }
+
+            _isSavingPart4Result = true;
+            try {
+                const mssvVal = normalizeMssv(currentStudentRecord.mssv);
+                const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
+                const nextPlaysToday = (!isCapped && earnedPts > 0) ? (playsToday + 1) : playsToday;
+                const prevPart4Wins = Math.max(0, Number(currentStudentRecord.part4Wins) || 0);
+                const nextPart4Wins = isWin ? (prevPart4Wins + 1) : prevPart4Wins;
+                const newTotalScore = currentScore + earnedPts;
+
+                const nextMeta = {
+                    ...currentStudentRecord,
+                    diem: newTotalScore,
+                    diem_tich_luoi: newTotalScore,
+                    part4Wins: nextPart4Wins,
+                    part4Best: nextBest,
+                    ngay_choi_game_cuoi: (!isCapped && earnedPts > 0) ? todayStr : (currentStudentRecord.ngay_choi_game_cuoi || todayStr),
+                    luot_choi_hom_nay: nextPlaysToday
+                };
+
+                const payload = {
+                    "mssv": mssvVal,
+                    "hoten": formatHotenForSheet(mssvVal, currentStudentRecord.hoten),
+                    "thoigian": formatTimeForSheet(mssvVal, wishData.wishId, newTotalScore, nextMeta),
+                    "phongban": currentStudentRecord.phongban || '',
+                    "wishlist": currentStudentRecord.wishlist || '',
+                    "blacklist": currentStudentRecord.blacklist || ''
+                };
+
+                const updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                currentStudentRecord = updated;
+                renderPart1UserInfo(updated, allSheetRecordsCache);
+                applyEventScheduleUI();
+
+                postReply({
+                    awardedPts: earnedPts,
+                    playsToday: nextPlaysToday,
+                    maxPlays: maxPlaysToday,
+                    newTotalScore: newTotalScore,
+                    limitReached: isCapped,
+                    outcome: outcome,
+                    reason: reason
+                });
+
+                if (earnedPts > 0 && isWin) {
+                    showToast(`🛷 Về đích 204m cùng Goldy! Nhận +${earnedPts} PTS (Lượt hôm nay: ${nextPlaysToday}/${maxPlaysToday} • Tổng: ${newTotalScore} PTS)`, '🏆');
+                    if (window._spawnCanvasBurst) {
+                        window._spawnCanvasBurst(window.innerWidth / 2, window.innerHeight / 3, 45);
+                    }
+                } else if (earnedPts > 0 && isDefeat) {
+                    showToast(`💝 Bay được ${Math.round(distance)}m cùng Goldy! Nhận +${earnedPts} PTS điểm an ủi (Lượt hôm nay: ${nextPlaysToday}/${maxPlaysToday} • Tổng: ${newTotalScore} PTS)`, '🛷');
+                } else if (isCapped && isWin) {
+                    showToast(`🏁 Ghi nhận về đích 204m lần #${nextPart4Wins}! (Đã hết ${playsToday}/${maxPlaysToday} lượt thưởng hôm nay — làm nhiệm vụ để nhận thêm lượt!)`, '🛷');
+                } else if (nextBest > prevBest) {
+                    showToast(`🏆 Kỷ lục Xe Trượt Tuyết 204 mới: ${nextBest.toLocaleString('vi-VN')}đ!`, '🛷');
+                }
+                loadLeaderboardData(false, { fast: _hasFullFetchedOnce });
+            } catch (err) {
+                console.warn('Lỗi lưu điểm Part 4:', err.message);
+                showToast('⚠️ Không thể kết nối máy chủ để lưu điểm Part 4. Vui lòng thử lại!', '⚠️');
+                postReply({
+                    awardedPts: 0,
+                    playsToday: playsToday,
+                    maxPlays: maxPlaysToday,
+                    newTotalScore: currentScore,
+                    limitReached: false,
+                    outcome: outcome,
+                    reason: 'Không thể kết nối máy chủ để lưu điểm. Vui lòng thử lại!'
+                });
+            } finally {
+                _isSavingPart4Result = false;
+            }
+        }
+
         window.addEventListener('message', (ev) => {
             if (!ev || !ev.data || typeof ev.data !== 'object') return;
             if (ev.data.type === 'SECRET_SANTA_PART2_PROGRESS') {
@@ -5223,6 +5919,12 @@
                 handlePart3GameResult(ev.data, ev.source);
             } else if (ev.data.type === 'PART3_CLOSE') {
                 closePart3MinigameModal();
+            } else if (ev.data.type === 'PART4_READY') {
+                postPart4InitToFrame(ev.source);
+            } else if (ev.data.type === 'PART4_RESULT') {
+                handlePart4GameResult(ev.data, ev.source);
+            } else if (ev.data.type === 'PART4_CLOSE') {
+                closePart4GameModal();
             }
         });
 
@@ -5649,6 +6351,7 @@
 
         function serializeRewardStateToken(existing) {
             if (!existing) return '';
+            const hasEq = Array.isArray(existing.equipped_items);
             const stateObj = {
                 d: String(existing.ngay_diem_danh_cuoi || ''),
                 dp: parseInt(existing.lastDailyPts, 10) || 0,
@@ -5660,9 +6363,14 @@
                 hist: Array.isArray(existing.lich_su_doi_qua) ? existing.lich_su_doi_qua : [],
                 em: String(existing.email || '').trim(),
                 eb: parseInt(existing.adminBonusPlays, 10) || 0,
-                p3w: parseInt(existing.part3Wins, 10) || 0
+                p3w: parseInt(existing.part3Wins, 10) || 0,
+                p4w: parseInt(existing.part4Wins, 10) || 0,
+                p4b: parseInt(existing.part4Best, 10) || 0
             };
-            if (!stateObj.d && !stateObj.gd && !stateObj.qd && !stateObj.em && !stateObj.eb && !stateObj.p3w && stateObj.inv.length === 0 && stateObj.hist.length === 0) return '';
+            if (hasEq) {
+                stateObj.eq = existing.equipped_items;
+            }
+            if (!stateObj.d && !stateObj.gd && !stateObj.qd && !stateObj.em && !stateObj.eb && !stateObj.p3w && !stateObj.p4w && !stateObj.p4b && !hasEq && stateObj.inv.length === 0 && stateObj.hist.length === 0) return '';
             try {
                 return 'RW:' + encodeURIComponent(JSON.stringify(stateObj));
             } catch (e) {
@@ -5708,6 +6416,8 @@
             let extractedPart2Pts = parseInt(rawRow.part2Pts, 10) || 0;
             let extractedPart2Best = parseInt(rawRow.part2Best, 10) || 0;
             let extractedPart3Wins = parseInt(rawRow.part3Wins, 10) || 0;
+            let extractedPart4Wins = parseInt(rawRow.part4Wins, 10) || 0;
+            let extractedPart4Best = parseInt(rawRow.part4Best, 10) || 0;
             let extractedLastCheckinDate = String(rawRow.ngay_diem_danh_cuoi || '').trim();
             let extractedLastDailyPts = parseInt(rawRow.lastDailyPts, 10) || 0;
             let extractedLastGameDate = String(rawRow.ngay_choi_game_cuoi || '').trim();
@@ -5715,6 +6425,15 @@
             let extractedLastQuestDate = String(rawRow.ngay_nhiem_vu_cuoi || '').trim();
             let extractedQuestsToday = parseJsonArraySafe(rawRow.nhiem_vu_hom_nay);
             let extractedOwnedItems = parseJsonArraySafe(rawRow.vat_pham_so_huu);
+            let extractedEquippedItems = undefined;
+            if (Array.isArray(rawRow.equipped_items)) {
+                extractedEquippedItems = rawRow.equipped_items;
+            } else if (typeof rawRow.equipped_items === 'string' && rawRow.equipped_items.trim()) {
+                try {
+                    const parsedEq = JSON.parse(rawRow.equipped_items);
+                    if (Array.isArray(parsedEq)) extractedEquippedItems = parsedEq;
+                } catch (e) {}
+            }
             let extractedGiftHistory = parseJsonArraySafe(rawRow.lich_su_doi_qua);
             let extractedEmail = String(rawRow.email || '').trim();
             let extractedAdminBonusPlays = parseInt(rawRow.adminBonusPlays, 10) || 0;
@@ -5756,10 +6475,13 @@
                                 if (rwObj.qd) extractedLastQuestDate = String(rwObj.qd);
                                 if (Array.isArray(rwObj.qt) && extractedQuestsToday.length === 0) extractedQuestsToday = rwObj.qt;
                                 if (Array.isArray(rwObj.inv) && extractedOwnedItems.length === 0) extractedOwnedItems = rwObj.inv;
+                                if (Array.isArray(rwObj.eq) && !Array.isArray(extractedEquippedItems)) extractedEquippedItems = rwObj.eq;
                                 if (Array.isArray(rwObj.hist) && extractedGiftHistory.length === 0) extractedGiftHistory = rwObj.hist;
                                 if (rwObj.em && !extractedEmail) extractedEmail = String(rwObj.em).trim();
                                 if (rwObj.eb !== undefined) extractedAdminBonusPlays = parseInt(rwObj.eb, 10) || 0;
                                 if (rwObj.p3w !== undefined) extractedPart3Wins = parseInt(rwObj.p3w, 10) || 0;
+                                if (rwObj.p4w !== undefined) extractedPart4Wins = parseInt(rwObj.p4w, 10) || 0;
+                                if (rwObj.p4b !== undefined) extractedPart4Best = parseInt(rwObj.p4b, 10) || 0;
                             }
                         } catch (e) {}
                     } else if (/^[A-Z0-9]{3,15}$/.test(seg) && !extractedMssv) {
@@ -5790,10 +6512,13 @@
                 ngay_nhiem_vu_cuoi: extractedLastQuestDate,
                 nhiem_vu_hom_nay: extractedQuestsToday,
                 vat_pham_so_huu: extractedOwnedItems,
+                equipped_items: extractedEquippedItems,
                 lich_su_doi_qua: extractedGiftHistory,
                 part2Pts: extractedPart2Pts,
                 part2Best: extractedPart2Best,
                 part3Wins: extractedPart3Wins,
+                part4Wins: extractedPart4Wins,
+                part4Best: extractedPart4Best,
                 _rawHoten: rawRow.hoten || '',
                 _rawThoigian: rawThoigian,
                 phongban: rawRow.phongban || rawRow.selfie || '',
@@ -5824,6 +6549,7 @@
             const broadcastTempList = [];
             const feedTempList = [];
             const chatTempList = [];
+            const treeWishRawRows = [];
             let latestConfigJson = '';
             let latestConfigTs = -1;
             const configHotens = [];
@@ -5964,10 +6690,19 @@
                         _rawHoten: h,
                         _rawThoigian: t
                     });
+                } else if (h.startsWith('TREE_WISH |')) {
+                    treeWishRawRows.push(raw);
                 } else {
                     normalRows.push(raw);
                 }
             });
+
+            window._treeWishRowsRawSig = treeWishRawRows
+                .map(w => [w.hoten || '', w.thoigian || '', w.phongban || '', w.wishlist || '', w.blacklist || ''].join('|'))
+                .join(';');
+            if (window.DecorTree204 && typeof window.DecorTree204.mergeTreeWishesFromRows === 'function') {
+                window.DecorTree204.mergeTreeWishesFromRows(treeWishRawRows);
+            }
 
             _eventConfigRowCount = configHotens.length;
             _eventConfigRawHotens = Array.from(new Set(configHotens));
@@ -6027,6 +6762,11 @@
                         wishId: parsed.wishId || prev.wishId,
                         diem: Math.max(prev.diem || 0, parsed.diem || 0),
                         part3Wins: Math.max(prev.part3Wins || 0, parsed.part3Wins || 0),
+                        part4Wins: Math.max(prev.part4Wins || 0, parsed.part4Wins || 0),
+                        part4Best: Math.max(prev.part4Best || 0, parsed.part4Best || 0),
+                        equipped_items: Array.isArray(parsed.equipped_items)
+                            ? parsed.equipped_items
+                            : (Array.isArray(prev.equipped_items) ? prev.equipped_items : undefined),
                         phongban: (parsed.phongban && parsed.phongban.startsWith('data:image')) ? parsed.phongban : prev.phongban,
                         _allRawHotens: allRawHotens,
                         _allRawTimes: allRawTimes
@@ -6206,6 +6946,10 @@
         }
 
         function renderChristmasTreePyramid(uniqueList = allSheetRecordsCache, force = false) {
+            if (window.DecorTree204 && typeof window.DecorTree204.renderTreePanel === 'function') {
+                window.DecorTree204.renderTreePanel(uniqueList, force);
+                return;
+            }
             const container = document.getElementById('christmasTreePyramid');
             const countBadge = document.getElementById('treeMemberCountBadge');
             if (!container) return;
@@ -6481,7 +7225,7 @@
         window._currentHubTab = 'home';
 
         function switchHubTab(tab) {
-            const map = { home: 'Home', tree: 'Tree', feed: 'Feed', chat: 'Chat', shop: 'Shop' };
+            const map = { home: 'Home', tree: 'Tree', feed: 'Feed', chat: 'Chat', shop: 'Shop', gifts: 'Gifts' };
             Object.keys(map).forEach(k => {
                 const btn = document.getElementById('hubTab' + map[k]);
                 const panel = document.getElementById('hubPanel' + map[k]);
@@ -6512,6 +7256,10 @@
                 markFeedSeen();
             } else if (tab === 'shop') {
                 renderRewardShopAndInventory();
+            } else if (tab === 'gifts') {
+                if (window.AvatarGifts204 && typeof window.AvatarGifts204.renderBtcGiftsShowcase === 'function') {
+                    window.AvatarGifts204.renderBtcGiftsShowcase('#btcGiftsShowcaseContainer');
+                }
             }
             updateHubBadges();
             scheduleNextAutoSync();
@@ -6612,9 +7360,18 @@
                     ? m.phongban
                     : 'https://placehold.co/64x64/b91c1c/ffffff?text=' + encodeURIComponent(m.mssv || i + 1);
                 const isMe = myMssv && normalizeMssv(m.mssv) === myMssv;
+                const avatarHtml = (window.AvatarGifts204 && typeof window.AvatarGifts204.renderAvatarWithItemsHtml === 'function')
+                    ? window.AvatarGifts204.renderAvatarWithItemsHtml({
+                        src: avatar,
+                        alt: m.hoten || 'Member',
+                        record: m,
+                        sizeClass: 'w-8 h-8 shrink-0',
+                        imgClass: `rounded-full object-cover border-2 ${isMe ? 'border-amber-400' : 'border-red-300'}`
+                    })
+                    : `<img src="${avatar}" loading="lazy" class="w-8 h-8 rounded-full object-cover border-2 ${isMe ? 'border-amber-400' : 'border-red-300'} shrink-0">`;
                 return `
                     <button type="button" onclick="mentionChatMember(${i})" class="w-full flex items-center gap-2 p-1.5 rounded-xl text-left transition ${isMe ? 'bg-amber-50 border border-amber-200' : 'hover:bg-red-50'}">
-                        <img src="${avatar}" loading="lazy" class="w-8 h-8 rounded-full object-cover border-2 ${isMe ? 'border-amber-400' : 'border-red-300'} shrink-0">
+                        ${avatarHtml}
                         <div class="min-w-0">
                             <p class="text-xs font-bold text-gray-800 truncate">${escapeHtml(m.hoten || '---')}${isMe ? ' (Bạn)' : ''}</p>
                             <p class="text-[10px] text-gray-400">${escapeHtml(m.mssv || '')}</p>
@@ -6834,9 +7591,14 @@
             }
 
             const avatarByMssv = new Map();
+            const recordByMssv = new Map();
             allSheetRecordsCache.forEach(u => {
-                if (u.mssv && u.phongban && u.phongban.startsWith('data:image')) {
-                    avatarByMssv.set(normalizeMssv(u.mssv), u.phongban);
+                const normM = normalizeMssv(u.mssv);
+                if (normM) {
+                    recordByMssv.set(normM, u);
+                    if (u.phongban && u.phongban.startsWith('data:image')) {
+                        avatarByMssv.set(normM, u.phongban);
+                    }
                 }
             });
 
@@ -6844,8 +7606,10 @@
                 ? ('@' + currentStudentRecord.hoten).toLowerCase() : '';
 
             box.innerHTML = publicChatMessages.map((msg, idx) => {
-                const isMe = currentStudentRecord && normalizeMssv(currentStudentRecord.mssv) === normalizeMssv(msg.mssv);
-                const avatar = avatarByMssv.get(normalizeMssv(msg.mssv))
+                const normMsgMssv = normalizeMssv(msg.mssv);
+                const isMe = currentStudentRecord && normalizeMssv(currentStudentRecord.mssv) === normMsgMssv;
+                const senderRec = recordByMssv.get(normMsgMssv) || null;
+                const avatar = avatarByMssv.get(normMsgMssv)
                     || ('https://placehold.co/64x64/b91c1c/ffffff?text=' + encodeURIComponent(msg.mssv || 'U'));
                 const sendingTag = msg._optimistic ? '<span class="text-[9px] text-amber-600 font-bold">⏳ Đang gửi...</span>' : '';
                 const badge204 = hasUserIcon204(msg.mssv)
@@ -6868,9 +7632,18 @@
                         </div>
                     `;
                 } else {
+                    const senderAvatarHtml = (window.AvatarGifts204 && typeof window.AvatarGifts204.renderAvatarWithItemsHtml === 'function')
+                        ? window.AvatarGifts204.renderAvatarWithItemsHtml({
+                            src: avatar,
+                            alt: msg.authorName || 'Member',
+                            record: senderRec,
+                            sizeClass: 'w-8 h-8 shrink-0 mt-1',
+                            imgClass: 'rounded-full object-cover border border-red-400'
+                        })
+                        : `<img src="${avatar}" decoding="async" class="w-8 h-8 rounded-full object-cover border border-red-400 shrink-0 mt-1">`;
                     return `
                         <div class="flex items-start gap-2">
-                            <img src="${avatar}" decoding="async" class="w-8 h-8 rounded-full object-cover border border-red-400 shrink-0 mt-1">
+                            ${senderAvatarHtml}
                             <div class="flex flex-col items-start max-w-[82%]">
                                 <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
                                     <span class="text-[11px] font-extrabold text-gray-800">${escapeHtml(msg.authorName)}</span>
@@ -7022,19 +7795,35 @@
             }
 
             const avatarByMssv = new Map();
+            const recordByMssv = new Map();
             allSheetRecordsCache.forEach(u => {
-                if (u.mssv && u.phongban && u.phongban.startsWith('data:image')) {
-                    avatarByMssv.set(normalizeMssv(u.mssv), u.phongban);
+                const normM = normalizeMssv(u.mssv);
+                if (normM) {
+                    recordByMssv.set(normM, u);
+                    if (u.phongban && u.phongban.startsWith('data:image')) {
+                        avatarByMssv.set(normM, u.phongban);
+                    }
                 }
             });
 
             const myMssv = currentStudentRecord ? normalizeMssv(currentStudentRecord.mssv) : '';
 
             container.innerHTML = publicFeedPosts.map((post, idx) => {
-                const authorAvatar = avatarByMssv.get(normalizeMssv(post.mssv))
+                const normPostMssv = normalizeMssv(post.mssv);
+                const authorRec = recordByMssv.get(normPostMssv) || null;
+                const authorAvatar = avatarByMssv.get(normPostMssv)
                     || ('https://placehold.co/80x80/b91c1c/ffffff?text=' + encodeURIComponent(post.mssv || 'Santa'));
+                const authorAvatarHtml = (window.AvatarGifts204 && typeof window.AvatarGifts204.renderAvatarWithItemsHtml === 'function')
+                    ? window.AvatarGifts204.renderAvatarWithItemsHtml({
+                        src: authorAvatar,
+                        alt: post.authorName || 'Santa',
+                        record: authorRec,
+                        sizeClass: 'w-10 h-10 shrink-0',
+                        imgClass: 'rounded-full object-cover border-2 border-red-500'
+                    })
+                    : `<img src="${authorAvatar}" decoding="async" class="w-10 h-10 rounded-full object-cover border-2 border-red-500 shrink-0">`;
                 const hasPostImg = post.image && post.image.startsWith('data:image');
-                const isMyPost = myMssv && myMssv === normalizeMssv(post.mssv);
+                const isMyPost = myMssv && myMssv === normPostMssv;
                 const likers = Array.isArray(post.likedBy) ? post.likedBy : [];
                 const iLiked = Boolean(myMssv && likers.some(u => normalizeMssv(u.m) === myMssv));
                 const totalLikes = post.likes || 0;
@@ -7052,12 +7841,13 @@
                     <div class="bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden break-inside-avoid mb-4 hover:shadow-xl transition ${post._optimistic ? 'opacity-90 ring-2 ring-amber-300' : ''}">
                         <div class="p-3.5 flex items-center justify-between gap-2 border-b border-gray-100">
                             <div class="flex items-center gap-2.5 min-w-0">
-                                <img src="${authorAvatar}" decoding="async" class="w-10 h-10 rounded-full object-cover border-2 border-red-500 shrink-0">
+                                ${authorAvatarHtml}
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <span class="font-extrabold text-gray-800 text-xs sm:text-sm truncate">${escapeHtml(post.authorName)}</span>
                                         ${hasUserIcon204(post.mssv) ? '<span class="bg-gradient-to-r from-amber-400 to-yellow-300 text-red-950 border border-amber-500 text-[10px] font-black px-2 py-0.5 rounded-full">🏷️ ICON 204</span>' : ''}
                                         <span class="bg-red-50 text-red-700 border border-red-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${escapeHtml(post.mssv || '')}</span>
+                                        ${normPostMssv ? `<button type="button" onclick="openMemberPersonalTree('${escapeHtml(normPostMssv)}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full transition" title="Xem &amp; treo lời chúc lên cây của ${escapeHtml(post.authorName)}">🎄 Xem cây</button>` : ''}
                                     </div>
                                     <p class="text-[10px] text-gray-400">${post._optimistic ? '⏳ Đang đồng bộ...' : escapeHtml(post.thoigian)}</p>
                                 </div>
@@ -7289,9 +8079,19 @@
                 _lastFeedSig = sigs.feedSig;
                 _lastChatSig = sigs.chatSig;
                 _lastCfgSig = sigs.cfgSig;
+                _lastTreeWishSig = sigs.treeWishSig;
                 setTimeout(() => checkAndTriggerDailyCheckin(false), 650);
             } else {
                 loadLeaderboardData(true);
+            }
+            if (window._pendingDeepTreeMssv) {
+                const deepTarget = window._pendingDeepTreeMssv;
+                window._pendingDeepTreeMssv = '';
+                setTimeout(() => {
+                    if (window.DecorTree204 && typeof window.DecorTree204.openTreeForMssv === 'function') {
+                        window.DecorTree204.openTreeForMssv(deepTarget);
+                    }
+                }, 140);
             }
         }
 
@@ -7301,10 +8101,14 @@
                 : 'https://placehold.co/300x300/8b0000/ffffff?text=' + encodeURIComponent(record.mssv || 'Santa');
 
             document.getElementById('hubHeaderAvatar').src = validImg;
+            if (window.AvatarGifts204 && typeof window.AvatarGifts204.syncHeaderAvatarOverlay === 'function') {
+                window.AvatarGifts204.syncHeaderAvatarOverlay(record);
+            }
             document.getElementById('feedComposerAvatar').src = validImg;
             document.getElementById('hubHeaderName').textContent = record.hoten || 'Thành viên';
             document.getElementById('hubHeaderMssv').textContent = record.mssv || '---';
             document.getElementById('hubHeaderScore').textContent = getScoreFromRow(record);
+            renderWelcomeExperience();
 
             const wishData = buildUniqueWishData(record, listForWish);
             document.getElementById('bannerWishBadge').textContent = `🔒 ${wishData.serial} • ${wishData.charm}`;
@@ -7409,6 +8213,7 @@
                     } else if (typeof updatePartCountdowns === 'function') {
                         updatePartCountdowns();
                     }
+                    updateJourneyCountdown();
                 }
             }, 1000);
         }
@@ -7447,7 +8252,8 @@
         function buildSyncSignatures(uniqueList) {
             const usersSig = (uniqueList || []).map(r => {
                 const pb = String(r.phongban || '');
-                return [r.mssv, r.hoten, pb.length, pb.slice(0, 16), pb.slice(-16), r.wishlist, r.blacklist, r.diadiem, r.nguoitang, r.thoigian].join('|');
+                const eq = Array.isArray(r.equipped_items) ? r.equipped_items.join(',') : '';
+                return [r.mssv, r.hoten, pb.length, pb.slice(0, 16), pb.slice(-16), r.wishlist, r.blacklist, r.diadiem, r.nguoitang, r.thoigian, eq].join('|');
             }).join(';');
             const checkinSig = Array.from(giftCheckinMap.entries())
                 .sort((a, b) => a[0].localeCompare(b[0]))
@@ -7472,11 +8278,22 @@
                 return [b.broadcastId, b.thoigian, b.badgeType, b.title, b.message].join('|');
             }).join(';');
             const cfgSig = JSON.stringify(eventScheduleConfig);
-            return { usersSig, checkinSig, donateSig, broadcastSig, feedSig, chatSig, cfgSig };
+            const treeWishSig = String(window._treeWishRowsRawSig || '') + '||' + ((window.DecorTree204 && typeof window.DecorTree204.getWishesForMssv === 'function')
+                ? (uniqueList || []).map(r => {
+                    const ws = window.DecorTree204.getWishesForMssv(r.mssv);
+                    return (r.mssv || '') + ':' + ws.map(w => w.wishId + ':' + (w._optimistic ? 1 : 0)).join(',');
+                }).join(';')
+                : '');
+            return { usersSig, checkinSig, donateSig, broadcastSig, feedSig, chatSig, cfgSig, treeWishSig };
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             refreshDbEngineBadge();
+            let deepTreeMssv = '';
+            try {
+                deepTreeMssv = normalizeMssv(new URLSearchParams(window.location.search).get('tree') || '');
+                if (deepTreeMssv) window._pendingDeepTreeMssv = deepTreeMssv;
+            } catch (e) {}
             try {
                 const cachedRows = getLocalCachedRows();
                 if (cachedRows && cachedRows.length > 0) {
@@ -7533,6 +8350,7 @@
                 const feedChanged = sigs.feedSig !== _lastFeedSig;
                 const chatChanged = sigs.chatSig !== _lastChatSig;
                 const cfgChanged = sigs.cfgSig !== _lastCfgSig;
+                const treeWishChanged = sigs.treeWishSig !== _lastTreeWishSig;
 
                 if (currentStudentRecord && currentStudentRecord.mssv) {
                     const freshMe = uniqueList.find(r => normalizeMssv(r.mssv) === normalizeMssv(currentStudentRecord.mssv));
@@ -7553,6 +8371,8 @@
                 }
                 if (usersChanged) {
                     renderLeaderboard(uniqueList);
+                }
+                if (usersChanged || treeWishChanged) {
                     renderChristmasTreePyramid(uniqueList);
                 }
                 if (checkinChanged || usersChanged) {
@@ -7575,6 +8395,7 @@
                 _lastFeedSig = sigs.feedSig;
                 _lastChatSig = sigs.chatSig;
                 _lastCfgSig = sigs.cfgSig;
+                _lastTreeWishSig = sigs.treeWishSig;
             } catch (err) {
                 console.warn('Lỗi đồng bộ dữ liệu:', err.message);
                 const cached = getLocalCachedRows();
@@ -7613,12 +8434,21 @@
                     ? item.phongban
                     : 'https://placehold.co/120x120/8b0000/ffffff?text=' + encodeURIComponent(item.mssv || rank);
                 const isMe = currentStudentRecord && normalizeMssv(currentStudentRecord.mssv) === normalizeMssv(item.mssv);
+                const podiumAvatarHtml = (window.AvatarGifts204 && typeof window.AvatarGifts204.renderAvatarWithItemsHtml === 'function')
+                    ? window.AvatarGifts204.renderAvatarWithItemsHtml({
+                        src: avatar,
+                        alt: item.hoten || 'Member',
+                        record: item,
+                        sizeClass: 'w-11 h-11 sm:w-14 sm:h-14',
+                        imgClass: `rounded-full object-cover border-2 ${rank === 1 ? 'border-yellow-400 ring-2 ring-yellow-300' : 'border-white'} shadow-md`
+                    })
+                    : `<img src="${avatar}" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full object-cover border-2 ${rank === 1 ? 'border-yellow-400 ring-2 ring-yellow-300' : 'border-white'} shadow-md">`;
 
                 return `
                     <div class="flex flex-col items-center">
                         <div class="relative mb-1">
-                            <img src="${avatar}" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full object-cover border-2 ${rank === 1 ? 'border-yellow-400 ring-2 ring-yellow-300' : 'border-white'} shadow-md">
-                            <span class="absolute -bottom-1 -right-1 text-sm sm:text-base">${medal}</span>
+                            ${podiumAvatarHtml}
+                            <span class="absolute -bottom-1 -right-1 text-sm sm:text-base z-10">${medal}</span>
                         </div>
                         <p class="text-[11px] sm:text-xs font-extrabold text-gray-800 truncate max-w-[85px] sm:max-w-[120px]">${escapeHtml(item.hoten || '---')}</p>
                         <span class="text-[10px] font-bold text-red-700">${escapeHtml(item.mssv || 'Chưa gán')}</span>
@@ -7643,17 +8473,27 @@
                     ? item.phongban
                     : 'https://placehold.co/80x80/8b0000/ffffff?text=' + encodeURIComponent(item.mssv || rank);
                 const isMe = currentStudentRecord && normalizeMssv(currentStudentRecord.mssv) === normalizeMssv(item.mssv);
+                const rowAvatarHtml = (window.AvatarGifts204 && typeof window.AvatarGifts204.renderAvatarWithItemsHtml === 'function')
+                    ? window.AvatarGifts204.renderAvatarWithItemsHtml({
+                        src: avatar,
+                        alt: item.hoten || 'Member',
+                        record: item,
+                        sizeClass: 'w-8 h-8 sm:w-9 sm:h-9 shrink-0',
+                        imgClass: 'rounded-full object-cover border border-gray-300'
+                    })
+                    : `<img src="${avatar}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border border-gray-300 shrink-0">`;
 
                 return `
                     <tr class="${isMe ? 'bg-amber-50/90 font-semibold' : 'hover:bg-gray-50'} transition">
                         <td class="p-2.5 sm:p-3 text-center font-extrabold text-gray-700 whitespace-nowrap">${badge}</td>
                         <td class="p-2.5 sm:p-3">
                             <div class="flex items-center gap-2">
-                                <img src="${avatar}" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border border-gray-300 shrink-0">
+                                ${rowAvatarHtml}
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <span class="font-bold text-gray-800 block truncate max-w-[110px] sm:max-w-none">${escapeHtml(item.hoten || '---')}</span>
                                         ${hasUserIcon204(item) ? '<span class="text-[9px] bg-gradient-to-r from-amber-400 to-yellow-300 text-red-950 px-1.5 py-0.5 rounded-full font-black border border-amber-500">🏷️ 204</span>' : ''}
+                                        ${item.mssv ? `<button type="button" onclick="openMemberPersonalTree('${escapeHtml(item.mssv)}')" class="text-[9px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full font-bold border border-emerald-200 transition whitespace-nowrap" title="Mở Cây Thông Cá Nhân của ${escapeHtml(item.hoten || item.mssv)}">🎄 Xem cây</button>` : ''}
                                     </div>
                                     ${isMe ? '<span class="text-[9px] bg-red-600 text-white px-1.5 py-0.5 rounded-full font-bold">Bạn</span>' : ''}
                                 </div>
@@ -8094,16 +8934,7 @@
                                     <span>🎲</span> <span>Còn ${remPlays}/${maxPlays} lượt (Đã chơi: ${usedPlays})</span>
                                 </button>
                             </div>
-                            ${(() => {
-                                const inv = Array.isArray(row.vat_pham_so_huu) ? row.vat_pham_so_huu : [];
-                                const hist = Array.isArray(row.lich_su_doi_qua) ? row.lich_su_doi_qua : [];
-                                const icons = NOEL_REWARD_SHOP_ITEMS.filter(it => inv.includes(it.id)).map(it => it.icon).join('');
-                                const totalShop = NOEL_REWARD_SHOP_ITEMS.length;
-                                let sub = '';
-                                if (icons) sub += `<div class="text-[11px] mt-1" title="Túi đồ Noel (${inv.length}/${totalShop})">🎒 ${icons} <span class="text-[10px] font-bold text-gray-500">(${inv.length}/${totalShop})</span></div>`;
-                                if (hist.length > 0) sub += `<div class="text-[10px] mt-0.5 font-extrabold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full" title="${escapeHtml(hist.map(h => (h.code || '') + ': ' + (h.name || '')).join(' | '))}">🎁 Quà BTC: ${escapeHtml(hist[0].code || 'Đã nhận')}</div>`;
-                                return sub;
-                            })()}
+                            ${buildAdminTicketBadgeHtml(row, index)}
                         </td>
                         <td class="p-3">${checkinCellHtml}</td>
                         <td class="p-3 text-gray-700 whitespace-pre-line text-xs">${wishDisplay}</td>
@@ -8175,6 +9006,7 @@
                             </button>
                         </div>
                         ${mobileCheckinHtml}
+                        ${buildAdminTicketBadgeHtml(row, index)}
                         <div class="grid grid-cols-2 gap-2 text-xs">
                             <div class="bg-green-50 p-2 rounded-lg border border-green-100">
                                 <span class="font-bold text-green-800 block text-[11px]">🎁 Wishlist:</span>
@@ -8477,6 +9309,73 @@
                 await fetchAdminData();
             } catch (err) {
                 alert('Không thể cập nhật lượt chơi. Vui lòng thử lại!');
+            }
+        }
+
+        function buildAdminTicketBadgeHtml(row, index) {
+            const inv = Array.isArray(row && row.vat_pham_so_huu) ? row.vat_pham_so_huu : [];
+            const hist = Array.isArray(row && row.lich_su_doi_qua) ? row.lich_su_doi_qua : [];
+            const icons = NOEL_REWARD_SHOP_ITEMS.filter(it => inv.includes(it.id)).map(it => it.icon).join('');
+            const totalShop = NOEL_REWARD_SHOP_ITEMS.length;
+            let sub = '';
+            if (icons) {
+                sub += `<div class="text-[11px] mt-1" title="Túi đồ Noel (${inv.length}/${totalShop})">🎒 ${icons} <span class="text-[10px] font-bold text-gray-500">(${inv.length}/${totalShop})</span></div>`;
+            }
+            if (hist.length > 0) {
+                const latest = hist[0] || {};
+                const isGiven = latest.status === 'GIVEN';
+                const tooltip = hist.map(h => `${h.code || ''}: ${h.name || ''} (${h.status === 'GIVEN' ? 'Đã trao quà' : 'Chờ BTC trao'})`).join(' | ');
+                sub += `<div class="mt-1"><button type="button" onclick="toggleLatestBtcTicketByIndex(${index})" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border transition ${isGiven ? 'text-emerald-800 bg-emerald-100 border-emerald-300 hover:bg-emerald-200' : 'text-purple-800 bg-purple-100 border-purple-300 hover:bg-purple-200'}" title="${escapeHtml(tooltip)} — Bấm để đổi trạng thái Đã Trao Quà">${isGiven ? '✅' : '🎫'} Vé ${escapeHtml(latest.code || 'VE204')}: ${isGiven ? 'BTC đã trao quà' : 'Chờ BTC tặng quà'}</button></div>`;
+            }
+            return sub;
+        }
+
+        async function toggleLatestBtcTicketByIndex(idx) {
+            const list = window._currentFilteredAdminList || adminAllRecords;
+            const row = list[idx];
+            if (!row) return;
+
+            const hist = Array.isArray(row.lich_su_doi_qua) ? row.lich_su_doi_qua.map(x => ({ ...x })) : [];
+            if (hist.length === 0) return;
+
+            const latest = hist[0];
+            const willMarkGiven = latest.status !== 'GIVEN';
+            const msg = willMarkGiven
+                ? `Xác nhận BTC đã tặng quà cho "${row.hoten}" (${row.mssv || ''}) với mã vé ${latest.code || ''}?`
+                : `Chuyển lại trạng thái Vé ${latest.code || ''} của "${row.hoten}" thành "Chờ BTC tặng quà"?`;
+            if (!confirm(msg)) return;
+
+            latest.status = willMarkGiven ? 'GIVEN' : 'PENDING_GIFT';
+            if (willMarkGiven) {
+                latest.givenAt = getFormattedNowStr();
+            } else {
+                delete latest.givenAt;
+            }
+
+            const scoreVal = getScoreFromRow(row);
+            const wishData = buildUniqueWishData(row, adminAllRecords);
+            const nextMeta = { ...row, lich_su_doi_qua: hist };
+
+            const payload = {
+                "mssv": row.mssv || '',
+                "email": row.email || '',
+                "hoten": formatHotenForSheet(row.mssv, row.hoten),
+                "thoigian": formatTimeForSheet(row.mssv, wishData.wishId, scoreVal, nextMeta),
+                "phongban": row.phongban || '',
+                "wishlist": row.wishlist || '',
+                "blacklist": row.blacklist || ''
+            };
+
+            showToast(`⏳ Đang cập nhật trạng thái Vé ${latest.code || ''}...`, '🎫');
+            try {
+                const updated = await saveOrUpdateStudentToSheet(payload, row);
+                if (currentStudentRecord && normalizeMssv(currentStudentRecord.mssv) === normalizeMssv(row.mssv)) {
+                    currentStudentRecord = updated;
+                }
+                showToast(willMarkGiven ? `✅ Đã xác nhận BTC đã trao quà cho ${row.hoten}!` : `🔄 Đã cập nhật lại trạng thái vé ${latest.code || ''}.`, '🎁');
+                await fetchAdminData();
+            } catch (err) {
+                alert('Không thể cập nhật trạng thái Vé. Vui lòng thử lại!');
             }
         }
 
