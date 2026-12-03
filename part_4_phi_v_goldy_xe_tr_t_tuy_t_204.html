@@ -1,0 +1,3680 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>PART 4: Phi Vụ Goldy & Xe Trượt Tuyết 204</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           PHONG CÁCH GIÁNG SINH ĐÊM 24/12 × PHÒNG 204
+           ========================================================= */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: none;
+            font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(180deg, #071226 0%, #10254a 52%, #1d2d57 100%);
+            color: #ffffff;
+        }
+
+        /* Khung cửa xanh ngọc Phòng 204 ở hai mép màn hình */
+        .door-frame-left,
+        .door-frame-right {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 7px;
+            z-index: 40;
+            background: linear-gradient(180deg, #1b9b93 0%, #147a74 50%, #0d5450 100%);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 0 12px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+        .door-frame-left { left: 0; border-right: 2px solid #093b38; }
+        .door-frame-right { right: 0; border-left: 2px solid #093b38; }
+
+        /* Biển hiệu xanh bo tròn Phòng 204 */
+        .sign-204 {
+            background: linear-gradient(180deg, #1a8cff 0%, #0066cc 100%);
+            border: 2px solid #ffffff;
+            border-radius: 9999px;
+            box-shadow: 0 3px 10px rgba(0, 102, 204, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            color: #ffffff;
+            font-weight: 900;
+        }
+
+        /* Khung kính đêm Noel 204 */
+        .panel-noel {
+            background: linear-gradient(180deg, rgba(13, 28, 56, 0.92) 0%, rgba(11, 20, 42, 0.96) 100%);
+            border: 2px solid rgba(251, 191, 36, 0.72);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+
+        /* 3 Khẩu hiệu tường Phòng 204 */
+        .slogan-blue  { background: #1d6fe2; border: 1px solid rgba(255,255,255,0.65); }
+        .slogan-red   { background: #dc3522; border: 1px solid rgba(255,255,255,0.65); }
+        .slogan-green { background: #169c4b; border: 1px solid rgba(255,255,255,0.65); }
+
+        /* Dây đèn Giáng sinh nhấp nháy đầu khung */
+        .xmas-lights {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 100%;
+            padding: 2px 6px;
+        }
+        .bulb {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: bulbBlink 1.4s ease-in-out infinite alternate;
+        }
+        .bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation-delay: 0s; }
+        .bulb:nth-child(4n+2) { background: #facc15; box-shadow: 0 0 8px #facc15; animation-delay: 0.35s; }
+        .bulb:nth-child(4n+3) { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation-delay: 0.7s; }
+        .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 1.05s; }
+
+        @keyframes bulbBlink {
+            0% { opacity: 0.45; transform: scale(0.85); }
+            100% { opacity: 1; transform: scale(1.18); }
+        }
+
+        /* Khung bầu trời Canvas */
+        .sky-shell {
+            position: relative;
+            border-radius: 18px;
+            border: 2.5px solid #fbbf24;
+            box-shadow: 0 0 0 2px #147a74, 0 12px 28px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            background: #08162e;
+        }
+
+        /* Cần gạt ảo 360° siêu nhạy cho Xe Trượt Tuyết */
+        .joystick-hit-zone {
+            width: 132px;
+            height: 112px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            touch-action: none;
+            cursor: pointer;
+        }
+
+        .joystick-base {
+            width: 98px;
+            height: 98px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, rgba(220, 38, 38, 0.28), rgba(9, 20, 42, 0.94));
+            border: 2.5px solid #fbbf24;
+            box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.75), 0 4px 14px rgba(0, 0, 0, 0.5);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .joystick-knob {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #ff6b6b 0%, #dc2626 65%, #991b1b 100%);
+            border: 2.5px solid #fef08a;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            position: relative;
+            z-index: 3;
+            will-change: transform;
+        }
+
+        .joystick-knob.spring-back {
+            transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Nút Lên/Xuống thay thế */
+        .ud-btn {
+            width: 92px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);
+            border: 2px solid #93c5fd;
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 13px;
+            box-shadow: 0 3px 0 #172554;
+            touch-action: none;
+        }
+        .ud-btn:active, .ud-btn.pressed {
+            transform: translateY(2px);
+            background: #f59e0b;
+            border-color: #fef08a;
+            color: #111;
+            box-shadow: 0 1px 0 #78350f;
+        }
+
+        /* Nút Bay Lên & Turbo bên ngón cái phải */
+        .btn-fly-hold {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+            border: 2.5px solid #fef08a;
+            box-shadow: 0 4px 0 #7f1d1d, 0 6px 16px rgba(239, 68, 68, 0.4);
+            color: #ffffff;
+            touch-action: none;
+        }
+        .btn-fly-hold:active, .btn-fly-hold.pressed {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #7f1d1d;
+            filter: brightness(1.15);
+        }
+
+        .btn-turbo {
+            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+            border: 2px solid #fef9c3;
+            box-shadow: 0 3px 0 #92400e;
+            color: #1c1000;
+            touch-action: none;
+        }
+        .btn-turbo:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #92400e;
+        }
+        .btn-turbo.cooldown {
+            background: linear-gradient(180deg, #475569 0%, #334155 100%);
+            border-color: #94a3b8;
+            box-shadow: 0 2px 0 #1e293b;
+            color: #cbd5e1;
+        }
+
+        /* Hiệu ứng Hộp Quà Bí Ẩn chốt hạ Part 4 */
+        @keyframes giftWobble {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-7deg) scale(1.06); }
+            40% { transform: rotate(7deg) scale(1.08); }
+            60% { transform: rotate(-5deg) scale(1.04); }
+            80% { transform: rotate(5deg) scale(1.06); }
+        }
+        .gift-wobble {
+            animation: giftWobble 1.2s ease-in-out infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 2.2s ease-in-out infinite;
+        }
+
+        /* Hiệu ứng rung cảnh báo & chấm tiến độ trong Storyline Cutscene */
+        @keyframes storyShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-5px, 2px); }
+            40% { transform: translate(5px, -2px); }
+            60% { transform: translate(-4px, -1px); }
+            80% { transform: translate(4px, 1px); }
+        }
+        .story-shake {
+            animation: storyShake 0.42s ease-in-out;
+        }
+
+        .story-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.25);
+            transition: all 0.25s ease;
+        }
+        .story-dot.active {
+            width: 24px;
+            background: #fbbf24;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+        }
+        .story-dot.done {
+            background: #34d399;
+        }
+
+        /* Hiệu ứng chuyển động mượt cho tranh minh họa SVG trong Storyline */
+        @keyframes svgFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes svgPulse {
+            0%, 100% { opacity: 0.72; }
+            50% { opacity: 1; }
+        }
+        @keyframes svgWindShift {
+            0% { transform: translateX(10px); opacity: 0.2; }
+            50% { opacity: 0.95; }
+            100% { transform: translateX(-18px); opacity: 0.2; }
+        }
+        .svg-float { animation: svgFloat 2.4s ease-in-out infinite; }
+        .svg-pulse { animation: svgPulse 1.5s ease-in-out infinite; }
+        .svg-wind  { animation: svgWindShift 1.6s linear infinite; }
+
+        .ui-icon-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            vertical-align: -4px;
+            margin-right: 2px;
+        }
+
+        /* Toast thông báo (Không dùng alert) */
+        #toastBox {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            z-index: 120;
+            transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.25s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+        #toastBox.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- KHUNG CỬA XANH NGỌC PHÒNG 204 -->
+    <div class="door-frame-left"></div>
+    <div class="door-frame-right"></div>
+
+    <!-- THÔNG BÁO TOAST -->
+    <div id="toastBox" class="px-4 py-2 rounded-full bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xl border-2 border-white whitespace-nowrap">
+        Thông báo Noel 204
+    </div>
+
+    <!-- =========================================================
+         MÀN HÌNH 1: MỞ ĐẦU PART 4 - CỐT TRUYỆN ĐÊM 24/12
+         ========================================================= -->
+    <div id="startScreen" class="fixed inset-0 z-20 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="panel-noel my-auto w-full max-w-md rounded-3xl p-4 sm:p-5 text-center relative overflow-hidden">
+            <!-- Dây đèn Noel -->
+            <div class="xmas-lights mb-2">
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+            </div>
+
+            <!-- Thanh hành trình 4 Part -->
+            <div class="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] font-extrabold mb-3">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200">P1 ĐK ✓</span>
+                <span class="text-slate-500">→</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200">P2 Dọn ✓</span>
+                <span class="text-slate-500">→</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200">P3 Goldy ✓</span>
+                <span class="text-slate-500">→</span>
+                <span class="px-2 py-0.5 rounded-full bg-red-500 border border-amber-200 text-white shadow animate-pulse">P4 NOEL 🛷</span>
+            </div>
+
+            <!-- Tiêu đề chính -->
+            <div class="flex items-center justify-center gap-2 mb-2">
+                <span class="sign-204 px-3 py-0.5 text-xs">🚪 Phòng 204</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-red-600/80 border border-amber-300 text-amber-200 text-[11px] font-black">
+                    🎄 PART CUỐI • 24/12
+                </span>
+            </div>
+
+            <!-- Hướng dẫn nhanh (dùng icon SVG sắc nét đồng bộ với trong game) -->
+            <div class="grid grid-cols-2 gap-1.5 text-left text-[11px] mb-3.5">
+                <div class="bg-emerald-950/60 border border-emerald-400/40 rounded-xl p-2 space-y-1">
+                    <div class="font-extrabold text-emerald-300">✨ Vật phẩm cần gom</div>
+                    <div class="text-emerald-50 flex items-center gap-1">
+                        <span class="ui-icon-badge"><svg viewBox="0 0 24 24" class="w-4 h-4"><rect x="3" y="8" width="18" height="13" rx="2.5" fill="#ef4444" stroke="#fff" stroke-width="1.8"/><rect x="10" y="8" width="4" height="13" fill="#fde047"/><rect x="3" y="12.5" width="18" height="3.2" fill="#fde047"/><path d="M12 8 C8 2 4 6 8 8 M12 8 C16 2 20 6 16 8" fill="none" stroke="#fde047" stroke-width="2" stroke-linecap="round"/></svg></span>
+                        <span><b>Quà +100đ</b></span>
+                        <span class="ui-icon-badge ml-1"><svg viewBox="0 0 24 24" class="w-4 h-4"><path d="M12 3 C8 3 6 7 6 12 L4 17 L20 17 L18 12 C18 7 16 3 12 3 Z" fill="#facc15" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="19" r="2.2" fill="#f59e0b" stroke="#fff" stroke-width="1.2"/></svg></span>
+                        <span><b>Chuông</b></span>
+                    </div>
+                    <div class="text-emerald-50 flex items-start gap-1">
+                        <span class="ui-icon-badge shrink-0 mt-0.5"><svg viewBox="0 0 24 24" class="w-4 h-4"><path d="M7 9 C5 7 3 9 5 12 C3 15 5 17 7 15 L17 15 C19 17 21 15 19 12 C21 9 19 7 17 9 Z" fill="#fef08a" stroke="#d97706" stroke-width="1.8"/></svg></span>
+                        <span><b>Bánh Thưởng:</b> Khiên Vàng (4.2s) hút quà &amp; húc tan vật cản!</span>
+                    </div>
+                </div>
+                <div class="bg-rose-950/60 border border-rose-400/40 rounded-xl p-2 space-y-1">
+                    <div class="font-extrabold text-rose-300">🔥 Bão Tuyết (Cần né!)</div>
+                    <div class="text-rose-50 flex items-center gap-1">
+                        <span class="ui-icon-badge"><svg viewBox="0 0 24 24" class="w-4 h-4"><rect x="6" y="7" width="12" height="14" rx="1.5" fill="#b91c1c" stroke="#fff" stroke-width="1.5"/><rect x="4" y="4" width="16" height="4.5" rx="2" fill="#f8fafc"/></svg></span>
+                        <span><b>Ống khói</b></span>
+                        <span class="ui-icon-badge ml-1"><svg viewBox="0 0 24 24" class="w-4 h-4"><polygon points="12,21 3,5 21,5" fill="#16a34a" stroke="#bbf7d0" stroke-width="1.6"/><circle cx="10" cy="11" r="1.8" fill="#ef4444"/><circle cx="14" cy="14" r="1.8" fill="#fde047"/></svg></span>
+                        <span><b>Cành thông</b></span>
+                    </div>
+                    <div class="text-rose-50 flex items-start gap-1">
+                        <span class="ui-icon-badge shrink-0 mt-0.5"><svg viewBox="0 0 24 24" class="w-4 h-4"><circle cx="12" cy="12" r="9" fill="#38bdf8" stroke="#fff" stroke-width="1.8"/><path d="M12 5 V19 M5 12 H19 M7 7 L17 17 M17 7 L7 17" stroke="#fff" stroke-width="1.5"/></svg></span>
+                        <span><b>Cầu tuyết</b> • <b>Blacklist ✕</b> • <b>Gió Băng</b> vạch đỏ!</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thông tin tài khoản & khung thưởng Secret Santa 204 -->
+            <div id="startBridgeCard" class="bg-slate-950/65 border border-amber-300/45 rounded-2xl p-2.5 mb-3 text-left space-y-1.5">
+                <div id="startPlayerRow" class="hidden flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-white/15 text-[11px]">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-sky-200 font-extrabold truncate">👤 <span id="startPlayerName">SV 204</span></span>
+                        <span class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/50 text-amber-200 font-black shrink-0">⭐ <span id="startPlayerScore">0</span> PTS</span>
+                    </div>
+                    <span id="startPlaysBadge" class="px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/70 text-emerald-200 font-extrabold shrink-0">🎲 Còn 3/3 lượt</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-[10px] sm:text-[11px]">
+                    <div class="bg-emerald-950/50 border border-emerald-400/35 rounded-xl px-2 py-1">
+                        <div class="font-extrabold text-emerald-300">🏆 Về đích 204m</div>
+                        <div id="startWinRange" class="font-black text-amber-300 text-xs">180 – 280 PTS</div>
+                    </div>
+                    <div class="bg-amber-950/45 border border-amber-400/35 rounded-xl px-2 py-1">
+                        <div class="font-extrabold text-amber-200">💝 Chưa tới đích</div>
+                        <div class="font-black text-amber-300 text-xs"><span id="startDefeatRange">40 – 75 PTS</span> <span class="text-[9px] text-sky-200 font-semibold">an ủi</span></div>
+                    </div>
+                </div>
+                <div id="startCapNotice" class="hidden text-[10px] sm:text-[11px] text-amber-200 bg-amber-950/80 border border-amber-400/60 rounded-lg px-2 py-1 font-bold text-center">
+                    ⚠️ Đã hết lượt nhận thưởng hôm nay — hãy làm nhiệm vụ để thêm lượt! (Vẫn có thể bay giải trí)
+                </div>
+            </div>
+
+            <!-- Nút xem cốt truyện & cất cánh -->
+            <button id="btnLaunch" type="button" onclick="startStoryline()"
+                class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 hover:brightness-110 active:scale-95 text-white font-black text-base sm:text-lg tracking-wide border-2 border-amber-200 shadow-lg cursor-pointer transition">
+                📖 XEM CỐT TRUYỆN &amp; CẤT CÁNH!
+            </button>
+
+            <div class="mt-2.5 flex items-center justify-center flex-wrap gap-x-3 gap-y-1 text-[11px] text-sky-200 font-semibold">
+                <button type="button" onclick="startMission()" class="text-amber-300 font-extrabold underline hover:text-white cursor-pointer">⚡ Bỏ qua cốt truyện — Bay luôn</button>
+                <span>•</span>
+                <button type="button" id="startMuteBtn" onclick="toggleMute()" class="underline hover:text-amber-300 cursor-pointer">🔊 Âm thanh: BẬT</button>
+            </div>
+
+            <button id="startCloseBtn" type="button" onclick="closePart4Modal()"
+                class="hidden mt-2.5 w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-xs font-extrabold text-sky-100 cursor-pointer active:scale-95 transition">
+                ← Quay về Secret Santa 204
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MÀN HÌNH 1B: STORYLINE CUTSCENE 5 CẢNH (PART 1 -> PART 4)
+         ========================================================= -->
+    <div id="storyScreen" class="hidden fixed inset-0 z-[25] flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <!-- Nền Phòng 204 mờ ảo cho các cảnh trong phòng -->
+        <img id="storyBgRoom" src="image_b40c0d.png" alt="Phòng 204"
+             class="fixed inset-0 w-full h-full object-cover opacity-28 transition-opacity duration-500 pointer-events-none"
+             onerror="this.style.display='none'">
+        <div id="storyBgOverlay" class="fixed inset-0 bg-gradient-to-b from-slate-950/70 via-indigo-950/85 to-slate-950/95 transition-colors duration-500 pointer-events-none"></div>
+
+        <div id="storyCard" class="panel-noel relative z-10 w-full max-w-md rounded-3xl p-4 sm:p-5 flex flex-col gap-3">
+            <!-- Thanh đầu: Nhãn cảnh + Nút bỏ qua -->
+            <div class="flex items-center justify-between gap-2">
+                <div id="storyChapterBadge" class="sign-204 px-3 py-0.5 text-[11px]">📖 CẢNH 1/5 • PHÒNG 204</div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="skipStory()"
+                        class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-[11px] font-extrabold text-sky-100 cursor-pointer active:scale-95">
+                        ⏭️ Bỏ qua
+                    </button>
+                    <button id="storyCloseBtn" type="button" onclick="closePart4Modal()"
+                        class="hidden px-2.5 py-1 rounded-full bg-red-600/80 hover:bg-red-500 border border-red-300/60 text-[11px] font-extrabold text-white cursor-pointer active:scale-95"
+                        title="Quay về Secret Santa 204">
+                        ✕ Thoát
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khung sân khấu tranh minh họa cốt truyện (Full 16:9 SVG Art) -->
+            <div id="storyStage" class="relative w-full h-48 sm:h-56 rounded-2xl border-2 border-amber-300/75 overflow-hidden flex flex-col items-center justify-center text-center bg-slate-950 shadow-inner">
+                <div id="storyVisual" class="w-full h-full flex items-center justify-center"></div>
+                <div id="storyTimeTag" class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-slate-950/80 border border-amber-300/60 text-[10px] font-black text-amber-300 shadow">
+                    🕒 23:45 • ĐÊM 24/12
+                </div>
+                <div id="storyStageCaption" class="absolute bottom-2 left-1/2 -translate-x-1/2 max-w-[92%] truncate text-[10px] sm:text-[11px] font-extrabold text-white bg-slate-950/80 px-3 py-0.5 rounded-full border border-white/25 shadow">
+                    Hồi tưởng hành trình Phòng 204
+                </div>
+            </div>
+
+            <!-- Hộp thoại phong cách Visual Novel / Undertale (chạm để tua nhanh chữ) -->
+            <div id="storyDialogueBox" onclick="advanceStory()"
+                 class="bg-slate-950/90 border-2 border-white/80 rounded-2xl p-3.5 min-h-[112px] flex flex-col justify-between cursor-pointer active:scale-[0.99] transition">
+                <div>
+                    <div id="storySpeaker" class="text-xs font-black text-amber-300 uppercase tracking-wide mb-1">
+                        🎙️ Người Kể Chuyện 204
+                    </div>
+                    <p id="storyText" class="text-xs sm:text-sm text-white leading-relaxed font-semibold"></p>
+                </div>
+                <div class="flex items-center justify-between pt-2 mt-1 border-t border-white/10 text-[10px] text-sky-300 font-bold">
+                    <span id="storyTapHint">👆 Chạm vào hộp thoại hoặc bấm Tiếp tục</span>
+                    <span id="storyStepCounter" class="text-amber-300 font-black">1 / 5</span>
+                </div>
+            </div>
+
+            <!-- Thanh chấm tiến độ & Nút điều hướng -->
+            <div class="flex items-center justify-between gap-2">
+                <button id="btnStoryPrev" type="button" onclick="prevStory()"
+                    class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-xs font-extrabold text-white cursor-pointer active:scale-95 disabled:opacity-35">
+                    ◀ Lùi
+                </button>
+
+                <div id="storyDots" class="flex items-center gap-1.5">
+                    <span class="story-dot active"></span>
+                    <span class="story-dot"></span>
+                    <span class="story-dot"></span>
+                    <span class="story-dot"></span>
+                    <span class="story-dot"></span>
+                </div>
+
+                <button id="btnStoryNext" type="button" onclick="advanceStory()"
+                    class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs sm:text-sm border-2 border-white shadow cursor-pointer active:scale-95">
+                    Tiếp tục ▶
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MÀN HÌNH 2: CHƠI CHÍNH - BAY TRÊN BẦU TRỜI ĐÊM NOEL
+         ========================================================= -->
+    <div id="gameScreen" class="hidden fixed inset-0 z-10 flex flex-col items-center justify-between px-2.5 sm:px-4 py-1.5 sm:py-2 max-w-2xl mx-auto">
+
+        <!-- 1. THANH HUD NOEL & TIẾN ĐỘ 204 MÉT -->
+        <header class="w-full panel-noel rounded-2xl px-2.5 py-1.5 flex flex-col gap-1.5 shrink-0">
+            <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="sign-204 px-2.5 py-0.5 text-[11px] shrink-0">Phòng 204</span>
+                    <span id="hudGifts" class="px-2 py-0.5 rounded-full bg-red-600/40 border border-rose-300/60 text-rose-100 text-[11px] font-extrabold shrink-0">🎁 0</span>
+                    <span id="hudPlaysBadge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/70 text-emerald-200 text-[10px] font-extrabold whitespace-nowrap shrink-0" title="Lượt thưởng còn lại hôm nay">🎲 3/3</span>
+                </div>
+
+                <!-- Điểm số -->
+                <div class="flex items-center gap-1 bg-black/40 border border-amber-400/50 rounded-xl px-2.5 py-0.5 shrink-0">
+                    <span class="text-[10px] text-amber-200 font-bold">ĐIỂM</span>
+                    <span id="hudScore" class="text-sm sm:text-base font-black text-amber-300 tabular-nums">0</span>
+                </div>
+
+                <!-- Tim + Nút âm thanh / Tạm dừng / Đóng -->
+                <div class="flex items-center gap-1 shrink-0">
+                    <div id="hudLives" class="text-xs sm:text-sm tracking-tight">❤️❤️❤️</div>
+                    <button type="button" onclick="toggleMute()" id="hudMuteBtn"
+                        class="w-7 h-7 rounded-lg bg-white/10 border border-white/25 flex items-center justify-center text-xs cursor-pointer"
+                        title="Bật/Tắt âm thanh">🔊</button>
+                    <button type="button" onclick="togglePause()" id="hudPauseBtn"
+                        class="w-7 h-7 rounded-lg bg-white/10 border border-white/25 flex items-center justify-center text-xs cursor-pointer"
+                        title="Tạm dừng">⏸️</button>
+                    <button type="button" onclick="closePart4Modal()" id="hudCloseBtn"
+                        class="hidden w-7 h-7 rounded-lg bg-red-600/80 hover:bg-red-500 border border-red-300/60 flex items-center justify-center text-xs font-black text-white cursor-pointer"
+                        title="Quay về Secret Santa 204">✕</button>
+                </div>
+            </div>
+
+            <!-- Thanh tiến độ bay tới Phòng 204 (0m -> 204m) -->
+            <div class="flex items-center gap-2">
+                <span class="text-[10px] font-extrabold text-sky-200 whitespace-nowrap">🛷 <span id="hudDistText">0</span>/204m</span>
+                <div class="flex-1 h-3 rounded-full bg-slate-900/90 border border-sky-400/40 relative overflow-hidden">
+                    <div id="distBarFill" class="h-full rounded-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 transition-all duration-100" style="width: 0%;"></div>
+                </div>
+                <span class="text-[10px] font-black text-emerald-300 whitespace-nowrap">🚪 204</span>
+            </div>
+        </header>
+
+        <!-- 2. KHUNG BẦU TRỜI CANVAS -->
+        <main id="canvasWrapper" class="w-full flex-1 min-h-0 flex items-center justify-center py-1.5">
+            <div id="skyContainer" class="sky-shell w-full h-full">
+                <canvas id="gameCanvas" class="block w-full h-full"></canvas>
+
+                <!-- Banner Khiên Vàng Bánh Thưởng -->
+                <div id="shieldBanner" class="hidden absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-amber-400/95 text-slate-950 font-black text-[11px] sm:text-xs border-2 border-white shadow-lg whitespace-nowrap pointer-events-none">
+                    🦴 KHIÊN VÀNG GOLDY: <span id="shieldTimeText">4.2</span>s
+                </div>
+
+                <!-- Banner Cảnh Báo Cấp Bão Tuyết / Gió Băng -->
+                <div id="stormPhaseBanner" class="hidden absolute top-10 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-red-600/95 text-white font-black text-[10px] sm:text-xs border border-amber-200 shadow-lg whitespace-nowrap pointer-events-none animate-pulse">
+                    🌨️ BÃO TUYẾT CẤP 2 — CẨN THẬN GIÓ BĂNG!
+                </div>
+
+                <!-- Gợi ý nhỏ lúc mới cất cánh -->
+                <div id="flyTip" class="absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-950/75 border border-white/25 text-[10px] sm:text-xs text-amber-200 font-bold whitespace-nowrap pointer-events-none transition-opacity duration-500">
+                    👆 Chạm/kéo bầu trời hoặc dùng Cần gạt bên dưới để lái xe trượt tuyết!
+                </div>
+
+                <!-- Lớp phủ tạm dừng -->
+                <div id="pauseOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-20 p-4 text-center">
+                    <div class="sign-204 px-4 py-1 text-sm">⏸️ TẠM DỪNG CHUYẾN BAY 204</div>
+                    <p class="text-xs text-sky-100">Goldy đang chỉnh lại chiếc mũ Santa cho khỏi bay...</p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button type="button" onclick="togglePause()"
+                            class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm border-2 border-white cursor-pointer active:scale-95">
+                            ▶ BAY TIẾP
+                        </button>
+                        <button type="button" onclick="startMission()"
+                            class="px-4 py-2.5 rounded-xl bg-white/15 text-white font-bold text-sm border border-white/30 cursor-pointer active:scale-95">
+                            ↻ BAY LẠI
+                        </button>
+                        <button id="pauseCloseBtn" type="button" onclick="closePart4Modal()"
+                            class="hidden px-4 py-2.5 rounded-xl bg-red-600/85 hover:bg-red-500 text-white font-bold text-sm border border-red-300/60 cursor-pointer active:scale-95">
+                            ← Về 204
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. CỤM TAY CẦM "204 SLEIGH PAD" CHO ĐIỆN THOẠI -->
+        <footer class="w-full panel-noel rounded-2xl px-2.5 sm:px-3 py-1.5 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+                <!-- BÊN TRÁI: CẦN GẠT 360° HOẶC NÚT LÊN/XUỐNG -->
+                <div class="flex items-center justify-center">
+                    <div id="joystickPanel" class="joystick-hit-zone">
+                        <div id="joystickBase" class="joystick-base">
+                            <span style="position:absolute; top:3px; font-size:10px; color:rgba(255,255,255,0.45); font-weight:900;">▲</span>
+                            <span style="position:absolute; bottom:3px; font-size:10px; color:rgba(255,255,255,0.45); font-weight:900;">▼</span>
+                            <span style="position:absolute; left:5px; font-size:10px; color:rgba(255,255,255,0.45); font-weight:900;">◀</span>
+                            <span style="position:absolute; right:5px; font-size:10px; color:rgba(255,255,255,0.45); font-weight:900;">▶</span>
+                            <div id="joystickKnob" class="joystick-knob spring-back">🛷</div>
+                        </div>
+                    </div>
+
+                    <div id="udPanel" class="hidden w-[132px] h-[112px] flex flex-col items-center justify-center gap-2">
+                        <button type="button" id="btnMoveUp" class="ud-btn">▲ BAY LÊN</button>
+                        <button type="button" id="btnMoveDown" class="ud-btn">▼ HẠ XUỐNG</button>
+                    </div>
+                </div>
+
+                <!-- Ở GIỮA: KHẨU HIỆU 204 & ĐỔI CHẾ ĐỘ TAY CẦM -->
+                <div class="flex flex-col items-center justify-center gap-1.5 flex-1 min-w-0 text-center">
+                    <div class="text-[10px] font-black text-amber-300 tracking-wider">204 SLEIGH PAD</div>
+                    <button type="button" id="btnTogglePad" onclick="togglePadMode()"
+                        class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-amber-300/60 text-[11px] font-bold text-white cursor-pointer active:scale-95 whitespace-nowrap">
+                        🕹️ Cần 360°
+                    </button>
+                    <div class="hidden sm:flex items-center gap-1 text-[8px] font-extrabold">
+                        <span class="slogan-blue px-1 py-0.5 rounded">HỌC GIỎI</span>
+                        <span class="slogan-red px-1 py-0.5 rounded">KỸ NĂNG</span>
+                        <span class="slogan-green px-1 py-0.5 rounded">VỮNG CM</span>
+                    </div>
+                </div>
+
+                <!-- BÊN PHẢI: NÚT GIỮ BAY LÊN & TURBO -->
+                <div class="flex flex-col items-center justify-center gap-1.5">
+                    <button type="button" id="btnFlyHold"
+                        class="btn-fly-hold w-[96px] h-[54px] rounded-2xl flex flex-col items-center justify-center leading-tight cursor-pointer">
+                        <span class="text-xs font-black">🚀 BAY LÊN</span>
+                        <span class="text-[9px] font-bold text-amber-200">(GIỮ ĐỂ BAY)</span>
+                    </button>
+                    <button type="button" id="btnTurbo"
+                        class="btn-turbo w-[96px] h-[36px] rounded-xl flex items-center justify-center gap-1 text-[11px] font-black cursor-pointer">
+                        <span>⚡ TURBO</span>
+                        <span id="turboSub" class="text-[9px]">OK</span>
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =========================================================
+         MÀN HÌNH 3: CHỐT HẠ PART 4 - MỞ HỘP QUÀ BÍ ẨN PHÒNG 204
+         ========================================================= -->
+    <div id="mysteryScreen" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 overflow-hidden">
+        <!-- Nền ảnh Phòng 204 rực rỡ đêm Noel -->
+        <img src="image_b40c0d.png" alt="Phòng 204" class="fixed inset-0 w-full h-full object-cover opacity-30 pointer-events-none" onerror="this.style.display='none'">
+        <div class="fixed inset-0 bg-gradient-to-b from-slate-950/75 via-indigo-950/80 to-slate-950/92 pointer-events-none"></div>
+
+        <div class="panel-noel relative z-10 w-full max-w-md rounded-3xl p-6 text-center">
+            <div class="xmas-lights mb-2">
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 sign-204 px-4 py-1 text-xs mb-3">
+                <span>🎉</span><span>ĐÃ HẠ CÁNH TẠI PHÒNG 204 (204/204m)!</span>
+            </div>
+
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-300 leading-tight">
+                HOÀN THÀNH CHIẾN DỊCH<br>SECRET SANTA 2026!
+            </h2>
+            <p class="text-xs sm:text-sm text-sky-100 mt-1.5 mb-5">
+                Bạn và <b>Goldy 💗</b> đã giao quà kịp lúc 00:00! Chạm vào Hộp Quà Bí Ẩn bên dưới để mở phần thưởng chốt hạ Part 4!
+            </p>
+
+            <!-- Hộp quà khổng lồ bấm để mở -->
+            <button type="button" onclick="openMysteryBox()"
+                class="gift-wobble mx-auto w-36 h-36 rounded-3xl bg-gradient-to-br from-red-500 via-rose-600 to-amber-500 border-4 border-amber-200 shadow-[0_0_40px_rgba(251,191,36,0.65)] flex flex-col items-center justify-center cursor-pointer active:scale-90 transition">
+                <span class="text-6xl drop-shadow">🎁</span>
+                <span class="text-[11px] font-black text-white bg-black/35 px-2.5 py-0.5 rounded-full mt-1">CHẠM MỞ QUÀ!</span>
+            </button>
+
+            <div class="mt-4 flex items-center justify-center gap-2 text-xs text-amber-200 font-bold">
+                <span>🐶 Goldy đang vẫy đuôi chờ bạn mở hộp đấy!</span>
+            </div>
+            <button id="mysteryCloseBtn" type="button" onclick="closePart4Modal()"
+                class="hidden mt-3 px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-xs font-bold text-sky-100 cursor-pointer active:scale-95">
+                ← Quay về Secret Santa 204
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MÀN HÌNH 4: TỔNG KẾT 4 PART, PHÁO HOA & ĐIỂM SECRET SANTA
+         ========================================================= -->
+    <div id="endScreen" class="hidden fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <canvas id="fireworksCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+        <div class="panel-noel my-auto relative z-10 w-full max-w-md rounded-3xl p-4 sm:p-5 text-center">
+            <div class="xmas-lights mb-2">
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+                <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 sign-204 px-3.5 py-1 text-xs mb-2.5">
+                <span>🎄</span><span id="endBadgeText">TỐT NGHIỆP CHIẾN DỊCH PHÒNG 204</span>
+            </div>
+
+            <!-- Goldy chúc mừng -->
+            <div class="flex items-center justify-center gap-3 mb-2">
+                <div class="w-16 h-16 rounded-2xl bg-amber-400/20 border-2 border-amber-300 flex items-center justify-center overflow-hidden">
+                    <img id="endGoldyImg" src="image_b40ceb.png" alt="Goldy" class="w-full h-full object-contain p-1"
+                         onerror="this.outerHTML='<div class=\'text-4xl\'>🐶🎄</div>'">
+                </div>
+                <div class="text-left">
+                    <h2 id="endTitle" class="text-xl sm:text-2xl font-black text-amber-300 leading-tight">MERRY CHRISTMAS 204!</h2>
+                    <p id="endSubtitle" class="text-xs text-sky-100 mt-0.5">Chuyến bay giao quà thành công rực rỡ!</p>
+                </div>
+            </div>
+
+            <!-- Dấu tick 4 Part hoàn chỉnh -->
+            <div id="fourPartSummary" class="grid grid-cols-4 gap-1 text-[9px] font-black mb-3">
+                <div class="bg-emerald-500/20 border border-emerald-400/60 rounded-lg py-1 text-emerald-200">P1 ĐK ✓</div>
+                <div class="bg-emerald-500/20 border border-emerald-400/60 rounded-lg py-1 text-emerald-200">P2 Dọn ✓</div>
+                <div class="bg-emerald-500/20 border border-emerald-400/60 rounded-lg py-1 text-emerald-200">P3 Goldy ✓</div>
+                <div id="p4Chip" class="bg-amber-400/25 border border-amber-300 rounded-lg py-1 text-amber-200">P4 Giao ✓</div>
+            </div>
+
+            <!-- Thống kê chuyến bay -->
+            <div class="grid grid-cols-3 gap-2 mb-2.5">
+                <div class="bg-black/35 border border-sky-400/35 rounded-xl p-2">
+                    <div class="text-[10px] text-sky-200 font-bold">QUÃNG ĐƯỜNG</div>
+                    <div id="endDist" class="text-base sm:text-lg font-black text-white">204m</div>
+                </div>
+                <div class="bg-black/35 border border-rose-400/40 rounded-xl p-2">
+                    <div class="text-[10px] text-rose-200 font-bold">QUÀ GOM ĐƯỢC</div>
+                    <div id="endGifts" class="text-base sm:text-lg font-black text-rose-300">0 🎁</div>
+                </div>
+                <div class="bg-black/35 border border-amber-400/70 rounded-xl p-2">
+                    <div class="text-[10px] text-amber-200 font-bold">THƯỞNG 204</div>
+                    <div id="endReward" class="text-base sm:text-lg font-black text-amber-300">+180 PTS</div>
+                </div>
+            </div>
+
+            <!-- Banner hiển thị điểm thưởng & lượt chơi Secret Santa 204 -->
+            <div id="rewardBridgeBanner" class="rounded-2xl border-2 border-amber-300/80 bg-gradient-to-r from-amber-950/75 via-red-950/70 to-amber-950/75 p-2.5 mb-2.5 text-left shadow-md">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="rewardBannerTitle" class="text-[11px] sm:text-xs font-black text-amber-300">🎁 PHẦN THƯỞNG SECRET SANTA 204</span>
+                    <span id="rewardBannerPts" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shrink-0">+180 PTS</span>
+                </div>
+                <div id="rewardBannerMeta" class="text-[11px] text-sky-100 font-bold mt-1"></div>
+                <div id="rewardBannerNote" class="text-[10px] text-amber-100/90 mt-0.5 leading-snug"></div>
+            </div>
+
+            <!-- Thiệp lời chúc Giáng sinh ngẫu nhiên từ Phòng 204 & Goldy -->
+            <div class="bg-gradient-to-br from-red-950/75 to-amber-950/55 border border-amber-300/65 rounded-2xl p-3 mb-3 text-left">
+                <div class="text-[11px] font-black text-amber-300 mb-1">💌 Mật Thư Chúc Giáng Sinh 2026:</div>
+                <p id="endWishText" class="text-xs text-amber-50 leading-relaxed"></p>
+                <button type="button" onclick="copyRewardResult()"
+                    class="mt-2.5 w-full py-2 px-3 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300 text-amber-200 font-extrabold text-xs cursor-pointer active:scale-95">
+                    📋 SAO CHÉP KẾT QUẢ CHỐT HẠ GỬI BTC
+                </button>
+            </div>
+
+            <!-- Nút chơi lại & Quay về (Embedded) -->
+            <div class="flex flex-col sm:flex-row gap-2">
+                <button type="button" onclick="startMission()"
+                    class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white font-black text-sm sm:text-base border-2 border-amber-200 cursor-pointer active:scale-95">
+                    🛷 BAY LẠI PHI VỤ NOEL 204
+                </button>
+                <button id="endCloseBtn" type="button" onclick="closePart4Modal()"
+                    class="hidden py-3 px-4 rounded-2xl bg-emerald-700/90 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm border-2 border-emerald-300/80 cursor-pointer active:scale-95 whitespace-nowrap">
+                    ← Về Secret Santa 204
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MÃ NGUỒN GAME PART 4: PHI VỤ GOLDY & XE TRƯỢT TUYẾT 204
+         ========================================================= -->
+    <script>
+        'use strict';
+
+        /* =====================================================
+           0. CẦU NỐI POSTMESSAGE VỚI SECRET SANTA 204 (index.html)
+           ===================================================== */
+        function detectEmbeddedMode() {
+            let inFrame = false;
+            try {
+                inFrame = window.self !== window.top;
+            } catch (e) {
+                inFrame = true;
+            }
+            const hasEmbedParam = typeof window.location !== 'undefined'
+                && typeof window.location.search === 'string'
+                && window.location.search.includes('embed=1');
+            return inFrame || hasEmbedParam;
+        }
+
+        const Part4Bridge = {
+            embedded: detectEmbeddedMode(),
+            initialized: false,
+            playerName: '',
+            mssv: '',
+            score: 0,
+            playsToday: 0,
+            maxPlays: 3,
+            winMin: 180,
+            winMax: 280,
+            defeatMin: 40,
+            defeatMax: 75,
+            resultSentForMatch: false,
+            lastResultPayload: null,
+            lastAppliedReward: null
+        };
+
+        function safeInt(val, fallback) {
+            const n = Number(val);
+            return Number.isFinite(n) ? Math.round(n) : fallback;
+        }
+
+        function sendToParent(payload) {
+            if (window.parent && window.parent !== window) {
+                try {
+                    window.parent.postMessage(payload, '*');
+                    return true;
+                } catch (err) {
+                    console.warn('Part4Bridge postMessage failed:', err);
+                }
+            }
+            return false;
+        }
+
+        function formatShortPlayerName(name) {
+            const clean = String(name || '').trim();
+            if (!clean) return 'SV 204';
+            const parts = clean.split(/\s+/);
+            return parts.length > 2 ? parts.slice(-2).join(' ') : clean;
+        }
+
+        function updateBridgeUI() {
+            const isEmb = Part4Bridge.embedded;
+            ['startCloseBtn', 'storyCloseBtn', 'hudCloseBtn', 'pauseCloseBtn', 'mysteryCloseBtn', 'endCloseBtn'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', !isEmb);
+            });
+
+            const startWinEl = document.getElementById('startWinRange');
+            const startDefeatEl = document.getElementById('startDefeatRange');
+            if (startWinEl) startWinEl.textContent = `${Part4Bridge.winMin} – ${Part4Bridge.winMax} PTS`;
+            if (startDefeatEl) startDefeatEl.textContent = `${Part4Bridge.defeatMin} – ${Part4Bridge.defeatMax} PTS`;
+
+            const remainingPlays = Math.max(0, Part4Bridge.maxPlays - Part4Bridge.playsToday);
+            const isCapped = Part4Bridge.initialized && Part4Bridge.playsToday >= Part4Bridge.maxPlays;
+
+            const startPlayerRow = document.getElementById('startPlayerRow');
+            const startPlayerName = document.getElementById('startPlayerName');
+            const startPlayerScore = document.getElementById('startPlayerScore');
+            const startPlaysBadge = document.getElementById('startPlaysBadge');
+            const startCapNotice = document.getElementById('startCapNotice');
+
+            if (Part4Bridge.initialized) {
+                if (startPlayerRow) startPlayerRow.classList.remove('hidden');
+                if (startPlayerName) {
+                    const label = Part4Bridge.playerName || 'SV 204';
+                    startPlayerName.textContent = Part4Bridge.mssv ? `${label} (${Part4Bridge.mssv})` : label;
+                }
+                if (startPlayerScore) startPlayerScore.textContent = Part4Bridge.score.toLocaleString('vi-VN');
+                if (startPlaysBadge) {
+                    if (isCapped) {
+                        startPlaysBadge.textContent = `🎲 Hết lượt (${Part4Bridge.playsToday}/${Part4Bridge.maxPlays})`;
+                        startPlaysBadge.className = 'px-2 py-0.5 rounded-full bg-red-950/90 border border-red-400/80 text-red-200 font-extrabold shrink-0';
+                    } else {
+                        startPlaysBadge.textContent = `🎲 Còn ${remainingPlays}/${Part4Bridge.maxPlays} lượt`;
+                        startPlaysBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/70 text-emerald-200 font-extrabold shrink-0';
+                    }
+                }
+                if (startCapNotice) startCapNotice.classList.toggle('hidden', !isCapped);
+            } else {
+                if (startPlayerRow) startPlayerRow.classList.add('hidden');
+                if (startCapNotice) startCapNotice.classList.add('hidden');
+            }
+
+            const hudPlaysBadge = document.getElementById('hudPlaysBadge');
+            if (hudPlaysBadge) {
+                if (isEmb && Part4Bridge.initialized) {
+                    hudPlaysBadge.classList.remove('hidden');
+                    if (isCapped) {
+                        hudPlaysBadge.textContent = `🎲 Hết lượt (${Part4Bridge.playsToday}/${Part4Bridge.maxPlays})`;
+                        hudPlaysBadge.className = 'px-1.5 py-0.5 rounded-full bg-red-950/90 border border-red-400/80 text-red-200 text-[10px] font-extrabold whitespace-nowrap shrink-0';
+                    } else {
+                        hudPlaysBadge.textContent = `🎲 Còn ${remainingPlays}/${Part4Bridge.maxPlays}`;
+                        hudPlaysBadge.className = 'px-1.5 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-400/70 text-emerald-200 text-[10px] font-extrabold whitespace-nowrap shrink-0';
+                    }
+                } else {
+                    hudPlaysBadge.classList.add('hidden');
+                }
+            }
+        }
+
+        function handleParentMessage(event) {
+            const data = event && event.data;
+            if (!data || typeof data !== 'object' || typeof data.type !== 'string') return;
+
+            if (data.type === 'PART4_INIT') {
+                Part4Bridge.embedded = true;
+                Part4Bridge.initialized = true;
+                Part4Bridge.playerName = typeof data.playerName === 'string' ? data.playerName.trim() : '';
+                Part4Bridge.mssv = typeof data.mssv === 'string' ? data.mssv.trim() : '';
+                Part4Bridge.score = safeInt(data.score, 0);
+                Part4Bridge.playsToday = Math.max(0, safeInt(data.playsToday, 0));
+                Part4Bridge.maxPlays = Math.max(1, safeInt(data.maxPlays, 3));
+                Part4Bridge.winMin = safeInt(data.winMin, 180);
+                Part4Bridge.winMax = safeInt(data.winMax, 280);
+                Part4Bridge.defeatMin = safeInt(data.defeatMin, 40);
+                Part4Bridge.defeatMax = safeInt(data.defeatMax, 75);
+                updateBridgeUI();
+            } else if (data.type === 'PART4_REWARD_APPLIED') {
+                Part4Bridge.embedded = true;
+                Part4Bridge.initialized = true;
+
+                const awardedPts = Math.max(0, safeInt(data.awardedPts !== undefined ? data.awardedPts : data.earnedPts, 0));
+                const playsToday = Math.max(0, safeInt(data.playsToday, Part4Bridge.playsToday));
+                const maxPlays = Math.max(1, safeInt(data.maxPlays, Part4Bridge.maxPlays));
+                const newTotalScore = safeInt(
+                    data.newTotalScore !== undefined ? data.newTotalScore : data.totalScore,
+                    Part4Bridge.score + awardedPts
+                );
+                const limitReached = Boolean(data.limitReached !== undefined ? data.limitReached : data.capped);
+                const outcome = typeof data.outcome === 'string' ? data.outcome.trim() : (Game.wonMission ? 'victory' : 'defeat');
+                const reason = typeof data.reason === 'string' ? data.reason.trim() : '';
+
+                Part4Bridge.score = newTotalScore;
+                Part4Bridge.playsToday = playsToday;
+                Part4Bridge.maxPlays = maxPlays;
+                Part4Bridge.lastAppliedReward = {
+                    awardedPts,
+                    playsToday,
+                    maxPlays,
+                    newTotalScore,
+                    limitReached,
+                    outcome,
+                    reason
+                };
+
+                updateBridgeUI();
+                if (Game.screen === 'end') {
+                    applyParentRewardToEndScreen(Part4Bridge.lastAppliedReward);
+                }
+            }
+        }
+
+        window.addEventListener('message', handleParentMessage);
+
+        let _bridgeReadySent = false;
+        function initPart4Bridge() {
+            Part4Bridge.embedded = detectEmbeddedMode();
+            updateBridgeUI();
+            if (Part4Bridge.embedded && !_bridgeReadySent) {
+                _bridgeReadySent = true;
+                sendToParent({ type: 'PART4_READY' });
+            }
+        }
+
+        function buildPart4ResultPayload(isWin) {
+            const progressPct = isWin
+                ? 100
+                : Math.max(0, Math.min(99, Math.round((Game.distance / TARGET_DISTANCE) * 100)));
+            const gameScore = Math.max(0, Math.round(Game.score));
+            return {
+                type: 'PART4_RESULT',
+                outcome: isWin ? 'victory' : 'defeat',
+                gameScore,
+                progressPct,
+                distance: Math.min(TARGET_DISTANCE, Math.floor(Game.distance)),
+                gifts: Game.gifts
+            };
+        }
+
+        function postPart4Result(resultPayload) {
+            if (Part4Bridge.resultSentForMatch) return false;
+            Part4Bridge.resultSentForMatch = true;
+            Part4Bridge.lastResultPayload = resultPayload;
+            return sendToParent(resultPayload);
+        }
+
+        function calculateLocalPreviewReward(isWin, gameScore, progressPct) {
+            if (!isWin && Game.elapsed < 1.5 && Game.distance < 5) return 0;
+            if (isWin) {
+                const span = Math.max(0, Part4Bridge.winMax - Part4Bridge.winMin);
+                const giftBonus = Math.min(0.65, (Game.gifts || 0) * 0.04);
+                const scoreBonus = Math.min(0.35, (gameScore || 0) / 4000);
+                const factor = Math.min(1, Math.max(0, giftBonus + scoreBonus));
+                return Math.round(Part4Bridge.winMin + span * factor);
+            }
+            const span = Math.max(0, Part4Bridge.defeatMax - Part4Bridge.defeatMin);
+            const distFactor = Math.min(0.75, ((progressPct || 0) / 100) * 0.75);
+            const scoreFactor = Math.min(0.25, (gameScore || 0) / 2500);
+            const factor = Math.min(1, Math.max(0, distFactor + scoreFactor));
+            return Math.round(Part4Bridge.defeatMin + span * factor);
+        }
+
+        function applyParentRewardToEndScreen(reward) {
+            const endRewardEl = document.getElementById('endReward');
+            const banner = document.getElementById('rewardBridgeBanner');
+            const titleEl = document.getElementById('rewardBannerTitle');
+            const ptsEl = document.getElementById('rewardBannerPts');
+            const metaEl = document.getElementById('rewardBannerMeta');
+            const noteEl = document.getElementById('rewardBannerNote');
+            if (!banner || !titleEl || !ptsEl || !metaEl || !noteEl) return;
+
+            const remainingPlays = Math.max(0, reward.maxPlays - reward.playsToday);
+            const isVictory = reward.outcome === 'victory' || Game.wonMission;
+            Game.lastRewardPts = reward.awardedPts;
+
+            if (endRewardEl) {
+                endRewardEl.textContent = `+${reward.awardedPts} PTS`;
+                endRewardEl.className = reward.awardedPts > 0
+                    ? 'text-base sm:text-lg font-black text-amber-300'
+                    : 'text-base sm:text-lg font-black text-slate-300';
+            }
+
+            if (reward.limitReached && reward.awardedPts <= 0) {
+                banner.className = 'rounded-2xl border-2 border-amber-400/80 bg-gradient-to-r from-amber-950/90 via-orange-950/80 to-amber-950/90 p-2.5 mb-2.5 text-left shadow-md';
+                titleEl.textContent = '🎟️ ĐÃ HẾT LƯỢT NHẬN THƯỞNG HÔM NAY';
+                titleEl.className = 'text-[11px] sm:text-xs font-black text-amber-300';
+                ptsEl.textContent = '+0 PTS';
+                ptsEl.className = 'px-2 py-0.5 rounded-full bg-slate-800 border border-amber-300/60 text-amber-200 font-black text-xs sm:text-sm shrink-0';
+                metaEl.textContent = `🎲 Lượt hôm nay: ${reward.playsToday}/${reward.maxPlays} (còn 0 lượt) • ⭐ Tổng: ${reward.newTotalScore.toLocaleString('vi-VN')} PTS`;
+                noteEl.textContent = reward.reason || 'Hãy làm nhiệm vụ hằng ngày để mở khóa thêm lượt nhận thưởng!';
+                showToast('⚠️ Đã hết lượt nhận thưởng hôm nay!');
+            } else if (reward.awardedPts > 0) {
+                banner.className = 'rounded-2xl border-2 border-emerald-400/85 bg-gradient-to-r from-emerald-950/85 via-teal-950/80 to-emerald-950/85 p-2.5 mb-2.5 text-left shadow-[0_0_16px_rgba(16,185,129,0.25)]';
+                titleEl.textContent = isVictory
+                    ? '🎁 ĐÃ CỘNG THƯỞNG SECRET SANTA 204!'
+                    : '💝 ĐÃ CỘNG ĐIỂM AN ỦI SECRET SANTA 204!';
+                titleEl.className = 'text-[11px] sm:text-xs font-black text-emerald-300';
+                ptsEl.textContent = `+${reward.awardedPts} PTS`;
+                ptsEl.className = 'px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shrink-0 shadow';
+                metaEl.textContent = `🎲 Còn ${remainingPlays}/${reward.maxPlays} lượt hôm nay • ⭐ Tổng điểm: ${reward.newTotalScore.toLocaleString('vi-VN')} PTS`;
+                noteEl.textContent = reward.reason || `Đã lưu +${reward.awardedPts} PTS vào tài khoản ${Part4Bridge.playerName || 'SV 204'}.`;
+                showToast(`🎉 +${reward.awardedPts} PTS đã được lưu vào Secret Santa 204!`);
+            } else {
+                banner.className = 'rounded-2xl border-2 border-sky-400/60 bg-slate-900/85 p-2.5 mb-2.5 text-left shadow-md';
+                titleEl.textContent = '📋 KẾT QUẢ CHUYẾN BAY PART 4';
+                titleEl.className = 'text-[11px] sm:text-xs font-black text-sky-200';
+                ptsEl.textContent = '+0 PTS';
+                ptsEl.className = 'px-2 py-0.5 rounded-full bg-slate-800 border border-white/25 text-slate-200 font-black text-xs sm:text-sm shrink-0';
+                metaEl.textContent = `🎲 Còn ${remainingPlays}/${reward.maxPlays} lượt hôm nay • ⭐ Tổng điểm: ${reward.newTotalScore.toLocaleString('vi-VN')} PTS`;
+                noteEl.textContent = reward.reason || 'Chuyến bay này không được cộng điểm thưởng.';
+            }
+        }
+
+        function closePart4Modal() {
+            Sound.stopBgm();
+            stopFireworks();
+            if (Game.rafId) {
+                cancelAnimationFrame(Game.rafId);
+                Game.rafId = null;
+            }
+            if (StoryController.typingTimer) {
+                clearInterval(StoryController.typingTimer);
+                StoryController.typingTimer = null;
+                StoryController.isTyping = false;
+            }
+            Joystick.reset();
+
+            if (window.parent && window.parent !== window) {
+                sendToParent({ type: 'PART4_CLOSE' });
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
+        /* =====================================================
+           1. LỜI CHÚC GIÁNG SINH PHÒNG 204 & CẤU HÌNH HỆ THỐNG
+           ===================================================== */
+        const TARGET_DISTANCE = 204; // Mốc 204 mét chuẩn Phòng 204!
+
+        const ROOM204_WISHES = [
+            "Chúc bạn một mùa Giáng sinh 2026 thật ấm áp, HỌC thêm LÀM giỏi, KỸ NĂNG TỐT, VỮNG CHUYÊN MÔN và nhận được món quà đúng Wishlist nhất tại Phòng 204!",
+            "Goldy gửi ngàn cái vẫy đuôi tới bạn! Chúc đêm tiệc Secret Santa Phòng 204 tràn đầy tiếng cười, deadline tự tan biến như tuyết mùa đông!",
+            "Hoàn thành xuất sắc cả 4 Part! Chúc thành viên Phòng 204 một năm mới bứt phá, túi luôn đầy điểm thưởng và trái tim luôn ấm áp!",
+            "Nhờ có bạn và Goldy, Phòng 204 đã sáng rực đèn Noel! Chúc bạn bốc trúng món quà Secret Santa siêu ưng ý và một mùa lễ hội đáng nhớ!"
+        ];
+
+        /* =====================================================
+           1B. TRANH MINH HỌA SVG & CỐT TRUYỆN 5 CẢNH (PART 1 -> PART 4)
+           ===================================================== */
+        const STORY_ART = {
+            // CẢNH 1: Không gian Phòng 204 sạch bóng (sàn caro vàng-trắng, biển xanh, 3 khẩu hiệu, bàn họp, cây thông)
+            scene1: `
+                <svg viewBox="0 0 420 210" class="w-full h-full block" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="s1Wall" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#1e3a5f"/>
+                            <stop offset="100%" stop-color="#2c4e75"/>
+                        </linearGradient>
+                        <pattern id="s1Floor" width="28" height="20" patternUnits="userSpaceOnUse">
+                            <rect width="28" height="20" fill="#fef3c7"/>
+                            <rect width="14" height="10" fill="#f59e0b"/>
+                            <rect x="14" y="10" width="14" height="10" fill="#f59e0b"/>
+                        </pattern>
+                    </defs>
+                    <!-- Tường & sàn gạch caro vàng-trắng Phòng 204 -->
+                    <rect width="420" height="132" fill="url(#s1Wall)"/>
+                    <rect y="132" width="420" height="78" fill="url(#s1Floor)"/>
+                    <rect y="132" width="420" height="78" fill="rgba(15,23,42,0.22)"/>
+                    <!-- Khung cửa xanh ngọc 2 bên -->
+                    <rect x="0" y="0" width="18" height="210" fill="#147a74" stroke="#0d4f4b" stroke-width="2"/>
+                    <rect x="402" y="0" width="18" height="210" fill="#147a74" stroke="#0d4f4b" stroke-width="2"/>
+                    <!-- Cửa sổ nhìn ra đêm tuyết rơi -->
+                    <rect x="242" y="34" width="74" height="62" rx="4" fill="#0b1d3d" stroke="#1b9b93" stroke-width="4"/>
+                    <line x1="279" y1="34" x2="279" y2="96" stroke="#1b9b93" stroke-width="3"/>
+                    <line x1="242" y1="65" x2="316" y2="65" stroke="#1b9b93" stroke-width="3"/>
+                    <circle cx="256" cy="48" r="2" fill="#fff"/><circle cx="298" cy="52" r="2.2" fill="#fff"/>
+                    <circle cx="268" cy="78" r="1.8" fill="#bae6fd"/><circle cx="302" cy="82" r="1.6" fill="#fff"/>
+                    <!-- Biển hiệu xanh bo tròn Phòng 204 -->
+                    <rect x="155" y="10" width="110" height="26" rx="13" fill="#0066cc" stroke="#ffffff" stroke-width="2.5"/>
+                    <text x="210" y="27" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900" font-family="sans-serif">Phòng 204</text>
+                    <!-- 3 Tấm khẩu hiệu đỏ-xanh dương-xanh lá -->
+                    <rect x="42" y="48" width="32" height="44" rx="3" fill="#1d6fe2" stroke="#fff" stroke-width="1.5"/>
+                    <rect x="80" y="48" width="32" height="44" rx="3" fill="#dc3522" stroke="#fff" stroke-width="1.5"/>
+                    <rect x="118" y="48" width="32" height="44" rx="3" fill="#169c4b" stroke="#fff" stroke-width="1.5"/>
+                    <text x="58" y="68" text-anchor="middle" fill="#fff" font-size="6.5" font-weight="800">HỌC</text>
+                    <text x="58" y="78" text-anchor="middle" fill="#fff" font-size="6.5" font-weight="800">GIỎI</text>
+                    <text x="96" y="68" text-anchor="middle" fill="#fff" font-size="6.5" font-weight="800">KỸ</text>
+                    <text x="96" y="78" text-anchor="middle" fill="#fff" font-size="6.5" font-weight="800">NĂNG</text>
+                    <text x="134" y="68" text-anchor="middle" fill="#fff" font-size="6.5" font-weight="800">VỮNG</text>
+                    <text x="134" y="78" text-anchor="middle" fill="#fff" font-size="6.5" font-weight="800">CM</text>
+                    <!-- Đồng hồ treo tường 23:45 -->
+                    <circle cx="195" cy="64" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/>
+                    <line x1="195" y1="64" x2="195" y2="55" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="195" y1="64" x2="187" y2="64" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Cây thông Noel góc phải phòng -->
+                    <g transform="translate(356, 128)">
+                        <rect x="-5" y="10" width="10" height="14" fill="#78350f"/>
+                        <polygon points="0,-64 -26,-16 26,-16" fill="#15803d" stroke="#86efac" stroke-width="1.5"/>
+                        <polygon points="0,-42 -32,12 32,12" fill="#166534" stroke="#86efac" stroke-width="1.5"/>
+                        <polygon points="0,-72 3,-64 11,-64 5,-59 7,-51 0,-56 -7,-51 -5,-59 -11,-64 -3,-64" fill="#fde047" class="svg-pulse"/>
+                        <circle cx="-8" cy="-26" r="3.2" fill="#ef4444"/><circle cx="10" cy="-22" r="3.2" fill="#fde047"/>
+                        <circle cx="-12" cy="0" r="3.2" fill="#38bdf8"/><circle cx="12" cy="-2" r="3.2" fill="#ef4444"/>
+                    </g>
+                    <!-- Bàn họp gỗ vàng giữa phòng + Lọ hoa hồng + Đơn Wishlist -->
+                    <polygon points="84,142 294,142 318,174 62,174" fill="#f3c982" stroke="#92400e" stroke-width="2.5"/>
+                    <rect x="86" y="174" width="10" height="24" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+                    <rect x="284" y="174" width="10" height="24" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+                    <!-- Lọ hoa hồng giữa bàn -->
+                    <rect x="180" y="128" width="16" height="20" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+                    <circle cx="182" cy="122" r="6" fill="#fb7185"/><circle cx="192" cy="121" r="6" fill="#f43f5e"/><circle cx="187" cy="116" r="6" fill="#fda4af"/>
+                    <!-- Giấy Wishlist Part 1 trên bàn -->
+                    <rect x="112" y="148" width="38" height="20" rx="2" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+                    <line x1="118" y1="154" x2="142" y2="154" stroke="#0284c7" stroke-width="2"/>
+                    <line x1="118" y1="160" x2="136" y2="160" stroke="#94a3b8" stroke-width="2"/>
+                    <!-- Ngôi sao lấp lánh sạch bóng (Part 2) -->
+                    <g class="svg-pulse" fill="#fde047">
+                        <path d="M248 148 L251 155 L258 158 L251 161 L248 168 L245 161 L238 158 L245 155 Z"/>
+                        <path d="M74 114 L76 119 L81 121 L76 123 L74 128 L72 123 L67 121 L72 119 Z"/>
+                    </g>
+                </svg>
+            `,
+
+            // CẢNH 2: Làm hòa với Boss Goldy ở Part 3 (Từ quạu -> vui vẻ vẫy đuôi, có bánh thưởng & đàn Yamaha)
+            scene2: `
+                <svg viewBox="0 0 420 210" class="w-full h-full block" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="s2Glow" cx="56%" cy="48%" r="55%">
+                            <stop offset="0%" stop-color="#4c1d95"/>
+                            <stop offset="55%" stop-color="#1e1b4b"/>
+                            <stop offset="100%" stop-color="#0f172a"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="420" height="210" fill="url(#s2Glow)"/>
+                    <!-- Mặt bàn họp gỗ 204 -->
+                    <rect x="0" y="152" width="420" height="58" fill="#eab676" stroke="#92400e" stroke-width="3"/>
+                    <line x1="0" y1="168" x2="420" y2="168" stroke="rgba(146,64,14,0.22)" stroke-width="2"/>
+
+                    <!-- Bóng ký ức mờ bên trái: Goldy hồi Part 3 đang quạu -->
+                    <g opacity="0.58" transform="translate(74, 86)">
+                        <ellipse cx="0" cy="0" rx="46" ry="38" fill="#450a0a" stroke="#f87171" stroke-width="2" stroke-dasharray="4 3"/>
+                        <circle cx="-16" cy="-14" r="11" fill="#f5e1c0"/><circle cx="16" cy="-14" r="11" fill="#f5e1c0"/>
+                        <circle cx="0" cy="0" r="22" fill="#fff1d6"/>
+                        <circle cx="-8" cy="-3" r="3" fill="#111"/><circle cx="8" cy="-3" r="3" fill="#111"/>
+                        <path d="M-13 -9 L-3 -5 M13 -9 L3 -5" stroke="#b91c1c" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M-6 10 Q0 4 6 10" fill="none" stroke="#991b1b" stroke-width="2.5"/>
+                        <text x="19" y="-15" font-size="14">💢</text>
+                        <text x="0" y="32" text-anchor="middle" fill="#fecaca" font-size="8.5" font-weight="900">PART 3</text>
+                    </g>
+
+                    <!-- Mũi tên trái tim chuyển hóa -->
+                    <path d="M128 86 L156 86" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+                    <polygon points="154,78 168,86 154,94" fill="#f472b6"/>
+
+                    <!-- Đàn guitar Yamaha góc phải -->
+                    <g transform="translate(352, 92) rotate(12)">
+                        <rect x="-4" y="-56" width="8" height="44" rx="2" fill="#78350f" stroke="#fde68a" stroke-width="1"/>
+                        <ellipse cx="0" cy="4" rx="18" ry="22" fill="#b45309" stroke="#fef3c7" stroke-width="2"/>
+                        <ellipse cx="0" cy="24" rx="22" ry="20" fill="#92400e" stroke="#fef3c7" stroke-width="2"/>
+                        <circle cx="0" cy="6" r="7" fill="#451a03" stroke="#fde68a" stroke-width="1.2"/>
+                        <line x1="-2" y1="-54" x2="-2" y2="26" stroke="#fef9c3" stroke-width="0.9"/>
+                        <line x1="2" y1="-54" x2="2" y2="26" stroke="#fef9c3" stroke-width="0.9"/>
+                    </g>
+                    <!-- Nốt nhạc bay ra từ đàn Yamaha -->
+                    <g fill="#fde047" font-size="16" font-weight="bold" class="svg-float">
+                        <text x="304" y="64">♪</text>
+                        <text x="322" y="46">♫</text>
+                    </g>
+
+                    <!-- Chú chó Goldy bông xù vui vẻ trung tâm (minh họa chi tiết giống ảnh gốc!) -->
+                    <g transform="translate(232, 108)" class="svg-float">
+                        <circle cx="0" cy="0" r="56" fill="rgba(251,191,36,0.18)"/>
+                        <!-- Hai tai bông tròn -->
+                        <circle cx="-32" cy="-26" r="20" fill="#f7e2be" stroke="#ffffff" stroke-width="3.5"/>
+                        <circle cx="-32" cy="-25" r="11" fill="#f2b8ad"/>
+                        <circle cx="32" cy="-26" r="20" fill="#f7e2be" stroke="#ffffff" stroke-width="3.5"/>
+                        <circle cx="32" cy="-25" r="11" fill="#f2b8ad"/>
+                        <!-- Đầu lông xù kem -->
+                        <circle cx="0" cy="-2" r="38" fill="#fff3db" stroke="#ffffff" stroke-width="3.5"/>
+                        <ellipse cx="0" cy="10" rx="22" ry="16" fill="#fffaf0"/>
+                        <!-- Mắt đen long lanh -->
+                        <circle cx="-13" cy="-8" r="5.5" fill="#181515"/><circle cx="-15" cy="-10" r="2" fill="#fff"/>
+                        <circle cx="13" cy="-8" r="5.5" fill="#181515"/><circle cx="11" cy="-10" r="2" fill="#fff"/>
+                        <!-- Má hồng -->
+                        <ellipse cx="-22" cy="4" rx="5.5" ry="3" fill="#fda4af" opacity="0.7"/>
+                        <ellipse cx="22" cy="4" rx="5.5" ry="3" fill="#fda4af" opacity="0.7"/>
+                        <!-- Mũi & lưỡi cười tươi -->
+                        <ellipse cx="0" cy="2" rx="6.5" ry="4.5" fill="#1c1917"/>
+                        <path d="M-10 10 Q0 26 10 10 Z" fill="#881337"/>
+                        <ellipse cx="0" cy="18" rx="6" ry="7" fill="#fb7185"/>
+                        <!-- Hai bàn chân bông đặt lên bàn -->
+                        <ellipse cx="-24" cy="40" rx="18" ry="12" fill="#f7e2be" stroke="#ffffff" stroke-width="3"/>
+                        <ellipse cx="24" cy="40" rx="18" ry="12" fill="#f7e2be" stroke="#ffffff" stroke-width="3"/>
+                    </g>
+
+                    <!-- Trái tim hồng bay quanh Goldy -->
+                    <g class="svg-pulse">
+                        <path d="M180 62 C175 54 164 58 167 66 C170 72 180 78 180 78 C180 78 190 72 193 66 C196 58 185 54 180 62 Z" fill="#fb7185" stroke="#fff" stroke-width="1.8"/>
+                        <path d="M286 58 C282 52 274 55 276 61 C278 66 286 70 286 70 C286 70 294 66 296 61 C298 55 290 52 286 58 Z" fill="#f43f5e" stroke="#fff" stroke-width="1.6"/>
+                    </g>
+
+                    <!-- Chiếc Bánh Thưởng 🦴 nằm trên bàn trước mặt Goldy -->
+                    <g transform="translate(232, 168)">
+                        <path d="M-16 -5 C-22 -10 -28 -4 -22 0 C-28 4 -22 10 -16 5 L16 5 C22 10 28 4 22 0 C28 -4 22 -10 16 -5 Z" fill="#fef08a" stroke="#b45309" stroke-width="2.5"/>
+                    </g>
+                </svg>
+            `,
+
+            // CẢNH 3: Biến cố bão tuyết! Xe Ông Già Noel bị kẹt trong đống tuyết, túi quà bay tán loạn
+            scene3: `
+                <svg viewBox="0 0 420 210" class="w-full h-full block" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="s3Storm" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#3b0714"/>
+                            <stop offset="50%" stop-color="#1e1b4b"/>
+                            <stop offset="100%" stop-color="#0f172a"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="420" height="210" fill="url(#s3Storm)"/>
+                    <!-- Vầng chớp cảnh báo đỏ -->
+                    <rect width="420" height="210" fill="rgba(239,68,68,0.16)" class="svg-pulse"/>
+                    <!-- Luồng gió bão tuyết xéo mạnh -->
+                    <g stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.65" class="svg-wind">
+                        <line x1="390" y1="26" x2="290" y2="54"/>
+                        <line x1="410" y1="74" x2="270" y2="112"/>
+                        <line x1="350" y1="120" x2="210" y2="152"/>
+                        <line x1="220" y1="22" x2="110" y2="56"/>
+                    </g>
+
+                    <!-- Đống tuyết khổng lồ chặn đường -->
+                    <path d="M0 164 Q80 122 165 152 Q245 110 330 155 Q385 135 420 152 L420 210 L0 210 Z" fill="#e0f2fe"/>
+                    <path d="M0 176 Q110 150 220 178 Q325 154 420 174 L420 210 L0 210 Z" fill="#f8fafc"/>
+
+                    <!-- Xe trượt tuyết Ông Già Noel cắm đầu nghiêng trong tuyết! -->
+                    <g transform="translate(152, 134) rotate(-22)">
+                        <path d="M-46 20 L38 20 Q52 20 54 6" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+                        <rect x="-42" y="-6" width="80" height="24" rx="8" fill="#dc2626" stroke="#fef08a" stroke-width="2.5"/>
+                        <!-- Ông Già Noel giơ tay kêu cứu -->
+                        <circle cx="-6" cy="-18" r="11" fill="#fed7aa" stroke="#7c2d12" stroke-width="1.5"/>
+                        <path d="M-16 -12 Q-6 2 4 -12 Z" fill="#ffffff"/>
+                        <polygon points="-16,-24 4,-24 -8,-40" fill="#ef4444"/>
+                        <rect x="-17" y="-26" width="22" height="4.5" rx="2" fill="#ffffff"/>
+                        <circle cx="-8" cy="-40" r="3.5" fill="#ffffff"/>
+                    </g>
+
+                    <!-- Hộp quà Secret Santa bị gió cuốn bay tứ tung lên trời -->
+                    <g class="svg-float">
+                        <g transform="translate(262, 62) rotate(18)">
+                            <rect x="-13" y="-12" width="26" height="24" rx="4" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
+                            <rect x="-3" y="-12" width="6" height="24" fill="#fde047"/>
+                            <rect x="-13" y="-3" width="26" height="6" fill="#fde047"/>
+                        </g>
+                        <g transform="translate(328, 86) rotate(-24)">
+                            <rect x="-12" y="-11" width="24" height="22" rx="4" fill="#22c55e" stroke="#ffffff" stroke-width="2"/>
+                            <rect x="-3" y="-11" width="6" height="22" fill="#fde047"/>
+                            <rect x="-12" y="-3" width="24" height="6" fill="#fde047"/>
+                        </g>
+                        <g transform="translate(362, 44) rotate(28)">
+                            <rect x="-10" y="-9" width="20" height="18" rx="3" fill="#3b82f6" stroke="#ffffff" stroke-width="2"/>
+                            <rect x="-2.5" y="-9" width="5" height="18" fill="#fef08a"/>
+                            <rect x="-10" y="-2.5" width="20" height="5" fill="#fef08a"/>
+                        </g>
+                    </g>
+
+                    <!-- Biển tam giác cảnh báo khẩn cấp -->
+                    <g transform="translate(72, 74)" class="svg-pulse">
+                        <polygon points="0,-24 24,18 -24,18" fill="#ef4444" stroke="#fef08a" stroke-width="3" stroke-linejoin="round"/>
+                        <text x="0" y="12" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="900">!</text>
+                    </g>
+                </svg>
+            `,
+
+            // CẢNH 4: Đội trưởng Goldy đội mũ Santa ngồi xe trượt tuyết cất cánh từ sân thượng Phòng 204
+            scene4: `
+                <svg viewBox="0 0 420 210" class="w-full h-full block" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="s4Night" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#061229"/>
+                            <stop offset="65%" stop-color="#142f63"/>
+                            <stop offset="100%" stop-color="#1e3a78"/>
+                        </linearGradient>
+                        <linearGradient id="s4Aurora" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="rgba(56,189,248,0)"/>
+                            <stop offset="50%" stop-color="rgba(52,211,153,0.35)"/>
+                            <stop offset="100%" stop-color="rgba(251,191,36,0)"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="420" height="210" fill="url(#s4Night)"/>
+                    <!-- Cực quang Noel & Mặt trăng lớn -->
+                    <path d="M0 78 Q120 26 240 62 T420 42 L420 96 Q280 112 180 86 T0 110 Z" fill="url(#s4Aurora)"/>
+                    <circle cx="348" cy="48" r="28" fill="rgba(254,240,138,0.2)"/>
+                    <circle cx="348" cy="48" r="19" fill="#fef08a"/>
+                    <!-- Sao đêm -->
+                    <circle cx="48" cy="36" r="2" fill="#fff"/><circle cx="118" cy="24" r="2.2" fill="#fde047"/>
+                    <circle cx="212" cy="30" r="1.8" fill="#fff"/><circle cx="282" cy="44" r="2" fill="#bae6fd"/>
+
+                    <!-- Mái tòa nhà Phòng 204 bên dưới -->
+                    <rect x="20" y="150" width="130" height="60" rx="8" fill="#0f2942" stroke="#1b9b93" stroke-width="2.5"/>
+                    <rect x="14" y="144" width="142" height="12" rx="6" fill="#f8fafc"/>
+                    <rect x="44" y="166" width="82" height="20" rx="10" fill="#0066cc" stroke="#fff" stroke-width="1.8"/>
+                    <text x="85" y="180" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">Phòng 204</text>
+
+                    <!-- Vệt bụi sao vàng phép thuật sau xe trượt tuyết -->
+                    <path d="M84 134 Q146 124 198 104" fill="none" stroke="#fde047" stroke-width="5" stroke-dasharray="8 6" stroke-linecap="round" class="svg-pulse"/>
+
+                    <!-- Xe Trượt Tuyết + Đội trưởng Goldy đội mũ Santa! -->
+                    <g transform="translate(242, 102) rotate(-8)" class="svg-float">
+                        <!-- Thanh trượt vàng -->
+                        <path d="M-58 32 L46 32 Q66 32 68 10" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
+                        <!-- Thân xe đỏ viền vàng -->
+                        <rect x="-54" y="-2" width="96" height="30" rx="10" fill="#dc2626" stroke="#fef08a" stroke-width="3"/>
+                        <!-- Túi quà lớn phía sau -->
+                        <rect x="-46" y="-22" width="24" height="22" rx="4" fill="#22c55e" stroke="#fff" stroke-width="2"/>
+                        <rect x="-37" y="-22" width="6" height="22" fill="#fde047"/>
+                        <rect x="-46" y="-14" width="24" height="5" fill="#fde047"/>
+
+                        <!-- Goldy ngồi lái cực oách -->
+                        <g transform="translate(8, -22)">
+                            <circle cx="-18" cy="-12" r="11" fill="#f7e2be" stroke="#fff" stroke-width="2"/>
+                            <circle cx="18" cy="-12" r="11" fill="#f7e2be" stroke="#fff" stroke-width="2"/>
+                            <circle cx="0" cy="0" r="23" fill="#fff3db" stroke="#fff" stroke-width="2.5"/>
+                            <circle cx="-8" cy="-4" r="3.4" fill="#181515"/><circle cx="-9" cy="-5" r="1.2" fill="#fff"/>
+                            <circle cx="8" cy="-4" r="3.4" fill="#181515"/><circle cx="7" cy="-5" r="1.2" fill="#fff"/>
+                            <ellipse cx="0" cy="3" rx="4.2" ry="3" fill="#1c1917"/>
+                            <path d="M-6 8 Q0 18 6 8 Z" fill="#fb7185"/>
+                            <!-- Mũ Santa đỏ-trắng -->
+                            <polygon points="-18,-17 18,-17 -2,-42" fill="#ef4444" stroke="#fff" stroke-width="1.5"/>
+                            <rect x="-20" y="-20" width="40" height="7" rx="3.5" fill="#ffffff"/>
+                            <circle cx="-2" cy="-42" r="5" fill="#ffffff"/>
+                        </g>
+                    </g>
+                </svg>
+            `,
+
+            // CẢNH 5: Bản đồ chiến thuật đường bay 204m (Hiển thị rõ các icon vật cản & Khiên Vàng)
+            scene5: `
+                <svg viewBox="0 0 420 210" class="w-full h-full block" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="420" height="210" fill="#08162e"/>
+                    <!-- Đường bay nét đứt từ Goldy tới Phòng 204 -->
+                    <path d="M52 106 Q142 52 216 106 T368 106" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 5" opacity="0.7"/>
+
+                    <!-- Dải cảnh báo Gió Băng (minh họa rõ cho người chơi dễ hiểu) -->
+                    <rect x="115" y="136" width="190" height="26" rx="13" fill="rgba(239,68,68,0.22)" stroke="#f87171" stroke-width="2" stroke-dasharray="5 4"/>
+                    <path d="M286 149 L146 149" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
+                    <polygon points="148,140 126,149 148,158" fill="#ffffff"/>
+                    <text x="210" y="153" text-anchor="middle" fill="#fef08a" font-size="10" font-weight="900">⚠️ LUỒNG GIÓ BĂNG</text>
+
+                    <!-- Icon Cầu Tuyết Xoáy rõ nét -->
+                    <g transform="translate(154, 66)" class="svg-float">
+                        <circle r="18" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.5"/>
+                        <path d="M0 -11 V11 M-11 0 H11 M-8 -8 L8 8 M8 -8 L-8 8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                        <text y="30" text-anchor="middle" fill="#bae6fd" font-size="9" font-weight="800">NÉ TUYẾT</text>
+                    </g>
+
+                    <!-- Icon Bánh Thưởng Khiên Vàng rõ nét -->
+                    <g transform="translate(256, 66)" class="svg-pulse">
+                        <circle r="22" fill="rgba(251,191,36,0.28)" stroke="#fde047" stroke-width="2"/>
+                        <path d="M-9 -4 C-13 -8 -18 -3 -13 0 C-18 3 -13 8 -9 4 L9 4 C13 8 18 3 13 0 C18 -3 13 -8 9 -4 Z" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
+                        <text y="33" text-anchor="middle" fill="#fde047" font-size="9" font-weight="800">ĂN KHIÊN</text>
+                    </g>
+
+                    <!-- Điểm xuất phát: Goldy -->
+                    <g transform="translate(54, 106)">
+                        <circle r="24" fill="#dc2626" stroke="#fde047" stroke-width="2.5"/>
+                        <circle cx="-7" cy="-6" r="5" fill="#f7e2be"/><circle cx="7" cy="-6" r="5" fill="#f7e2be"/>
+                        <circle cx="0" cy="2" r="12" fill="#fff3db"/>
+                        <circle cx="-4" cy="0" r="2" fill="#111"/><circle cx="4" cy="0" r="2" fill="#111"/>
+                        <polygon points="-9,-9 9,-9 0,-21" fill="#ef4444" stroke="#fff" stroke-width="1"/>
+                        <text y="36" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="900">GOLDY</text>
+                    </g>
+
+                    <!-- Điểm đích: Phòng 204 (204m) -->
+                    <g transform="translate(362, 106)">
+                        <rect x="-28" y="-26" width="56" height="52" rx="10" fill="#fef3c7" stroke="#147a74" stroke-width="3"/>
+                        <rect x="-14" y="2" width="28" height="24" fill="#fde047" stroke="#147a74" stroke-width="2.5"/>
+                        <rect x="-22" y="-18" width="44" height="14" rx="7" fill="#0066cc" stroke="#fff" stroke-width="1.5"/>
+                        <text x="0" y="-8.5" text-anchor="middle" fill="#fff" font-size="8" font-weight="900">204</text>
+                        <text y="39" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="900">ĐÍCH 204m</text>
+                    </g>
+                </svg>
+            `
+        };
+
+        const STORY_SCENES = [
+            {
+                badge: '📖 CẢNH 1/5 • PHÒNG 204',
+                time: '🕒 23:45 • ĐÊM 24/12',
+                caption: 'Part 1 (Đăng ký) ✓  •  Part 2 (Dọn phòng) ✓',
+                speaker: '🎙️ Ký Ức Phòng 204',
+                bgMode: 'room',
+                shake: false,
+                visualHtml: STORY_ART.scene1,
+                text: 'Đêm Giáng sinh 24/12 đã về trên Phòng 204! Sau khi cả nhóm chốt xong đơn Wishlist ở Part 1 và tổng vệ sinh căn phòng sạch bóng ở Part 2, bàn họp đã sẵn sàng chờ giờ khai tiệc...'
+            },
+            {
+                badge: '📖 CẢNH 2/5 • LÀM HÒA PART 3',
+                time: '🕒 23:49 • BÀN HỌP 204',
+                caption: 'Part 3 (Boss Cún Goldy) ✓ — Từ Boss thành đồng đội!',
+                speaker: '🐶 Goldy (Đã hết quạu)',
+                bgMode: 'room',
+                shake: false,
+                visualHtml: STORY_ART.scene2,
+                text: 'Vượt qua trận đấu căng thẳng ở Part 3, nhờ màn xoa đầu, bánh thưởng và tiếng đàn Yamaha, Boss Goldy hết quạu hẳn! Giờ đây Goldy vui vẻ vẫy đuôi chờ đón Ông Già Noel cùng mọi người.'
+            },
+            {
+                badge: '🚨 CẢNH 3/5 • BIẾN CỐ BÃO TUYẾT!',
+                time: '⚠️ 23:52 • KHẨN CẤP!',
+                caption: 'Cảnh báo: Bão tuyết lớn đang quét qua khu vực 204!',
+                speaker: '📞 Tin Nhắn Khẩn Từ BTC',
+                bgMode: 'alarm',
+                shake: true,
+                visualHtml: STORY_ART.scene3,
+                text: 'RENG RENG!! Chuông khẩn cấp reo vang! Một trận bão tuyết bất ngờ làm xe trượt tuyết của Ông Già Noel kẹt cứng ngoài đường, toàn bộ quà Secret Santa bị cuốn bay khắp bầu trời đêm!'
+            },
+            {
+                badge: '🎅 CẢNH 4/5 • ĐỒNG ĐỘI XUẤT KÍCH',
+                time: '🕒 23:54 • SÂN THƯỢNG 204',
+                caption: 'Goldy đội mũ Santa lên xe trượt tuyết dự phòng!',
+                speaker: '🐶🎅 Đội Trưởng Goldy',
+                bgMode: 'night',
+                shake: false,
+                visualHtml: STORY_ART.scene4,
+                text: 'Không để anh em Phòng 204 mất quà đêm Noel! Goldy đội ngay chiếc mũ Santa, nhảy phóc lên xe trượt tuyết và sủa vang: "Gâu!! Lên xe đi, chúng ta tự bay đi gom quà về trước 00:00!"'
+            },
+            {
+                badge: '🔥 CẢNH 5/5 • SẴN SÀNG CẤT CÁNH!',
+                time: '🕒 23:55 • ĐÍCH: 204 MÉT',
+                caption: 'Chế độ Bão Tuyết: Hãy tập trung tối đa nhé!',
+                speaker: '🛷 Hướng Dẫn Phi Vụ Cuối',
+                bgMode: 'night',
+                shake: false,
+                visualHtml: STORY_ART.scene5,
+                text: 'Bão tuyết đêm nay rất gắt: ống khói sát nhau hơn, cầu tuyết bay lượn sóng và sẽ có Luồng Gió Băng (cảnh báo vạch đỏ) bắn ngang! Hãy giữ vững tay lái vượt đủ 204 mét về Phòng 204!'
+            }
+        ];
+
+        const StoryController = {
+            index: 0,
+            typingTimer: null,
+            fullText: '',
+            isTyping: false
+        };
+
+        function startStoryline() {
+            initApp();
+            Sound.init();
+            stopFireworks();
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('mysteryScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('storyScreen').classList.remove('hidden');
+
+            Game.screen = 'story';
+            StoryController.index = 0;
+            renderStoryScene();
+        }
+
+        function renderStoryScene() {
+            const sc = STORY_SCENES[StoryController.index];
+            if (!sc) return;
+
+            if (StoryController.typingTimer) {
+                clearInterval(StoryController.typingTimer);
+                StoryController.typingTimer = null;
+            }
+
+            document.getElementById('storyChapterBadge').textContent = sc.badge;
+            document.getElementById('storyTimeTag').textContent = sc.time;
+            document.getElementById('storyStageCaption').textContent = sc.caption;
+            document.getElementById('storySpeaker').textContent = sc.speaker;
+            document.getElementById('storyVisual').innerHTML = sc.visualHtml;
+            document.getElementById('storyStepCounter').textContent = `${StoryController.index + 1} / ${STORY_SCENES.length}`;
+
+            // Đổi tông nền theo từng cảnh (Phòng 204 -> Báo động đỏ -> Đêm bão tuyết)
+            const bgRoom = document.getElementById('storyBgRoom');
+            const bgOverlay = document.getElementById('storyBgOverlay');
+            const stage = document.getElementById('storyStage');
+            if (sc.bgMode === 'room') {
+                if (bgRoom) bgRoom.style.opacity = '0.32';
+                bgOverlay.className = 'fixed inset-0 bg-gradient-to-b from-slate-950/70 via-indigo-950/80 to-slate-950/92 transition-colors duration-500 pointer-events-none';
+                stage.className = 'relative w-full h-48 sm:h-56 rounded-2xl border-2 border-amber-300/75 overflow-hidden flex flex-col items-center justify-center text-center bg-slate-950 shadow-inner';
+            } else if (sc.bgMode === 'alarm') {
+                if (bgRoom) bgRoom.style.opacity = '0.16';
+                bgOverlay.className = 'fixed inset-0 bg-gradient-to-b from-red-950/85 via-slate-950/90 to-slate-950/96 transition-colors duration-500 pointer-events-none';
+                stage.className = 'relative w-full h-48 sm:h-56 rounded-2xl border-2 border-red-400 overflow-hidden flex flex-col items-center justify-center text-center bg-slate-950 shadow-[0_0_24px_rgba(239,68,68,0.45)]';
+                Sound.playWarning();
+            } else {
+                if (bgRoom) bgRoom.style.opacity = '0.08';
+                bgOverlay.className = 'fixed inset-0 bg-gradient-to-b from-[#071226]/90 via-[#10254a]/92 to-slate-950/96 transition-colors duration-500 pointer-events-none';
+                stage.className = 'relative w-full h-48 sm:h-56 rounded-2xl border-2 border-sky-400/80 overflow-hidden flex flex-col items-center justify-center text-center bg-slate-950 shadow-inner';
+            }
+
+            // Rung thẻ ở cảnh báo động bão tuyết
+            const card = document.getElementById('storyCard');
+            card.classList.remove('story-shake');
+            if (sc.shake) {
+                void card.offsetWidth;
+                card.classList.add('story-shake');
+            }
+
+            // Cập nhật chấm tiến độ & trạng thái nút
+            const dots = document.querySelectorAll('#storyDots .story-dot');
+            dots.forEach((dot, i) => {
+                dot.className = 'story-dot';
+                if (i < StoryController.index) dot.classList.add('done');
+                else if (i === StoryController.index) dot.classList.add('active');
+            });
+
+            const prevBtn = document.getElementById('btnStoryPrev');
+            const nextBtn = document.getElementById('btnStoryNext');
+            prevBtn.disabled = StoryController.index === 0;
+            if (StoryController.index === STORY_SCENES.length - 1) {
+                nextBtn.textContent = '🛷 CẤT CÁNH NGAY!';
+                nextBtn.className = 'px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-500 via-rose-500 to-amber-400 text-white font-black text-xs sm:text-sm border-2 border-amber-200 shadow-lg cursor-pointer active:scale-95 animate-pulse';
+            } else {
+                nextBtn.textContent = 'Tiếp tục ▶';
+                nextBtn.className = 'px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs sm:text-sm border-2 border-white shadow cursor-pointer active:scale-95';
+            }
+
+            // Hiệu ứng gõ chữ Typewriter
+            const txtEl = document.getElementById('storyText');
+            txtEl.textContent = '';
+            StoryController.fullText = sc.text;
+            StoryController.isTyping = true;
+            let charPos = 0;
+
+            StoryController.typingTimer = setInterval(() => {
+                charPos += 2;
+                txtEl.textContent = StoryController.fullText.slice(0, charPos);
+                if (charPos % 8 === 0) Sound.playBlip();
+                if (charPos >= StoryController.fullText.length) {
+                    clearInterval(StoryController.typingTimer);
+                    StoryController.typingTimer = null;
+                    StoryController.isTyping = false;
+                }
+            }, 22);
+        }
+
+        function advanceStory() {
+            if (Game.screen !== 'story') return;
+            Sound.init();
+            // Nếu chữ đang chạy thì hiện đầy đủ câu ngay lập tức
+            if (StoryController.isTyping) {
+                if (StoryController.typingTimer) clearInterval(StoryController.typingTimer);
+                StoryController.typingTimer = null;
+                StoryController.isTyping = false;
+                document.getElementById('storyText').textContent = StoryController.fullText;
+                return;
+            }
+            Sound.playBell();
+            if (StoryController.index < STORY_SCENES.length - 1) {
+                StoryController.index++;
+                renderStoryScene();
+            } else {
+                startMission();
+            }
+        }
+
+        function prevStory() {
+            if (Game.screen !== 'story' || StoryController.index <= 0) return;
+            Sound.init();
+            Sound.playBlip();
+            StoryController.index--;
+            renderStoryScene();
+        }
+
+        function skipStory() {
+            if (StoryController.typingTimer) clearInterval(StoryController.typingTimer);
+            StoryController.typingTimer = null;
+            StoryController.isTyping = false;
+            startMission();
+        }
+
+        /* =====================================================
+           2. ÂM THANH 8-BIT GIÁNG SINH (JINGLE BELLS + SFX)
+           ===================================================== */
+        const Sound = {
+            ctx: null,
+            muted: false,
+            bgmTimer: null,
+            bgmIndex: 0,
+
+            // Giai điệu Jingle Bells 8-bit vui nhộn
+            jingleNotes: [
+                [659, 1], [659, 1], [659, 2],
+                [659, 1], [659, 1], [659, 2],
+                [659, 1], [784, 1], [523, 1.5], [587, 0.5], [659, 3], [0, 1],
+                [698, 1], [698, 1], [698, 1.5], [698, 0.5],
+                [698, 1], [659, 1], [659, 1], [659, 0.5], [659, 0.5],
+                [659, 1], [587, 1], [587, 1], [659, 1], [587, 2], [784, 2]
+            ],
+
+            init() {
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                } catch (e) {}
+            },
+
+            tone(freq, dur, type = 'triangle', vol = 0.07, delay = 0, endFreq = null) {
+                if (this.muted || !this.ctx || freq <= 0) return;
+                try {
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (endFreq !== null) {
+                        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+                    }
+                    gain.gain.setValueAtTime(vol, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur + 0.01);
+                } catch (e) {}
+            },
+
+            startBgm() {
+                this.stopBgm();
+                this.bgmIndex = 0;
+                const stepMs = 195;
+                const playNext = () => {
+                    if (Game.screen !== 'playing') return;
+                    if (!Game.paused && !this.muted && this.ctx) {
+                        const [freq, beats] = this.jingleNotes[this.bgmIndex];
+                        if (freq > 0) {
+                            this.tone(freq, Math.min(0.32, beats * 0.16), 'triangle', 0.042);
+                        }
+                        this.bgmIndex = (this.bgmIndex + 1) % this.jingleNotes.length;
+                        this.bgmTimer = setTimeout(playNext, beats * stepMs);
+                    } else {
+                        this.bgmTimer = setTimeout(playNext, 250);
+                    }
+                };
+                playNext();
+            },
+
+            stopBgm() {
+                if (this.bgmTimer) {
+                    clearTimeout(this.bgmTimer);
+                    this.bgmTimer = null;
+                }
+            },
+
+            playGift() {
+                this.tone(784, 0.07, 'triangle', 0.09, 0);
+                this.tone(1046, 0.11, 'triangle', 0.1, 0.06);
+            },
+
+            playBell() {
+                this.tone(1318, 0.1, 'sine', 0.09, 0, 1568);
+            },
+
+            playShield() {
+                [523, 659, 784, 1046, 1318].forEach((n, i) => {
+                    this.tone(n, 0.09, 'square', 0.065, i * 0.055);
+                });
+            },
+
+            playSmash() {
+                this.tone(420, 0.09, 'sawtooth', 0.08, 0, 880);
+            },
+
+            playTurbo() {
+                this.tone(260, 0.16, 'sawtooth', 0.07, 0, 740);
+            },
+
+            playHeal() {
+                this.tone(587, 0.09, 'sine', 0.1, 0);
+                this.tone(880, 0.16, 'sine', 0.1, 0.08);
+            },
+
+            playHit() {
+                this.tone(260, 0.14, 'sawtooth', 0.11, 0, 95);
+                this.tone(150, 0.18, 'square', 0.09, 0.08, 70);
+            },
+
+            playBlip() {
+                this.tone(540, 0.03, 'square', 0.025);
+            },
+
+            playWarning() {
+                this.tone(720, 0.08, 'square', 0.06, 0);
+                this.tone(520, 0.09, 'square', 0.06, 0.1);
+            },
+
+            playGust() {
+                this.tone(680, 0.22, 'sawtooth', 0.075, 0, 180);
+            },
+
+            playGrandVictory() {
+                const fanfare = [523, 659, 784, 1046, 784, 1046, 1318];
+                fanfare.forEach((n, i) => {
+                    this.tone(n, i === fanfare.length - 1 ? 0.35 : 0.11, 'triangle', 0.11, i * 0.095);
+                });
+            }
+        };
+
+        /* =====================================================
+           3. QUẢN LÝ HÌNH ẢNH GOLDY & PHÒNG 204 (CÓ FALLBACK)
+           ===================================================== */
+        const Assets = {
+            happyImg: null,
+            angryImg: null,
+            roomImg: null,
+            happyReady: false,
+            angryReady: false,
+            roomReady: false,
+
+            init() {
+                this.happyImg = new Image();
+                this.happyImg.onload = () => { this.happyReady = this.happyImg.naturalWidth > 0; };
+                this.happyImg.onerror = () => { this.happyReady = false; };
+                this.happyImg.src = 'image_b40ceb.png';
+
+                this.angryImg = new Image();
+                this.angryImg.onload = () => { this.angryReady = this.angryImg.naturalWidth > 0; };
+                this.angryImg.onerror = () => { this.angryReady = false; };
+                this.angryImg.src = 'image_b40c2b.png';
+
+                this.roomImg = new Image();
+                this.roomImg.onload = () => { this.roomReady = this.roomImg.naturalWidth > 0; };
+                this.roomImg.onerror = () => { this.roomReady = false; };
+                this.roomImg.src = 'image_b40c0d.png';
+            }
+        };
+
+        /* =====================================================
+           4. TRẠNG THÁI CHUYẾN BAY ĐÊM NOEL
+           ===================================================== */
+        const Game = {
+            screen: 'start', // 'start' | 'playing' | 'mystery' | 'end'
+            paused: false,
+            canvas: null,
+            ctx: null,
+            w: 600,
+            h: 360,
+            rafId: null,
+            lastTs: 0,
+            elapsed: 0,
+
+            distance: 0,      // 0 -> 204 mét
+            score: 0,
+            gifts: 0,
+            lives: 3,
+            maxLives: 3,
+            lastRewardPts: 50,
+            wonMission: false,
+
+            shieldTimer: 0,   // Khiên Vàng Bánh Thưởng
+            turboTimer: 0,    // Kỹ năng Turbo
+            turboCooldown: 0,
+            invulnTimer: 0,   // Bất tử ngắn sau va chạm
+            hurtFaceTimer: 0, // Goldy hiện mặt quạu 💢 thoáng qua khi va trúng
+            landingPhase: false,
+            landingTimer: 0,
+
+            // Xe trượt tuyết & Goldy
+            sled: {
+                x: 110,
+                y: 160,
+                vx: 0,
+                vy: 0,
+                r: 22,
+                tilt: 0
+            },
+
+            // Điều khiển đầu vào
+            input: {
+                joyX: 0,
+                joyY: 0,
+                up: false,
+                down: false,
+                left: false,
+                right: false,
+                flyHold: false,
+                pointerActive: false,
+                pointerX: 0,
+                pointerY: 0
+            },
+
+            padMode: 'joystick', // 'joystick' | 'ud'
+
+            // Các thực thể trên bầu trời
+            stars: [],
+            snowflakes: [],
+            rooftops: [],
+            obstacles: [],
+            collectibles: [],
+            gustWarnings: [],
+            particles: [],
+            popups: [],
+
+            stormLevel: 1,
+            spawnObsTimer: 1.0,
+            spawnColTimer: 0.65,
+            spawnSnowballTimer: 2.3,
+            spawnGustTimer: 6.5
+        };
+
+        /* =====================================================
+           5. TIỆN ÍCH TOAST, ÂM THANH & SAO CHÉP KẾT QUẢ
+           ===================================================== */
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            if (!box) return;
+            box.textContent = msg;
+            box.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.remove('show'), 2200);
+        }
+
+        function toggleMute() {
+            Sound.init();
+            Sound.muted = !Sound.muted;
+            const icon = Sound.muted ? '🔇' : '🔊';
+            const b1 = document.getElementById('startMuteBtn');
+            const b2 = document.getElementById('hudMuteBtn');
+            if (b1) b1.textContent = `${icon} Âm thanh: ${Sound.muted ? 'TẮT' : 'BẬT'}`;
+            if (b2) b2.textContent = icon;
+            showToast(Sound.muted ? '🔇 Đã tắt âm thanh' : '🎶 Đã bật nhạc Jingle Bells 8-bit');
+        }
+
+        function togglePadMode() {
+            Game.padMode = Game.padMode === 'joystick' ? 'ud' : 'joystick';
+            const jp = document.getElementById('joystickPanel');
+            const up = document.getElementById('udPanel');
+            const btn = document.getElementById('btnTogglePad');
+            if (Game.padMode === 'joystick') {
+                jp.classList.remove('hidden');
+                up.classList.add('hidden');
+                btn.textContent = '🕹️ Cần 360°';
+                showToast('🕹️ Chế độ Cần Gạt Bay 360°');
+            } else {
+                jp.classList.add('hidden');
+                up.classList.remove('hidden');
+                btn.textContent = '⬆️⬇️ Nút Lên/Xuống';
+                showToast('⬆️⬇️ Chế độ Nút Bay Lên / Hạ Xuống');
+            }
+        }
+
+        function copyRewardResult() {
+            const nowStr = new Date().toLocaleString('vi-VN');
+            const status = Game.wonMission ? 'HOÀN THÀNH 4/4 PART (204m)' : `Bay được ${Math.floor(Game.distance)}m`;
+            const text = `[SECRET SANTA 2026 - PART 4 PHÒNG 204] ${status} | Quà gom: ${Game.gifts} | Điểm game: ${Game.score} | Điểm thưởng: +${Game.lastRewardPts} điểm (${nowStr})`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('✅ Đã sao chép chứng nhận chốt hạ gửi BTC 204!');
+            } catch (e) {
+                showToast('📋 Hãy chụp màn hình chứng nhận gửi BTC nhé!');
+            }
+            document.body.removeChild(ta);
+        }
+
+        /* =====================================================
+           6. KHỞI TẠO CẢNH ĐÊM TUYẾT & CO GIÃN CANVAS
+           ===================================================== */
+        function initScenery() {
+            Game.stars = [];
+            for (let i = 0; i < 42; i++) {
+                Game.stars.push({
+                    x: Math.random() * Game.w,
+                    y: Math.random() * Game.h * 0.65,
+                    r: 0.8 + Math.random() * 1.8,
+                    twinkle: Math.random() * Math.PI * 2
+                });
+            }
+
+            Game.snowflakes = [];
+            for (let i = 0; i < 55; i++) {
+                Game.snowflakes.push({
+                    x: Math.random() * Game.w,
+                    y: Math.random() * Game.h,
+                    r: 1.2 + Math.random() * 2.6,
+                    spdX: 40 + Math.random() * 65,
+                    spdY: 22 + Math.random() * 45
+                });
+            }
+
+            // Dãy mái nhà phủ tuyết chạy nền parallax phía dưới
+            Game.rooftops = [];
+            let rx = 0;
+            while (rx < Game.w + 220) {
+                const bw = 55 + Math.random() * 55;
+                const bh = 38 + Math.random() * 42;
+                Game.rooftops.push({ x: rx, w: bw, h: bh, lit: Math.random() > 0.35 });
+                rx += bw + 6;
+            }
+        }
+
+        function resizeCanvas() {
+            const container = document.getElementById('skyContainer');
+            const canvas = document.getElementById('gameCanvas');
+            if (!container || !canvas) return;
+
+            const rect = container.getBoundingClientRect();
+            const w = Math.max(280, Math.floor(rect.width));
+            const h = Math.max(200, Math.floor(rect.height));
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            Game.canvas = canvas;
+            Game.ctx = ctx;
+            Game.w = w;
+            Game.h = h;
+
+            // Đảm bảo xe trượt tuyết luôn nằm trong khung khi xoay màn hình
+            Game.sled.x = Math.min(Math.max(54, Game.sled.x), w * 0.65);
+            Game.sled.y = Math.min(Math.max(32, Game.sled.y), h - 38);
+            if (Game.stars.length === 0) initScenery();
+        }
+
+        /* =====================================================
+           7. BẮT ĐẦU CHUYẾN BAY, TẠM DỪNG & KỸ NĂNG TURBO
+           ===================================================== */
+        function startMission() {
+            initApp();
+            stopFireworks();
+            Sound.init();
+
+            Part4Bridge.resultSentForMatch = false;
+            Part4Bridge.lastResultPayload = null;
+            Part4Bridge.lastAppliedReward = null;
+
+            if (StoryController.typingTimer) {
+                clearInterval(StoryController.typingTimer);
+                StoryController.typingTimer = null;
+                StoryController.isTyping = false;
+            }
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('storyScreen').classList.add('hidden');
+            document.getElementById('mysteryScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('pauseOverlay').classList.add('hidden');
+            document.getElementById('stormPhaseBanner').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+
+            Game.screen = 'playing';
+            Game.paused = false;
+            Game.elapsed = 0;
+            Game.distance = 0;
+            Game.score = 0;
+            Game.gifts = 0;
+            Game.lives = 3;
+            Game.wonMission = false;
+            Game.stormLevel = 1;
+
+            Game.shieldTimer = 0;
+            Game.turboTimer = 0;
+            Game.turboCooldown = 0;
+            Game.invulnTimer = 1.0;
+            Game.hurtFaceTimer = 0;
+            Game.landingPhase = false;
+            Game.landingTimer = 0;
+
+            Game.obstacles = [];
+            Game.collectibles = [];
+            Game.gustWarnings = [];
+            Game.particles = [];
+            Game.popups = [];
+            Game.spawnObsTimer = 1.05;
+            Game.spawnColTimer = 0.6;
+            Game.spawnSnowballTimer = 2.1;
+            Game.spawnGustTimer = 5.5;
+
+            resizeCanvas();
+            initScenery();
+
+            Game.sled.x = Math.min(115, Game.w * 0.24);
+            Game.sled.y = Game.h * 0.45;
+            Game.sled.vx = 0;
+            Game.sled.vy = 0;
+            Game.sled.tilt = 0;
+
+            // Hiện gợi ý điều khiển trong 3.5 giây đầu
+            const tip = document.getElementById('flyTip');
+            if (tip) {
+                tip.style.opacity = '1';
+                setTimeout(() => { if (tip) tip.style.opacity = '0'; }, 3600);
+            }
+
+            updateHUD();
+            updateTurboUI();
+            Sound.startBgm();
+
+            requestAnimationFrame(() => {
+                if (Game.screen === 'playing') {
+                    resizeCanvas();
+                    renderScene();
+                }
+            });
+
+            if (Game.rafId) cancelAnimationFrame(Game.rafId);
+            Game.lastTs = performance.now();
+            Game.rafId = requestAnimationFrame(gameLoop);
+        }
+
+        function togglePause() {
+            if (Game.screen !== 'playing' || Game.landingPhase) return;
+            Game.paused = !Game.paused;
+            const ov = document.getElementById('pauseOverlay');
+            const btn = document.getElementById('hudPauseBtn');
+            if (Game.paused) {
+                ov.classList.remove('hidden');
+                if (btn) btn.textContent = '▶';
+            } else {
+                ov.classList.add('hidden');
+                if (btn) btn.textContent = '⏸️';
+                Game.lastTs = performance.now();
+            }
+        }
+
+        function triggerTurbo() {
+            if (Game.screen !== 'playing' || Game.paused || Game.landingPhase) return;
+            if (Game.turboCooldown > 0) {
+                showToast(`⏳ Turbo hồi sau ${Math.ceil(Game.turboCooldown)}s`);
+                return;
+            }
+            Sound.init();
+            Sound.playTurbo();
+            Game.turboTimer = 1.35;
+            Game.turboCooldown = 5.0;
+            Game.invulnTimer = Math.max(Game.invulnTimer, 0.95);
+            spawnParticles(Game.sled.x - 16, Game.sled.y + 8, '#fde047', 16);
+            addPopup(Game.sled.x, Game.sled.y - 26, '⚡ TURBO 204!', '#fde047');
+            updateTurboUI();
+        }
+
+        function updateTurboUI() {
+            const btn = document.getElementById('btnTurbo');
+            const sub = document.getElementById('turboSub');
+            if (!btn || !sub) return;
+            if (Game.turboTimer > 0) {
+                btn.classList.remove('cooldown');
+                sub.textContent = 'BỨT TỐC!';
+            } else if (Game.turboCooldown > 0) {
+                btn.classList.add('cooldown');
+                sub.textContent = `${Math.ceil(Game.turboCooldown)}s`;
+            } else {
+                btn.classList.remove('cooldown');
+                sub.textContent = 'OK';
+            }
+        }
+
+        function updateHUD() {
+            const pct = Math.min(100, (Game.distance / TARGET_DISTANCE) * 100);
+            document.getElementById('hudScore').textContent = Game.score.toLocaleString('vi-VN');
+            document.getElementById('hudGifts').textContent = `🎁 ${Game.gifts}`;
+            document.getElementById('hudLives').textContent = '❤️'.repeat(Math.max(0, Game.lives)) || '💔';
+            document.getElementById('hudDistText').textContent = Math.min(TARGET_DISTANCE, Math.floor(Game.distance));
+            document.getElementById('distBarFill').style.width = pct + '%';
+
+            const banner = document.getElementById('shieldBanner');
+            const stText = document.getElementById('shieldTimeText');
+            if (Game.shieldTimer > 0) {
+                banner.classList.remove('hidden');
+                stText.textContent = Game.shieldTimer.toFixed(1);
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        /* =====================================================
+           8. SINH VẬT CẢN, VẬT PHẨM & HỆ THỐNG HẠT
+           ===================================================== */
+        function addPopup(x, y, text, color = '#fde047') {
+            Game.popups.push({ x, y, text, color, life: 1.0 });
+        }
+
+        function spawnParticles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+                const spd = 45 + Math.random() * 130;
+                Game.particles.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd,
+                    color,
+                    size: 2 + Math.random() * 3.2,
+                    life: 0.4 + Math.random() * 0.35
+                });
+            }
+        }
+
+        function spawnObstacle() {
+            const h = Game.h;
+            const w = Game.w;
+            const progress = Game.distance / TARGET_DISTANCE;
+            const r = Math.random();
+
+            if (r < 0.36) {
+                // Ống khói phủ tuyết cao hơn một chút nhô lên từ mái nhà
+                const obsH = Math.max(66, h * (0.28 + Math.random() * (0.21 + progress * 0.08)));
+                const obsW = 42 + Math.random() * 14;
+                Game.obstacles.push({
+                    kind: 'chimney',
+                    x: w + 30,
+                    y: h - obsH,
+                    w: obsW,
+                    h: obsH,
+                    passed: false
+                });
+            } else if (r < 0.70) {
+                // Cành thông băng giá rủ sâu hơn từ trên trời
+                const obsH = Math.max(60, h * (0.26 + Math.random() * (0.20 + progress * 0.08)));
+                const obsW = 46 + Math.random() * 14;
+                Game.obstacles.push({
+                    kind: 'pine',
+                    x: w + 30,
+                    y: 0,
+                    w: obsW,
+                    h: obsH,
+                    passed: false
+                });
+            } else {
+                // Cặp Ống khói + Cành thông với khe bay thử thách hơn
+                const gapH = Math.max(92, h * (0.39 - progress * 0.08));
+                const topH = Math.max(34, Math.random() * (h - gapH - 68) + 30);
+                const botY = topH + gapH;
+                const obsW = 44;
+                Game.obstacles.push({ kind: 'pine', x: w + 30, y: 0, w: obsW, h: topH, passed: false });
+                Game.obstacles.push({ kind: 'chimney', x: w + 30, y: botY, w: obsW, h: h - botY, passed: false });
+            }
+        }
+
+        function spawnFlyingHazard() {
+            const progress = Game.distance / TARGET_DISTANCE;
+            // Nửa sau chuyến bay nhắm nhẹ gần độ cao của xe trượt tuyết để tăng độ kịch tính
+            const aimNearSled = progress > 0.32 && Math.random() < 0.55;
+            const rawY = aimNearSled
+                ? Game.sled.y + (Math.random() - 0.5) * 85
+                : 38 + Math.random() * (Game.h - 90);
+            const y = Math.max(36, Math.min(Game.h - 46, rawY));
+            const isBlacklist = Math.random() < 0.4;
+            const waveAmp = progress > 0.25 ? (16 + Math.random() * 24) : 10;
+
+            Game.obstacles.push({
+                kind: isBlacklist ? 'blacklist' : 'snowball',
+                x: Game.w + 35,
+                y,
+                baseY: y,
+                waveAmp,
+                waveFreq: 3.4 + Math.random() * 2.2,
+                wavePhase: Math.random() * Math.PI * 2,
+                r: 17,
+                speedBoost: 110 + progress * 75 + Math.random() * 55,
+                rot: 0
+            });
+        }
+
+        // Chướng ngại vật mới: Cảnh báo vạch đỏ trước khi phóng Luồng Gió Băng siêu tốc!
+        function spawnBlizzardGust() {
+            const targetY = Math.max(40, Math.min(Game.h - 46, Game.sled.y + (Math.random() - 0.5) * 40));
+            Sound.playWarning();
+            Game.gustWarnings.push({
+                y: targetY,
+                h: 34,
+                timer: Game.stormLevel >= 3 ? 0.92 : 1.12
+            });
+        }
+
+        function spawnCollectible() {
+            const y = 42 + Math.random() * (Game.h - 96);
+            const roll = Math.random();
+            let kind = 'gift';
+            if (roll < 0.095 && Game.shieldTimer <= 0) {
+                kind = 'bone'; // Bánh thưởng Khiên Vàng (hiếm & giá trị hơn)
+            } else if (roll < 0.155 && Game.lives < Game.maxLives) {
+                kind = 'heal'; // Tim hồi phục
+            } else if (roll < 0.55) {
+                kind = 'bell'; // Chuông vàng
+            } else {
+                kind = 'gift'; // Hộp quà Secret Santa
+            }
+
+            Game.collectibles.push({
+                kind,
+                x: Game.w + 25,
+                y,
+                baseY: y,
+                phase: Math.random() * Math.PI * 2,
+                r: kind === 'bone' ? 20 : 17
+            });
+        }
+
+        /* =====================================================
+           9. CẬP NHẬT LOGIC CHUYẾN BAY (60 FPS - ĐỘ KHÓ BÃO TUYẾT)
+           ===================================================== */
+        function updateGame(dt) {
+            Game.elapsed += dt;
+
+            // 1. Tốc độ bay tăng dần mạnh mẽ theo tiến độ (0m -> 204m)
+            const progress = Game.distance / TARGET_DISTANCE;
+            const speedMult = (Game.shieldTimer > 0 ? 1.42 : 1.0) * (Game.turboTimer > 0 ? 1.52 : 1.0);
+            const worldSpeed = (218 + progress * 95) * speedMult;
+            const metersPerSec = 4.65 * speedMult;
+
+            // Kích hoạt cấp độ bão tuyết ở mốc 100m và 160m
+            const stormBanner = document.getElementById('stormPhaseBanner');
+            if (Game.distance >= 100 && Game.stormLevel === 1) {
+                Game.stormLevel = 2;
+                Sound.playWarning();
+                addPopup(Game.sled.x, Game.sled.y - 30, '🌨️ BÃO TUYẾT CẤP 2!', '#38bdf8');
+                showToast('🌨️ Đã qua 100m! Bão tuyết & Gió Băng tăng tốc!');
+                if (stormBanner) {
+                    stormBanner.textContent = '🌨️ BÃO TUYẾT CẤP 2 — CẨN THẬN GIÓ BĂNG!';
+                    stormBanner.classList.remove('hidden');
+                    setTimeout(() => stormBanner.classList.add('hidden'), 3200);
+                }
+            } else if (Game.distance >= 160 && Game.stormLevel === 2) {
+                Game.stormLevel = 3;
+                Sound.playWarning();
+                addPopup(Game.sled.x, Game.sled.y - 30, '🔥 NƯỚC RÚT 204m!', '#fbbf24');
+                showToast('🔥 Chặng nước rút cuối cùng về Phòng 204!');
+                if (stormBanner) {
+                    stormBanner.textContent = '🔥 CHẶNG NƯỚC RÚT — PHÒNG 204 SẮP HIỆN RA!';
+                    stormBanner.classList.remove('hidden');
+                    setTimeout(() => stormBanner.classList.add('hidden'), 3200);
+                }
+            }
+
+            // Giảm các đồng hồ đếm ngược
+            if (Game.shieldTimer > 0) Game.shieldTimer = Math.max(0, Game.shieldTimer - dt);
+            if (Game.turboTimer > 0) {
+                Game.turboTimer = Math.max(0, Game.turboTimer - dt);
+                if (Game.turboTimer === 0) updateTurboUI();
+            }
+            if (Game.turboCooldown > 0) {
+                const prev = Math.ceil(Game.turboCooldown);
+                Game.turboCooldown = Math.max(0, Game.turboCooldown - dt);
+                if (Math.ceil(Game.turboCooldown) !== prev) updateTurboUI();
+            }
+            if (Game.invulnTimer > 0) Game.invulnTimer = Math.max(0, Game.invulnTimer - dt);
+            if (Game.hurtFaceTimer > 0) Game.hurtFaceTimer = Math.max(0, Game.hurtFaceTimer - dt);
+
+            // 2. Cập nhật tuyết & mái nhà nền
+            for (const sf of Game.snowflakes) {
+                sf.x -= (sf.spdX + worldSpeed * 0.35) * dt;
+                sf.y += sf.spdY * dt;
+                if (sf.x < -10) { sf.x = Game.w + 10; sf.y = Math.random() * Game.h; }
+                if (sf.y > Game.h + 10) { sf.y = -10; sf.x = Math.random() * Game.w; }
+            }
+            for (const rt of Game.rooftops) {
+                rt.x -= worldSpeed * 0.28 * dt;
+            }
+            if (Game.rooftops.length > 0 && Game.rooftops[0].x + Game.rooftops[0].w < -20) {
+                const first = Game.rooftops.shift();
+                const last = Game.rooftops[Game.rooftops.length - 1];
+                first.x = last.x + last.w + 6;
+                first.h = 38 + Math.random() * 42;
+                first.lit = Math.random() > 0.35;
+                Game.rooftops.push(first);
+            }
+
+            // 3. Giai đoạn hạ cánh về Phòng 204 khi chạm mốc 204m!
+            if (Game.landingPhase) {
+                Game.landingTimer += dt;
+                const targetX = Game.w * 0.72;
+                const targetY = Game.h * 0.56;
+                Game.sled.x += (targetX - Game.sled.x) * Math.min(1, dt * 2.8);
+                Game.sled.y += (targetY - Game.sled.y) * Math.min(1, dt * 3.0);
+                Game.sled.tilt *= 0.88;
+
+                if (Math.random() < 0.55) {
+                    spawnParticles(Game.sled.x - 18, Game.sled.y + 8, '#fde047', 2);
+                }
+                updateParticlesAndPopups(dt);
+
+                if (Game.landingTimer >= 2.0) {
+                    triggerMysteryScreen();
+                }
+                return;
+            }
+
+            // Tăng quãng đường tới Phòng 204
+            Game.distance += metersPerSec * dt;
+            if (Game.distance >= TARGET_DISTANCE) {
+                Game.distance = TARGET_DISTANCE;
+                Game.landingPhase = true;
+                Game.landingTimer = 0;
+                Game.obstacles = [];
+                Game.gustWarnings = [];
+                Sound.playGrandVictory();
+                addPopup(Game.sled.x, Game.sled.y - 28, '🚪 TỚI PHÒNG 204 RỒI!!', '#4ade80');
+                updateHUD();
+                return;
+            }
+
+            // 4. Điều khiển Xe Trượt Tuyết Goldy (mượt cả cần gạt, kéo trực tiếp, nút giữ bay & phím PC)
+            const s = Game.sled;
+            const inp = Game.input;
+            const moveSpdY = 275;
+            const moveSpdX = 210;
+
+            if (inp.pointerActive) {
+                // Bám mượt theo vị trí ngón tay kéo trực tiếp trên bầu trời
+                const targetX = Math.min(Game.w * 0.68, Math.max(46, inp.pointerX));
+                const targetY = Math.min(Game.h - 30, Math.max(28, inp.pointerY));
+                s.vx = (targetX - s.x) * 8.5;
+                s.vy = (targetY - s.y) * 9.5;
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+            } else if (Math.abs(inp.joyX) > 0.04 || Math.abs(inp.joyY) > 0.04 || inp.up || inp.down || inp.left || inp.right) {
+                // Điều khiển bằng Cần gạt 360° hoặc Nút Lên/Xuống / Phím mũi tên
+                let dx = inp.joyX + (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+                let dy = inp.joyY + (inp.down ? 1 : 0) - (inp.up ? 1 : 0);
+                if (inp.flyHold) dy = -1;
+                const mag = Math.hypot(dx, dy);
+                if (mag > 1) { dx /= mag; dy /= mag; }
+                s.vx = dx * moveSpdX;
+                s.vy = dy * moveSpdY;
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+            } else if (inp.flyHold) {
+                // Giữ nút 🚀 BAY LÊN để lướt lên êm ái
+                s.vy = Math.max(-260, s.vy - 920 * dt);
+                s.y += s.vy * dt;
+            } else {
+                // Trôi nhẹ tự nhiên như xe trượt tuyết trên không (rất dễ giữ thăng bằng)
+                s.vy = Math.min(135, s.vy + 340 * dt);
+                s.y += s.vy * dt;
+                // Tự đưa nhẹ về vị trí X tiêu chuẩn
+                const homeX = Math.min(115, Game.w * 0.24);
+                s.x += (homeX - s.x) * Math.min(1, dt * 2.5);
+            }
+
+            // Giữ xe trượt tuyết nằm gọn trong bầu trời & tính độ nghiêng mượt
+            s.x = Math.max(42, Math.min(Game.w * 0.68, s.x));
+            if (s.y < 28) { s.y = 28; s.vy = Math.max(0, s.vy); }
+            if (s.y > Game.h - 30) { s.y = Game.h - 30; s.vy = Math.min(0, s.vy); }
+            const targetTilt = Math.max(-0.28, Math.min(0.28, s.vy / 650));
+            s.tilt += (targetTilt - s.tilt) * Math.min(1, dt * 10);
+
+            if ((Game.turboTimer > 0 || Game.shieldTimer > 0) && Math.random() < 0.65) {
+                spawnParticles(s.x - 22, s.y + 8, Game.shieldTimer > 0 ? '#fde047' : '#38bdf8', 1);
+            }
+
+            // 5. Sinh vật cản, cầu tuyết xoáy, luồng gió băng & vật phẩm khi còn cách đích > 12m
+            if (Game.distance < TARGET_DISTANCE - 12) {
+                Game.spawnObsTimer -= dt;
+                if (Game.spawnObsTimer <= 0) {
+                    spawnObstacle();
+                    Game.spawnObsTimer = Math.max(0.72, 1.38 - progress * 0.52) / Math.max(1, speedMult * 0.85);
+                }
+
+                Game.spawnSnowballTimer -= dt;
+                if (Game.spawnSnowballTimer <= 0) {
+                    spawnFlyingHazard();
+                    Game.spawnSnowballTimer = Math.max(1.15, 2.35 - progress * 1.05);
+                }
+
+                // Từ mốc 55m trở đi xuất hiện Luồng Gió Băng có vạch cảnh báo đỏ!
+                if (Game.distance >= 55) {
+                    Game.spawnGustTimer -= dt;
+                    if (Game.spawnGustTimer <= 0) {
+                        spawnBlizzardGust();
+                        Game.spawnGustTimer = Game.stormLevel >= 3 ? 3.1 : (Game.stormLevel >= 2 ? 4.0 : 5.2);
+                    }
+                }
+
+                Game.spawnColTimer -= dt;
+                if (Game.spawnColTimer <= 0) {
+                    spawnCollectible();
+                    Game.spawnColTimer = 0.78 + Math.random() * 0.5;
+                }
+            }
+
+            // 5B. Cập nhật vạch cảnh báo Luồng Gió Băng -> Phóng luồng băng siêu tốc!
+            for (let i = Game.gustWarnings.length - 1; i >= 0; i--) {
+                const gw = Game.gustWarnings[i];
+                gw.timer -= dt;
+                if (gw.timer <= 0) {
+                    Sound.playGust();
+                    Game.obstacles.push({
+                        kind: 'gustBeam',
+                        x: Game.w + 70,
+                        y: gw.y - gw.h * 0.35,
+                        w: 118,
+                        h: gw.h * 0.7,
+                        speedBoost: 360 + progress * 120
+                    });
+                    Game.gustWarnings.splice(i, 1);
+                }
+            }
+
+            // 6. Cập nhật Vật phẩm (Hút quà tự động khi bật Khiên Vàng!)
+            for (let i = Game.collectibles.length - 1; i >= 0; i--) {
+                const col = Game.collectibles[i];
+                col.x -= worldSpeed * 0.92 * dt;
+                col.y = col.baseY + Math.sin(Game.elapsed * 4.5 + col.phase) * 9;
+
+                // Nam châm hút quà khi có Khiên Vàng Goldy
+                if (Game.shieldTimer > 0) {
+                    const dx = s.x - col.x;
+                    const dy = s.y - col.y;
+                    const d = Math.hypot(dx, dy);
+                    if (d < 165 && d > 1) {
+                        col.x += (dx / d) * 340 * dt;
+                        col.baseY += (dy / d) * 340 * dt;
+                    }
+                }
+
+                // Kiểm tra ăn vật phẩm
+                if (Math.hypot(s.x - col.x, s.y - col.y) < s.r + col.r + 4) {
+                    if (col.kind === 'gift') {
+                        Game.gifts++;
+                        Game.score += 100;
+                        Sound.playGift();
+                        spawnParticles(col.x, col.y, '#fb7185', 10);
+                        addPopup(col.x, col.y, '🎁 +100', '#fda4af');
+                    } else if (col.kind === 'bell') {
+                        Game.score += 50;
+                        Sound.playBell();
+                        spawnParticles(col.x, col.y, '#fde047', 8);
+                        addPopup(col.x, col.y, '🔔 +50', '#fde047');
+                    } else if (col.kind === 'bone') {
+                        Game.shieldTimer = 4.2;
+                        Game.score += 150;
+                        Sound.playShield();
+                        spawnParticles(col.x, col.y, '#fbbf24', 20);
+                        addPopup(col.x, col.y, '🦴 KHIÊN VÀNG!', '#fef08a');
+                        showToast('🦴 Bánh Thưởng Phép Thuật! Húc xuyên vật cản trong 4.2s!');
+                    } else if (col.kind === 'heal') {
+                        Game.lives = Math.min(Game.maxLives, Game.lives + 1);
+                        Game.score += 80;
+                        Sound.playHeal();
+                        spawnParticles(col.x, col.y, '#4ade80', 14);
+                        addPopup(col.x, col.y, '💚 +1 TIM!', '#86efac');
+                    }
+                    Game.collectibles.splice(i, 1);
+                    updateHUD();
+                    continue;
+                }
+
+                if (col.x < -40) Game.collectibles.splice(i, 1);
+            }
+
+            // 7. Cập nhật Vật cản & Kiểm tra va chạm
+            for (let i = Game.obstacles.length - 1; i >= 0; i--) {
+                const ob = Game.obstacles[i];
+                const obSpd = worldSpeed + (ob.speedBoost || 0);
+                ob.x -= obSpd * dt;
+                if (ob.rot !== undefined) ob.rot += dt * 5.6;
+
+                // Cầu tuyết & Blacklist bay lượn sóng hình sin tăng độ khó né
+                if (ob.kind === 'snowball' || ob.kind === 'blacklist') {
+                    ob.y = ob.baseY + Math.sin(Game.elapsed * ob.waveFreq + ob.wavePhase) * ob.waveAmp;
+                    ob.y = Math.max(24, Math.min(Game.h - 28, ob.y));
+                }
+
+                // Kiểm tra va chạm chặt chẽ hơn một chút cho đúng chế độ Bão Tuyết
+                let hit = false;
+                const hitR = s.r * 0.80;
+                if (ob.kind === 'chimney' || ob.kind === 'pine' || ob.kind === 'gustBeam') {
+                    const pad = ob.kind === 'gustBeam' ? 2 : 4;
+                    const closestX = Math.max(ob.x + pad, Math.min(s.x, ob.x + ob.w - pad));
+                    const closestY = Math.max(ob.y + pad, Math.min(s.y, ob.y + ob.h - pad));
+                    hit = Math.hypot(s.x - closestX, s.y - closestY) < hitR;
+                } else {
+                    hit = Math.hypot(s.x - ob.x, s.y - ob.y) < (hitR + ob.r * 0.84);
+                }
+
+                if (hit) {
+                    if (Game.shieldTimer > 0) {
+                        // Khiên vàng húc văng vật cản ăn thêm điểm!
+                        Game.score += 60;
+                        Sound.playSmash();
+                        spawnParticles(ob.x + (ob.w ? ob.w / 2 : 0), ob.y + (ob.h ? ob.h / 2 : 0), '#fde047', 16);
+                        addPopup(s.x + 15, s.y - 20, '💥 +60', '#fde047');
+                        Game.obstacles.splice(i, 1);
+                        updateHUD();
+                        continue;
+                    } else if (Game.invulnTimer <= 0) {
+                        // Va chạm mất 1 tim
+                        Game.lives--;
+                        Game.invulnTimer = 1.25;
+                        Game.hurtFaceTimer = 1.05;
+                        Sound.playHit();
+                        spawnParticles(s.x, s.y, '#ef4444', 18);
+                        addPopup(s.x, s.y - 22, '💢 ÁI DA!', '#fca5a5');
+                        updateHUD();
+
+                        if (ob.kind === 'snowball' || ob.kind === 'blacklist' || ob.kind === 'gustBeam') {
+                            Game.obstacles.splice(i, 1);
+                        }
+
+                        if (Game.lives <= 0) {
+                            finishMission(false);
+                            return;
+                        }
+                        continue;
+                    }
+                }
+
+                if (ob.x + (ob.w || ob.r * 2) < -80) {
+                    Game.obstacles.splice(i, 1);
+                }
+            }
+
+            updateParticlesAndPopups(dt);
+            updateHUD();
+        }
+
+        function updateParticlesAndPopups(dt) {
+            for (let i = Game.particles.length - 1; i >= 0; i--) {
+                const pt = Game.particles[i];
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.life -= dt;
+                if (pt.life <= 0) Game.particles.splice(i, 1);
+            }
+            for (let i = Game.popups.length - 1; i >= 0; i--) {
+                const pop = Game.popups[i];
+                pop.y -= 36 * dt;
+                pop.life -= dt * 1.15;
+                if (pop.life <= 0) Game.popups.splice(i, 1);
+            }
+        }
+
+        /* =====================================================
+           10. BỘ VẼ ICON VECTOR CANVAS SẮC NÉT & ĐỒ HỌA BẦU TRỜI
+           ===================================================== */
+        // Hộp Quà Secret Santa (Đỏ tươi + Ruy băng vàng + Viền trắng nổi bật)
+        function drawGiftIcon(ctx, r) {
+            const s = r * 1.05;
+            ctx.save();
+            // Hào quang ấm giúp nổi trên nền đêm
+            ctx.fillStyle = 'rgba(251, 113, 133, 0.32)';
+            ctx.beginPath();
+            ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Thân hộp đỏ rực có viền trắng sắc nét
+            ctx.fillStyle = '#ef4444';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(-s, -s * 0.72, s * 2, s * 1.62, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Nắp hộp
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.roundRect(-s * 1.08, -s * 0.92, s * 2.16, s * 0.42, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            // Dải ruy băng vàng dọc & ngang
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-s * 0.22, -s * 0.9, s * 0.44, s * 1.78);
+            ctx.fillRect(-s + 1, -s * 0.14, (s - 1) * 2, s * 0.36);
+
+            // Nơ vàng trên đỉnh
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.ellipse(-s * 0.36, -s * 1.08, s * 0.34, s * 0.2, -0.35, 0, Math.PI * 2);
+            ctx.ellipse(s * 0.36, -s * 1.08, s * 0.34, s * 0.2, 0.35, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#fef9c3';
+            ctx.beginPath();
+            ctx.arc(0, -s * 0.96, s * 0.18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Chuông Vàng Noel (Vàng ánh kim + lá nhựa ruồi + viền sắc nét)
+        function drawBellIcon(ctx, r) {
+            const s = r * 1.05;
+            ctx.save();
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+            ctx.beginPath();
+            ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Quả lắc dưới chuông
+            ctx.fillStyle = '#b45309';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(0, s * 0.72, s * 0.26, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Thân chuông vàng óng
+            const grad = ctx.createLinearGradient(-s, -s, s, s);
+            grad.addColorStop(0, '#fef08a');
+            grad.addColorStop(0.5, '#facc15');
+            grad.addColorStop(1, '#d97706');
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 0.85);
+            ctx.bezierCurveTo(s * 0.75, -s * 0.82, s * 0.78, s * 0.15, s * 1.02, s * 0.62);
+            ctx.lineTo(-s * 1.02, s * 0.62);
+            ctx.bezierCurveTo(-s * 0.78, s * 0.15, -s * 0.75, -s * 0.82, 0, -s * 0.85);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Vệt bóng sáng
+            ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.35, -s * 0.4);
+            ctx.quadraticCurveTo(-s * 0.5, 0, -s * 0.58, s * 0.32);
+            ctx.stroke();
+
+            // Nơ đỏ trên đỉnh chuông
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(0, -s * 0.84, s * 0.24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Bánh Thưởng Phép Thuật Khiên Vàng (Xương vàng phát sáng cực rõ)
+        function drawBoneIcon(ctx, r) {
+            const s = r * 1.02;
+            ctx.save();
+            const pulse = 1 + Math.sin(Game.elapsed * 9) * 0.1;
+            ctx.scale(pulse, pulse);
+
+            // Vòng sáng Khiên Vàng
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.34)';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Hình khúc xương nổi bật
+            ctx.rotate(-0.28);
+            ctx.fillStyle = '#fef9c3';
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.arc(-s * 0.58, -s * 0.28, s * 0.32, 0, Math.PI * 2);
+            ctx.arc(-s * 0.58, s * 0.28, s * 0.32, 0, Math.PI * 2);
+            ctx.arc(s * 0.58, -s * 0.28, s * 0.32, 0, Math.PI * 2);
+            ctx.arc(s * 0.58, s * 0.28, s * 0.32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fef9c3';
+            ctx.fillRect(-s * 0.58, -s * 0.28, s * 1.16, s * 0.56);
+            ctx.strokeStyle = '#b45309';
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.42, -s * 0.28); ctx.lineTo(s * 0.42, -s * 0.28);
+            ctx.moveTo(-s * 0.42, s * 0.28);  ctx.lineTo(s * 0.42, s * 0.28);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Trái Tim Hồi Máu (+1 Tim xanh ngọc có dấu cộng trắng)
+        function drawHealIcon(ctx, r) {
+            const s = r * 1.05;
+            ctx.save();
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.34)';
+            ctx.beginPath();
+            ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#22c55e';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(0, s * 0.82);
+            ctx.bezierCurveTo(-s * 1.15, s * 0.05, -s * 0.95, -s * 0.95, 0, -s * 0.35);
+            ctx.bezierCurveTo(s * 0.95, -s * 0.95, s * 1.15, s * 0.05, 0, s * 0.82);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Dấu + trắng ở giữa
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(-s * 0.14, -s * 0.24, s * 0.28, s * 0.66);
+            ctx.fillRect(-s * 0.33, -s * 0.05, s * 0.66, s * 0.28);
+            ctx.restore();
+        }
+
+        // Cầu Tuyết Bão (Lõi tinh thể băng sắc nét + viền băng phát sáng)
+        function drawSnowballIcon(ctx, r) {
+            ctx.save();
+            // Vòng cảnh báo lạnh
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.32)';
+            ctx.beginPath();
+            ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Quả cầu băng chuyển sắc
+            const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 2, 0, 0, r);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.55, '#7dd3fc');
+            grad.addColorStop(1, '#0284c7');
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Bông tuyết 6 cánh sắc nét bên trong
+            ctx.strokeStyle = '#0c4a6e';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            for (let a = 0; a < 3; a++) {
+                ctx.save();
+                ctx.rotate((a * Math.PI) / 3);
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.62, 0);
+                ctx.lineTo(r * 0.62, 0);
+                ctx.stroke();
+                ctx.restore();
+            }
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Đồ Blacklist (Biển cấm đỏ ✕ + hộp đen nguy hiểm — nhìn phát biết ngay cần né!)
+        function drawBlacklistIcon(ctx, r) {
+            ctx.save();
+            // Hào quang nguy hiểm màu đỏ
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.38)';
+            ctx.beginPath();
+            ctx.arc(0, 0, r + 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Nền tròn đen viền đỏ rực
+            ctx.fillStyle = '#18181b';
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Dấu X trắng-đỏ cực rõ ở tâm
+            ctx.strokeStyle = '#fca5a5';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.45, -r * 0.45); ctx.lineTo(r * 0.45, r * 0.45);
+            ctx.moveTo(r * 0.45, -r * 0.45);  ctx.lineTo(-r * 0.45, r * 0.45);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(-r * 0.45, -r * 0.45); ctx.lineTo(r * 0.45, r * 0.45);
+            ctx.moveTo(r * 0.45, -r * 0.45);  ctx.lineTo(-r * 0.45, r * 0.45);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Cây Thông Noel Vector cho tòa nhà Phòng 204 đích đến
+        function drawCrispPineTree(ctx, x, baseY, scale = 1) {
+            ctx.save();
+            ctx.translate(x, baseY);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(-4, -8, 8, 10);
+            ctx.fillStyle = '#15803d';
+            ctx.strokeStyle = '#86efac';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -40); ctx.lineTo(-16, -8); ctx.lineTo(16, -8); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // Ngôi sao vàng đỉnh cây
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(0, -42, 4, 0, Math.PI * 2);
+            ctx.fill();
+            // Quả châu sáng
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(-5, -18, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(6, -15, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, -27, 2.3, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        function drawFallbackGoldy(ctx, cx, cy, r, angry) {
+            ctx.save();
+            // Hai tai bông tròn
+            ctx.fillStyle = '#f5e1c0';
+            ctx.strokeStyle = '#785a3c';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(cx - r * 0.56, cy - r * 0.42, r * 0.36, 0, Math.PI * 2);
+            ctx.arc(cx + r * 0.56, cy - r * 0.42, r * 0.36, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // Mặt cún kem
+            ctx.fillStyle = '#fff5e0';
+            ctx.beginPath();
+            ctx.arc(cx, cy, r * 0.74, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // Mắt đen
+            ctx.fillStyle = '#1c1917';
+            ctx.beginPath();
+            ctx.arc(cx - r * 0.24, cy - r * 0.1, r * 0.12, 0, Math.PI * 2);
+            ctx.arc(cx + r * 0.24, cy - r * 0.1, r * 0.12, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (angry) {
+                ctx.strokeStyle = '#b91c1c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(cx - r * 0.42, cy - r * 0.3);
+                ctx.lineTo(cx - r * 0.1, cy - r * 0.18);
+                ctx.moveTo(cx + r * 0.42, cy - r * 0.3);
+                ctx.lineTo(cx + r * 0.1, cy - r * 0.18);
+                ctx.stroke();
+            }
+
+            // Mũi & miệng
+            ctx.fillStyle = '#1c1917';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + r * 0.1, r * 0.13, r * 0.09, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = angry ? '#b91c1c' : '#fb7185';
+            ctx.beginPath();
+            ctx.arc(cx, cy + r * 0.3, r * 0.16, 0, Math.PI);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawRoom204Destination(ctx, w, h) {
+            // Khi cách đích dưới 22m, tòa nhà Phòng 204 sáng đèn từ từ trượt vào màn hình!
+            const remain = TARGET_DISTANCE - Game.distance;
+            if (remain > 22) return;
+
+            const t = Math.min(1, (22 - remain) / 22);
+            const destX = w + 120 - t * (w * 0.42 + 120);
+            const bW = 148;
+            const bH = Math.min(200, h * 0.68);
+            const bY = h - bH;
+
+            ctx.save();
+            // Thân tòa nhà ấm áp
+            ctx.fillStyle = '#fef3c7';
+            ctx.strokeStyle = '#147a74';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(destX, bY, bW, bH, [16, 16, 0, 0]);
+            ctx.fill();
+            ctx.stroke();
+
+            // Mái tuyết phủ dày
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(destX - 8, bY - 10, bW + 16, 20, 10);
+            ctx.fill();
+
+            // Cửa xanh ngọc đặc trưng Phòng 204 phát sáng ấm áp bên trong
+            ctx.fillStyle = '#fde68a';
+            ctx.fillRect(destX + 34, bY + 62, 80, bH - 62);
+            ctx.strokeStyle = '#147a74';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(destX + 34, bY + 62, 80, bH - 62);
+
+            // Biển hiệu xanh bo tròn "Phòng 204" rực sáng
+            ctx.fillStyle = '#0066cc';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(destX + 20, bY + 20, 108, 28, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 13px "Be Vietnam Pro", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Phòng 204', destX + 74, bY + 34);
+
+            // Hai cây thông Noel vector sắc nét phát sáng trước cửa phòng
+            drawCrispPineTree(ctx, destX + 18, h - 4, 0.92);
+            drawCrispPineTree(ctx, destX + bW - 18, h - 4, 0.92);
+            ctx.restore();
+        }
+
+        function renderScene() {
+            const ctx = Game.ctx;
+            const w = Game.w;
+            const h = Game.h;
+            if (!ctx) return;
+
+            // 1. Bầu trời đêm Giáng sinh chuyển sắc
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+            skyGrad.addColorStop(0, '#071226');
+            skyGrad.addColorStop(0.58, '#132a52');
+            skyGrad.addColorStop(1, '#263a68');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Mặt trăng đêm 24/12
+            ctx.save();
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.16)';
+            ctx.beginPath();
+            ctx.arc(w - 58, 48, 34, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(w - 58, 48, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Sao lấp lánh
+            for (const st of Game.stars) {
+                const alpha = 0.35 + 0.65 * Math.abs(Math.sin(Game.elapsed * 2.2 + st.twinkle));
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. Dãy mái nhà phủ tuyết chạy nền phía xa
+            for (const rt of Game.rooftops) {
+                ctx.fillStyle = '#0d1b36';
+                ctx.fillRect(rt.x, h - rt.h, rt.w, rt.h);
+                // Tuyết trên mái
+                ctx.fillStyle = 'rgba(224, 242, 254, 0.72)';
+                ctx.fillRect(rt.x - 2, h - rt.h, rt.w + 4, 6);
+                // Ô cửa sổ vàng ấm
+                if (rt.lit) {
+                    ctx.fillStyle = 'rgba(253, 224, 71, 0.52)';
+                    ctx.fillRect(rt.x + 12, h - rt.h + 14, 10, 12);
+                    ctx.fillRect(rt.x + rt.w - 22, h - rt.h + 14, 10, 12);
+                }
+            }
+
+            // Vẽ Đích đến Phòng 204 khi gần chạm 204m
+            drawRoom204Destination(ctx, w, h);
+
+            // 2B. Vẽ Vạch Cảnh Báo Luồng Gió Băng (nhấp nháy đỏ-vàng)
+            for (const gw of Game.gustWarnings) {
+                const blink = Math.floor(Game.elapsed * 16) % 2 === 0;
+                ctx.save();
+                ctx.fillStyle = blink ? 'rgba(239, 68, 68, 0.28)' : 'rgba(251, 191, 36, 0.16)';
+                ctx.fillRect(0, gw.y - gw.h / 2, w, gw.h);
+                ctx.strokeStyle = blink ? '#f87171' : '#fde047';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([8, 6]);
+                ctx.beginPath();
+                ctx.moveTo(0, gw.y - gw.h / 2); ctx.lineTo(w, gw.y - gw.h / 2);
+                ctx.moveTo(0, gw.y + gw.h / 2); ctx.lineTo(w, gw.y + gw.h / 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#fef08a';
+                ctx.font = '900 12px "Be Vietnam Pro", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('⚠️ GIÓ BĂNG 🌬️', w - 12, gw.y);
+                ctx.restore();
+            }
+
+            // 3. Vẽ Vật cản (Ống khói phủ tuyết, Cành thông, Cầu tuyết xoáy, Blacklist, Luồng Gió Băng)
+            for (const ob of Game.obstacles) {
+                ctx.save();
+                if (ob.kind === 'chimney') {
+                    // Thân ống khói gạch đỏ Noel
+                    ctx.fillStyle = '#991b1b';
+                    ctx.strokeStyle = '#450a0a';
+                    ctx.lineWidth = 2;
+                    ctx.fillRect(ob.x, ob.y + 10, ob.w, ob.h - 10);
+                    ctx.strokeRect(ob.x, ob.y + 10, ob.w, ob.h - 10);
+
+                    // Đường kẻ gạch
+                    ctx.strokeStyle = 'rgba(254, 202, 202, 0.28)';
+                    ctx.lineWidth = 1.2;
+                    for (let gy = ob.y + 24; gy < ob.y + ob.h; gy += 14) {
+                        ctx.beginPath();
+                        ctx.moveTo(ob.x, gy);
+                        ctx.lineTo(ob.x + ob.w, gy);
+                        ctx.stroke();
+                    }
+
+                    // Miệng ống khói phủ tuyết trắng muốt
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.beginPath();
+                    ctx.roundRect(ob.x - 5, ob.y, ob.w + 10, 14, 6);
+                    ctx.fill();
+                } else if (ob.kind === 'pine') {
+                    // Cành thông băng giá từ trên rủ xuống
+                    ctx.fillStyle = '#15803d';
+                    ctx.strokeStyle = '#86efac';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(ob.x - 6, 0);
+                    ctx.lineTo(ob.x + ob.w + 6, 0);
+                    ctx.lineTo(ob.x + ob.w / 2, ob.h);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Quả châu trang trí nhỏ trên cành thông
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.arc(ob.x + ob.w * 0.35, ob.h * 0.42, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#facc15';
+                    ctx.beginPath();
+                    ctx.arc(ob.x + ob.w * 0.65, ob.h * 0.62, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (ob.kind === 'gustBeam') {
+                    // Luồng gió băng vector siêu nét phóng ngang bầu trời
+                    const midY = ob.y + ob.h / 2;
+                    const gGrad = ctx.createLinearGradient(ob.x, ob.y, ob.x + ob.w, ob.y);
+                    gGrad.addColorStop(0, '#ffffff');
+                    gGrad.addColorStop(0.28, '#38bdf8');
+                    gGrad.addColorStop(0.75, 'rgba(14, 165, 233, 0.65)');
+                    gGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = gGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(ob.x - 10, midY);
+                    ctx.lineTo(ob.x + 16, ob.y);
+                    ctx.lineTo(ob.x + ob.w, ob.y + 3);
+                    ctx.lineTo(ob.x + ob.w, ob.y + ob.h - 3);
+                    ctx.lineTo(ob.x + 16, ob.y + ob.h);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Lõi sáng trắng + mũi tên băng sắc bén ở đầu luồng gió
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.moveTo(ob.x - 4, midY);
+                    ctx.lineTo(ob.x + ob.w * 0.72, midY);
+                    ctx.stroke();
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.beginPath();
+                    ctx.moveTo(ob.x - 12, midY);
+                    ctx.lineTo(ob.x + 12, midY - 7);
+                    ctx.lineTo(ob.x + 6, midY);
+                    ctx.lineTo(ob.x + 12, midY + 7);
+                    ctx.closePath();
+                    ctx.fill();
+                } else {
+                    // Cầu tuyết khổng lồ hoặc Đồ Blacklist vẽ bằng vector sắc nét
+                    ctx.translate(ob.x, ob.y);
+                    ctx.rotate(ob.rot || 0);
+                    if (ob.kind === 'blacklist') drawBlacklistIcon(ctx, ob.r);
+                    else drawSnowballIcon(ctx, ob.r);
+                }
+                ctx.restore();
+            }
+
+            // 4. Vẽ Vật phẩm thu thập bằng Icon Vector Sắc Nét (Quà, Chuông, Bánh Thưởng, Tim)
+            for (const col of Game.collectibles) {
+                ctx.save();
+                ctx.translate(col.x, col.y);
+                if (col.kind === 'gift') drawGiftIcon(ctx, col.r);
+                else if (col.kind === 'bell') drawBellIcon(ctx, col.r);
+                else if (col.kind === 'bone') drawBoneIcon(ctx, col.r);
+                else drawHealIcon(ctx, col.r);
+                ctx.restore();
+            }
+
+            // 5. Vẽ Xe Trượt Tuyết + Goldy đội mũ Santa!
+            const s = Game.sled;
+            ctx.save();
+            ctx.translate(s.x, s.y);
+            ctx.rotate(s.tilt);
+
+            if (Game.invulnTimer > 0 && Game.shieldTimer <= 0 && Math.floor(Game.elapsed * 16) % 2 === 0) {
+                ctx.globalAlpha = 0.45;
+            }
+
+            // Vòng Khiên Vàng Phép Thuật khi ăn Bánh Thưởng
+            if (Game.shieldTimer > 0) {
+                const pulse = 1 + Math.sin(Game.elapsed * 14) * 0.08;
+                ctx.save();
+                ctx.scale(pulse, pulse);
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.24)';
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, s.r + 14, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Thanh trượt cong màu vàng đồng bên dưới xe
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-26, 17);
+            ctx.lineTo(18, 17);
+            ctx.quadraticCurveTo(28, 17, 29, 7);
+            ctx.stroke();
+
+            // Hộp quà vector sắc nét phía sau xe trượt tuyết
+            ctx.save();
+            ctx.translate(-16, -6);
+            ctx.fillStyle = '#22c55e';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(-7, -7, 14, 13, 2.5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(-2, -7, 4, 13);
+            ctx.fillRect(-7, -2, 14, 3.2);
+            ctx.restore();
+
+            // Chú chó Goldy ngồi lái xe (mặt vui 💗 hoặc mặt quạu 💢 khi vừa va chạm)
+            const gx = 3;
+            const gy = -9;
+            const gr = 17;
+            const showAngry = Game.hurtFaceTimer > 0;
+            const img = showAngry ? Assets.angryImg : Assets.happyImg;
+            const ready = showAngry ? Assets.angryReady : Assets.happyReady;
+
+            if (ready && img) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.drawImage(img, gx - gr, gy - gr, gr * 2, gr * 2);
+                ctx.restore();
+                ctx.strokeStyle = Game.shieldTimer > 0 ? '#fde047' : '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+                ctx.stroke();
+            } else {
+                drawFallbackGoldy(ctx, gx, gy, gr, showAngry);
+            }
+
+            // Mũ Santa đỏ-trắng trên đầu Goldy
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(gx - 11, gy - 12);
+            ctx.lineTo(gx + 11, gy - 12);
+            ctx.lineTo(gx - 2, gy - 28);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(gx - 12, gy - 14, 24, 4.5);
+            ctx.beginPath();
+            ctx.arc(gx - 2, gy - 28, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // 6. Hạt tuyết rơi
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            for (const sf of Game.snowflakes) {
+                ctx.beginPath();
+                ctx.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 7. Hạt hiệu ứng (Particles)
+            for (const pt of Game.particles) {
+                ctx.globalAlpha = Math.max(0, pt.life * 2);
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // 8. Điểm bay lên (Popups)
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '900 13px "Be Vietnam Pro", sans-serif';
+            for (const pop of Game.popups) {
+                ctx.globalAlpha = Math.max(0, pop.life);
+                ctx.fillStyle = '#000000';
+                ctx.fillText(pop.text, pop.x + 1, pop.y + 1);
+                ctx.fillStyle = pop.color;
+                ctx.fillText(pop.text, pop.x, pop.y);
+            }
+            ctx.restore();
+        }
+
+        function gameLoop(ts) {
+            if (Game.screen !== 'playing') return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - Game.lastTs) / 1000));
+            Game.lastTs = ts;
+
+            if (!Game.paused) {
+                updateGame(dt);
+                if (Game.screen === 'playing') renderScene();
+            }
+            Game.rafId = requestAnimationFrame(gameLoop);
+        }
+
+        /* =====================================================
+           11. CHỐT HẠ PART 4: HỘP QUÀ BÍ ẨN, PHÁO HOA & KẾT THÚC
+           ===================================================== */
+        function triggerMysteryScreen() {
+            Game.screen = 'mystery';
+            Game.wonMission = true;
+            Sound.stopBgm();
+            if (Game.rafId) cancelAnimationFrame(Game.rafId);
+
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('mysteryScreen').classList.remove('hidden');
+
+            if (Part4Bridge.embedded) {
+                postPart4Result(buildPart4ResultPayload(true));
+            }
+        }
+
+        function openMysteryBox() {
+            Sound.init();
+            Sound.playGrandVictory();
+            finishMission(true);
+        }
+
+        function finishMission(isWin) {
+            Game.screen = 'end';
+            Game.wonMission = isWin;
+            Sound.stopBgm();
+            if (Game.rafId) cancelAnimationFrame(Game.rafId);
+
+            const resultPayload = buildPart4ResultPayload(isWin);
+            const hasActivePlay = isWin || Game.elapsed >= 1.5 || Game.distance >= 5;
+
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('mysteryScreen').classList.add('hidden');
+            document.getElementById('endScreen').classList.remove('hidden');
+
+            const badge = document.getElementById('endBadgeText');
+            const title = document.getElementById('endTitle');
+            const sub = document.getElementById('endSubtitle');
+            const p4Chip = document.getElementById('p4Chip');
+            const wishEl = document.getElementById('endWishText');
+            const gImg = document.getElementById('endGoldyImg');
+            const endRewardEl = document.getElementById('endReward');
+
+            if (isWin) {
+                badge.textContent = 'HOÀN THÀNH 4/4 PART • PHÒNG 204';
+                title.textContent = '🎄 MERRY CHRISTMAS 204!';
+                sub.textContent = 'Bạn & Goldy đã giao quà thành công lúc 00:00!';
+                p4Chip.textContent = 'P4 Giao ✓';
+                p4Chip.className = 'bg-emerald-500/25 border border-emerald-400 rounded-lg py-1 text-emerald-200';
+                if (gImg && gImg.tagName === 'IMG') gImg.src = 'image_b40ceb.png';
+                startFireworks();
+            } else {
+                badge.textContent = 'CHUYẾN BAY TẠM DỪNG • PHÒNG 204';
+                title.textContent = '❄️ TUYẾT RƠI DÀY QUÁ!';
+                sub.textContent = 'Thử bay lại để chạm mốc 204m mở Hộp Quà Bí Ẩn nhé!';
+                p4Chip.textContent = `P4 ${Math.floor(Game.distance)}m`;
+                p4Chip.className = 'bg-amber-500/25 border border-amber-300 rounded-lg py-1 text-amber-200';
+                if (gImg && gImg.tagName === 'IMG') gImg.src = 'image_b40c2b.png';
+            }
+
+            document.getElementById('endDist').textContent = `${Math.min(TARGET_DISTANCE, Math.floor(Game.distance))}m`;
+            document.getElementById('endGifts').textContent = `${Game.gifts} 🎁`;
+            wishEl.textContent = ROOM204_WISHES[Math.floor(Math.random() * ROOM204_WISHES.length)];
+
+            if (Part4Bridge.embedded) {
+                if (Part4Bridge.lastAppliedReward) {
+                    applyParentRewardToEndScreen(Part4Bridge.lastAppliedReward);
+                } else {
+                    const banner = document.getElementById('rewardBridgeBanner');
+                    const titleEl = document.getElementById('rewardBannerTitle');
+                    const ptsEl = document.getElementById('rewardBannerPts');
+                    const metaEl = document.getElementById('rewardBannerMeta');
+                    const noteEl = document.getElementById('rewardBannerNote');
+                    const remainingPlays = Math.max(0, Part4Bridge.maxPlays - Part4Bridge.playsToday);
+
+                    if (hasActivePlay) {
+                        Game.lastRewardPts = 0;
+                        if (endRewardEl) {
+                            endRewardEl.textContent = '⏳';
+                            endRewardEl.className = 'text-base sm:text-lg font-black text-amber-300 animate-pulse';
+                        }
+                        if (banner && titleEl && ptsEl && metaEl && noteEl) {
+                            banner.className = 'rounded-2xl border-2 border-amber-300/80 bg-gradient-to-r from-amber-950/75 via-red-950/70 to-amber-950/75 p-2.5 mb-2.5 text-left shadow-md';
+                            titleEl.textContent = isWin ? '⏳ ĐANG LƯU THƯỞNG SECRET SANTA 204...' : '⏳ ĐANG LƯU ĐIỂM AN ỦI SECRET SANTA 204...';
+                            titleEl.className = 'text-[11px] sm:text-xs font-black text-amber-300';
+                            ptsEl.textContent = '...';
+                            ptsEl.className = 'px-2.5 py-0.5 rounded-full bg-amber-400/90 text-slate-950 font-black text-xs sm:text-sm shrink-0 animate-pulse';
+                            metaEl.textContent = `Tiến độ: ${resultPayload.progressPct}% (${resultPayload.distance}m) • Điểm game: ${resultPayload.gameScore.toLocaleString('vi-VN')}`;
+                            noteEl.textContent = `Khung thưởng: ${isWin ? `${Part4Bridge.winMin}–${Part4Bridge.winMax}` : `${Part4Bridge.defeatMin}–${Part4Bridge.defeatMax}`} PTS • Lượt hiện tại: còn ${remainingPlays}/${Part4Bridge.maxPlays}`;
+                        }
+                        postPart4Result(resultPayload);
+                    } else {
+                        Game.lastRewardPts = 0;
+                        if (endRewardEl) endRewardEl.textContent = '+0 PTS';
+                        if (banner && titleEl && ptsEl && metaEl && noteEl) {
+                            banner.className = 'rounded-2xl border-2 border-slate-500/60 bg-slate-900/85 p-2.5 mb-2.5 text-left';
+                            titleEl.textContent = 'ℹ️ CHƯA ĐỦ THỜI GIAN BAY TÍNH ĐIỂM';
+                            titleEl.className = 'text-[11px] sm:text-xs font-black text-slate-200';
+                            ptsEl.textContent = '+0 PTS';
+                            ptsEl.className = 'px-2 py-0.5 rounded-full bg-slate-800 border border-white/25 text-slate-200 font-black text-xs sm:text-sm shrink-0';
+                            metaEl.textContent = `🎲 Còn ${remainingPlays}/${Part4Bridge.maxPlays} lượt hôm nay (không bị trừ lượt)`;
+                            noteEl.textContent = 'Hãy bay dài hơn để nhận điểm thưởng hoặc điểm an ủi nhé!';
+                        }
+                    }
+                }
+            } else {
+                const previewPts = calculateLocalPreviewReward(isWin, resultPayload.gameScore, resultPayload.progressPct);
+                Game.lastRewardPts = previewPts;
+                if (endRewardEl) {
+                    endRewardEl.textContent = `+${previewPts} PTS`;
+                    endRewardEl.className = 'text-base sm:text-lg font-black text-amber-300';
+                }
+                const banner = document.getElementById('rewardBridgeBanner');
+                const titleEl = document.getElementById('rewardBannerTitle');
+                const ptsEl = document.getElementById('rewardBannerPts');
+                const metaEl = document.getElementById('rewardBannerMeta');
+                const noteEl = document.getElementById('rewardBannerNote');
+                if (banner && titleEl && ptsEl && metaEl && noteEl) {
+                    banner.className = 'rounded-2xl border-2 border-sky-400/70 bg-gradient-to-r from-indigo-950/85 via-slate-900/85 to-indigo-950/85 p-2.5 mb-2.5 text-left shadow-md';
+                    titleEl.textContent = isWin ? '🎁 ĐIỂM THƯỞNG DỰ KIẾN (STANDALONE)' : '💝 ĐIỂM AN ỦI DỰ KIẾN (STANDALONE)';
+                    titleEl.className = 'text-[11px] sm:text-xs font-black text-sky-200';
+                    ptsEl.textContent = `+${previewPts} PTS`;
+                    ptsEl.className = 'px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shrink-0';
+                    metaEl.textContent = `Tiến độ: ${resultPayload.progressPct}% (${resultPayload.distance}m) • Điểm game: ${resultPayload.gameScore.toLocaleString('vi-VN')}`;
+                    noteEl.textContent = '🧪 Chế độ độc lập — mở trong Secret Santa 204 để cộng điểm chính thức vào bảng xếp hạng!';
+                }
+            }
+        }
+
+        /* =====================================================
+           12. PHÁO HOA CHÚC MỪNG GIÁNG SINH TRÊN MÀN HÌNH KẾT THÚC
+           ===================================================== */
+        let fwRaf = null;
+        let fwParticles = [];
+        let fwSpawnAcc = 0;
+
+        function startFireworks() {
+            const canvas = document.getElementById('fireworksCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const colors = ['#ef4444', '#fbbf24', '#4ade80', '#38bdf8', '#f472b6', '#ffffff'];
+
+            const resizeFw = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            };
+            resizeFw();
+            fwParticles = [];
+            fwSpawnAcc = 0.6;
+
+            let last = performance.now();
+            const tick = (now) => {
+                if (Game.screen !== 'end') return;
+                const dt = Math.min(0.05, (now - last) / 1000);
+                last = now;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                fwSpawnAcc += dt;
+                if (fwSpawnAcc >= 0.55) {
+                    fwSpawnAcc = 0;
+                    const fx = canvas.width * (0.15 + Math.random() * 0.7);
+                    const fy = canvas.height * (0.12 + Math.random() * 0.42);
+                    const col = colors[Math.floor(Math.random() * colors.length)];
+                    for (let i = 0; i < 24; i++) {
+                        const ang = (Math.PI * 2 * i) / 24 + Math.random() * 0.2;
+                        const spd = 65 + Math.random() * 145;
+                        fwParticles.push({
+                            x: fx, y: fy,
+                            vx: Math.cos(ang) * spd,
+                            vy: Math.sin(ang) * spd,
+                            color: col,
+                            life: 0.9 + Math.random() * 0.5
+                        });
+                    }
+                }
+
+                for (let i = fwParticles.length - 1; i >= 0; i--) {
+                    const p = fwParticles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.vy += 110 * dt;
+                    p.life -= dt;
+                    if (p.life <= 0) { fwParticles.splice(i, 1); continue; }
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                fwRaf = requestAnimationFrame(tick);
+            };
+            fwRaf = requestAnimationFrame(tick);
+        }
+
+        function stopFireworks() {
+            if (fwRaf) {
+                cancelAnimationFrame(fwRaf);
+                fwRaf = null;
+            }
+        }
+
+        /* =====================================================
+           13. CẦN GẠT ẢO 360°, KÉO TRỰC TIẾP, NÚT BAY & PHÍM PC
+           ===================================================== */
+        const Joystick = {
+            hitZone: null,
+            base: null,
+            knob: null,
+            touchId: null,
+            mouseDown: false,
+            maxRadius: 31,
+
+            init() {
+                this.hitZone = document.getElementById('joystickPanel');
+                this.base = document.getElementById('joystickBase');
+                this.knob = document.getElementById('joystickKnob');
+                if (!this.hitZone || !this.base || !this.knob) return;
+
+                this.hitZone.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    if (this.touchId !== null) return;
+                    const t = e.changedTouches[0];
+                    this.touchId = t.identifier;
+                    this.knob.classList.remove('spring-back');
+                    this.move(t.clientX, t.clientY);
+                }, { passive: false });
+
+                window.addEventListener('touchmove', (e) => {
+                    if (this.touchId === null) return;
+                    for (let i = 0; i < e.changedTouches.length; i++) {
+                        const t = e.changedTouches[i];
+                        if (t.identifier === this.touchId) {
+                            e.preventDefault();
+                            this.move(t.clientX, t.clientY);
+                            break;
+                        }
+                    }
+                }, { passive: false });
+
+                const endTouch = (e) => {
+                    if (this.touchId === null) return;
+                    for (let i = 0; i < e.changedTouches.length; i++) {
+                        if (e.changedTouches[i].identifier === this.touchId) {
+                            this.touchId = null;
+                            this.reset();
+                            break;
+                        }
+                    }
+                };
+                window.addEventListener('touchend', endTouch);
+                window.addEventListener('touchcancel', endTouch);
+
+                this.hitZone.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    this.mouseDown = true;
+                    this.knob.classList.remove('spring-back');
+                    this.move(e.clientX, e.clientY);
+                });
+                window.addEventListener('mousemove', (e) => {
+                    if (!this.mouseDown) return;
+                    this.move(e.clientX, e.clientY);
+                });
+                window.addEventListener('mouseup', () => {
+                    if (!this.mouseDown) return;
+                    this.mouseDown = false;
+                    this.reset();
+                });
+            },
+
+            move(cx, cy) {
+                const rect = this.base.getBoundingClientRect();
+                const bx = rect.left + rect.width / 2;
+                const by = rect.top + rect.height / 2;
+                let dx = cx - bx;
+                let dy = cy - by;
+                const dist = Math.hypot(dx, dy);
+                if (dist > this.maxRadius) {
+                    dx = (dx / dist) * this.maxRadius;
+                    dy = (dy / dist) * this.maxRadius;
+                }
+                this.knob.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+
+                // Tăng độ nhạy: đẩy 50% hành trình là đạt 100% tốc độ bay!
+                const sens = 1.85;
+                Game.input.joyX = Math.max(-1, Math.min(1, (dx / this.maxRadius) * sens));
+                Game.input.joyY = Math.max(-1, Math.min(1, (dy / this.maxRadius) * sens));
+            },
+
+            reset() {
+                Game.input.joyX = 0;
+                Game.input.joyY = 0;
+                if (this.knob) {
+                    this.knob.classList.add('spring-back');
+                    this.knob.style.transform = 'translate3d(0, 0, 0)';
+                }
+            }
+        };
+
+        function setupControls() {
+            // Chạm & kéo trực tiếp trên bầu trời Canvas
+            const sky = document.getElementById('skyContainer');
+            if (sky) {
+                let skyTouchId = null;
+                const mapPos = (clientX, clientY) => {
+                    const rect = sky.getBoundingClientRect();
+                    Game.input.pointerX = clientX - rect.left;
+                    Game.input.pointerY = clientY - rect.top;
+                };
+
+                sky.addEventListener('touchstart', (e) => {
+                    if (e.target.closest('button')) return;
+                    e.preventDefault();
+                    if (skyTouchId !== null) return;
+                    const t = e.changedTouches[0];
+                    skyTouchId = t.identifier;
+                    Game.input.pointerActive = true;
+                    mapPos(t.clientX, t.clientY);
+                }, { passive: false });
+
+                sky.addEventListener('touchmove', (e) => {
+                    if (skyTouchId === null) return;
+                    for (let i = 0; i < e.changedTouches.length; i++) {
+                        if (e.changedTouches[i].identifier === skyTouchId) {
+                            e.preventDefault();
+                            mapPos(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+                            break;
+                        }
+                    }
+                }, { passive: false });
+
+                const endSky = (e) => {
+                    if (skyTouchId === null) return;
+                    for (let i = 0; i < e.changedTouches.length; i++) {
+                        if (e.changedTouches[i].identifier === skyTouchId) {
+                            skyTouchId = null;
+                            Game.input.pointerActive = false;
+                            break;
+                        }
+                    }
+                };
+                window.addEventListener('touchend', endSky);
+                window.addEventListener('touchcancel', endSky);
+            }
+
+            // Nút Giữ Bay Lên (🚀 BAY LÊN)
+            const bindHold = (el, keyName) => {
+                if (!el) return;
+                const down = (e) => { e.preventDefault(); el.classList.add('pressed'); Game.input[keyName] = true; };
+                const up = () => { el.classList.remove('pressed'); Game.input[keyName] = false; };
+                el.addEventListener('touchstart', down, { passive: false });
+                el.addEventListener('touchend', up);
+                el.addEventListener('touchcancel', up);
+                el.addEventListener('mousedown', down);
+                el.addEventListener('mouseup', up);
+                el.addEventListener('mouseleave', up);
+            };
+            bindHold(document.getElementById('btnFlyHold'), 'flyHold');
+            bindHold(document.getElementById('btnMoveUp'), 'up');
+            bindHold(document.getElementById('btnMoveDown'), 'down');
+
+            // Nút Turbo chống double-trigger
+            const turboBtn = document.getElementById('btnTurbo');
+            let lastTurboTouch = 0;
+            if (turboBtn) {
+                turboBtn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    lastTurboTouch = performance.now();
+                    triggerTurbo();
+                }, { passive: false });
+                turboBtn.addEventListener('mousedown', (e) => {
+                    if (performance.now() - lastTurboTouch < 400) return;
+                    e.preventDefault();
+                    triggerTurbo();
+                });
+            }
+
+            // Phím PC (WASD / Mũi tên / Space bay lên hoặc qua thoại / Shift Turbo / P tạm dừng)
+            window.addEventListener('keydown', (e) => {
+                const k = e.key.toLowerCase();
+                if (Game.screen === 'story') {
+                    if (k === ' ' || k === 'enter' || k === 'arrowright') {
+                        e.preventDefault();
+                        advanceStory();
+                    } else if (k === 'arrowleft') {
+                        e.preventDefault();
+                        prevStory();
+                    } else if (k === 'escape') {
+                        e.preventDefault();
+                        skipStory();
+                    }
+                    return;
+                }
+                if (k === 'arrowup' || k === 'w') { e.preventDefault(); Game.input.up = true; }
+                else if (k === 'arrowdown' || k === 's') { e.preventDefault(); Game.input.down = true; }
+                else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); Game.input.left = true; }
+                else if (k === 'arrowright' || k === 'd') { e.preventDefault(); Game.input.right = true; }
+                else if (k === ' ') { e.preventDefault(); Game.input.flyHold = true; }
+                else if (k === 'shift') { e.preventDefault(); triggerTurbo(); }
+                else if (k === 'p' || k === 'escape') { e.preventDefault(); togglePause(); }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                const k = e.key.toLowerCase();
+                if (k === 'arrowup' || k === 'w') Game.input.up = false;
+                else if (k === 'arrowdown' || k === 's') Game.input.down = false;
+                else if (k === 'arrowleft' || k === 'a') Game.input.left = false;
+                else if (k === 'arrowright' || k === 'd') Game.input.right = false;
+                else if (k === ' ') Game.input.flyHold = false;
+            });
+
+            window.addEventListener('resize', () => {
+                if (Game.screen === 'playing') {
+                    resizeCanvas();
+                    renderScene();
+                }
+            });
+        }
+
+        /* =====================================================
+           14. KHỞI TẠO AN TOÀN
+           ===================================================== */
+        let initialized = false;
+        function initApp() {
+            if (initialized) return;
+            initialized = true;
+            Assets.init();
+            Joystick.init();
+            setupControls();
+            initPart4Bridge();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
