@@ -391,6 +391,19 @@
         .orn:hover .orn-tip { opacity: 1; }
         .orn.is-me img { border-width: 3px; border-color: #fde047; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55), 0 0 22px #facc15; }
         .orn.is-me .orn-name { color: #fde047; }
+        .orn.lit img {
+            border-color: #34d399;
+            box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.75), 0 0 18px #fde047, 0 0 28px rgba(16, 185, 129, 0.7);
+        }
+        .orn.lit::after {
+            content: '✨';
+            position: absolute;
+            top: -8px;
+            right: -6px;
+            font-size: 11px;
+            pointer-events: none;
+            filter: drop-shadow(0 0 4px #fde047);
+        }
         .orn.dim { opacity: 0.15; }
         .orn.hit { z-index: 25; }
         .orn.hit img { box-shadow: 0 0 0 3px #fde047, 0 0 26px #fde047; }
@@ -956,19 +969,24 @@
             <!-- Đặc quyền cảm ơn từ BTC khi Donate -->
             <div class="bg-emerald-950/70 border border-emerald-400/50 rounded-2xl p-3 text-left space-y-1">
                 <p class="text-xs font-black text-emerald-300 flex items-center gap-1.5">
-                    <span>🎁</span> <span>Cơ Chế Xác Nhận &amp; Cộng Thưởng Minh Bạch:</span>
+                    <span>🎁</span> <span>Cơ Chế Xác Nhận &amp; Cộng Thưởng Minh Bạch (Cho Phép Donate Nhiều Lần):</span>
                 </p>
                 <p class="text-[11px] text-emerald-100 leading-relaxed">
                     • <strong>Bước 1:</strong> Quét mã QR ủng hộ tùy tâm <strong>5K – 10K</strong> và chụp màn hình Bill chuyển khoản.<br>
-                    • <strong>Bước 2:</strong> Tải ảnh Bill lên form bên dưới để gửi riêng cho Ban Tổ Chức.<br>
-                    • <strong>Bước 3:</strong> Ngay khi <strong>Admin (BTC) bấm Duyệt Bill</strong>, hệ thống tự động cộng <strong>+5 Lượt chơi Minigame</strong> &amp; <strong>+150 PTS</strong> (tích quỹ đổi <strong>🏷️ Icon 204</strong>) vào tài khoản của bạn!
+                    • <strong>Bước 2:</strong> Tải ảnh Bill lên form bên dưới để gửi riêng cho Ban Tổ Chức (có thể gửi nhiều Bill khác nhau!).<br>
+                    • <strong>Bước 3:</strong> Khi <strong>Admin (BTC) bấm Duyệt Bill</strong>:<br>
+                    &nbsp;&nbsp;– <strong>Lần đầu tiên:</strong> Cộng <strong>+5 Lượt chơi Minigame</strong> &amp; <strong>+150 PTS</strong> (cả Ví &amp; Tổng Điểm Đua Top).<br>
+                    &nbsp;&nbsp;– <strong>Từ lần 2 trở đi:</strong> Cộng ngay <strong>+5 Lượt chơi Minigame</strong> mỗi Bill được duyệt (không cộng thêm PTS).
                 </p>
             </div>
+
+            <!-- Lịch sử các Bill Donate đã gửi của bạn -->
+            <div id="donateUserBillsHistory" class="space-y-1.5 text-left max-h-40 overflow-y-auto custom-scroll"></div>
 
             <!-- Form gửi ảnh Bill chuyển khoản để Admin xác nhận -->
             <form onsubmit="submitBtcDonateBill(event)" class="bg-black/35 border border-amber-300/50 rounded-2xl p-3.5 text-left space-y-2.5">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="text-xs font-black text-amber-300">🧾 Xác Nhận Bill Chuyển Khoản Với BTC:</span>
+                    <span class="text-xs font-black text-amber-300">🧾 Gửi Bill Chuyển Khoản Mới Cho BTC:</span>
                     <span id="donateUserStatusPill" class="text-[10px] font-black px-2.5 py-1 rounded-full bg-white/15 text-amber-200 border border-amber-300/40">
                         ⏳ Chưa gửi ảnh Bill
                     </span>
@@ -1389,8 +1407,11 @@
                             </span>
                         </div>
                         <div class="flex items-center gap-2 flex-wrap mt-0.5">
-                            <p class="text-[11px] sm:text-xs text-green-700 font-semibold">
-                                🎄 Điểm tích lũy BXH: <strong id="hubHeaderScore">150</strong> PTS
+                            <p class="text-[11px] sm:text-xs text-green-700 font-semibold flex items-center gap-1.5 flex-wrap">
+                                <span>🎄 Điểm tích lũy BXH (Ví): <strong id="hubHeaderScore">150</strong> PTS</span>
+                                <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black px-2 py-0.5 rounded-full" title="Tổng điểm đã kiếm được từ đầu mùa (không bị trừ khi đổi quà)">
+                                    🔥 Tổng điểm đua top: <strong id="hubHeaderTotalEarnedScore">150</strong> PTS
+                                </span>
                             </p>
                             <span class="text-gray-300">•</span>
                             <button type="button" id="btnHeaderMyPlays" onclick="openMyPlaysDetailModal()" class="inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full transition cursor-pointer shadow-xs" title="Bấm để xem chi tiết số lượt chơi của bạn hôm nay">
@@ -1648,11 +1669,21 @@
                                     <h3 class="text-base sm:text-xl font-extrabold text-gray-800 flex items-center gap-1.5">
                                         <span>🏆</span> Bảng Xếp Hạng Điểm Sự Kiện
                                     </h3>
-                                    <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">Tích điểm qua Check-in & Mini-Game Part 2, 3, 4 để đổi Ấn Phẩm & Quà Bí Mật BTC</p>
+                                    <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">Đua Top theo Tổng điểm đã cày (không giảm khi đổi quà) hoặc xem Ví điểm đổi quà</p>
                                 </div>
-                                <button onclick="loadLeaderboardData()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1">
-                                    <span>🔄</span> Làm mới
-                                </button>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <div class="inline-flex items-center bg-gray-100 p-1 rounded-xl border border-gray-200 gap-1">
+                                        <button type="button" id="btnLbModeEarned" onclick="setLeaderboardMode('earned')" class="text-[11px] font-black px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-sm transition cursor-pointer">
+                                            🔥 Đua Top Cày Điểm
+                                        </button>
+                                        <button type="button" id="btnLbModeWallet" onclick="setLeaderboardMode('wallet')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg text-gray-600 hover:text-gray-900 transition cursor-pointer">
+                                            💰 Ví Điểm Đổi Quà
+                                        </button>
+                                    </div>
+                                    <button onclick="loadLeaderboardData()" class="text-xs bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+                                        <span>🔄</span> Làm mới
+                                    </button>
+                                </div>
                             </div>
 
                             <div id="leaderboardPodium" class="grid grid-cols-3 gap-2 mb-4 text-center items-end pt-2">
@@ -1665,7 +1696,7 @@
                                             <th class="p-2.5 sm:p-3 font-bold text-center w-12 whitespace-nowrap">Hạng</th>
                                             <th class="p-2.5 sm:p-3 font-bold whitespace-nowrap">Thành Viên</th>
                                             <th class="p-2.5 sm:p-3 font-bold text-center whitespace-nowrap">Mã SV</th>
-                                            <th class="p-2.5 sm:p-3 font-bold text-right whitespace-nowrap">Điểm</th>
+                                            <th id="leaderboardScoreColHeader" class="p-2.5 sm:p-3 font-bold text-right whitespace-nowrap">Tổng Đua Top</th>
                                         </tr>
                                     </thead>
                                     <tbody id="leaderboardTableBody" class="divide-y divide-gray-100">
@@ -1952,8 +1983,9 @@
                                     </div>
                                 </div>
                                 <div class="bg-black/35 border-2 border-amber-300/70 rounded-2xl px-5 py-3 text-center shrink-0">
-                                    <p class="text-[11px] uppercase tracking-wider text-amber-200 font-bold">Điểm tích lũy hiện có</p>
+                                    <p class="text-[11px] uppercase tracking-wider text-amber-200 font-bold">Ví điểm đổi quà hiện có</p>
                                     <p class="text-2xl sm:text-3xl font-black text-amber-300 mt-0.5"><span id="shopMyPointsText">150</span> <span class="text-sm font-extrabold">PTS</span></p>
+                                    <p class="text-[11px] text-emerald-300 font-bold mt-1">🔥 Tổng điểm đua top: <strong id="shopMyTotalEarnedText">150</strong> PTS</p>
                                 </div>
                             </div>
 
@@ -3148,7 +3180,14 @@
             configurable: true
         });
         let giftCheckinMap = new Map(); // Lưu riêng bản ghi Check-in Quà theo MSSV (Chỉ chủ tài khoản & BTC xem được)
-        let btcDonateMap = new Map();   // Lưu riêng bản ghi Bill Donate Quỹ Quà BTC theo MSSV (Chờ BTC duyệt / Đã duyệt)
+        Object.defineProperty(window, 'giftCheckinMap', {
+            get: () => giftCheckinMap,
+            set: (v) => { giftCheckinMap = v; },
+            configurable: true
+        });
+        let btcDonateMap = new Map();   // Lưu tóm tắt các Bill Donate Quỹ Quà BTC theo MSSV ({ bills, latestBill, pendingCount, approvedCount })
+        let btcDonateBillsList = [];    // Danh sách toàn bộ Bill Donate BTC (mới nhất lên đầu)
+        let btcDonateByIdMap = new Map(); // Map các Bill Donate BTC theo donateId
         let broadcastMessagesList = []; // Lưu danh sách Thông Báo Toàn Sự Kiện từ Ban Tổ Chức (Admin Broadcast)
         let publicFeedPosts = [];       // Lưu danh sách bài đăng trên Bảng Tin Giáng Sinh
         let publicChatMessages = [];    // Lưu danh sách tin nhắn Kênh Chat Chung
@@ -4252,11 +4291,11 @@
         const DAILY_PLAY_QUESTS = [
             {
                 id: 'donate_btc',
-                name: 'Donate Quỹ Quà BTC (5K–10K)',
+                name: 'Donate Quỹ Quà BTC (5K–10K • Không Giới Hạn Lần)',
                 icon: '💖',
                 bonusPlays: 5,
                 bonusPts: DONATE_BONUS_PTS,
-                desc: 'Quét QR ủng hộ 5K–10K & gửi ảnh Bill để Admin (BTC) duyệt cộng +5 lượt & +150 PTS.',
+                desc: 'Quét QR ủng hộ 5K–10K & gửi ảnh Bill để Admin duyệt: Lần 1 nhận +5 lượt & +150 PTS; từ lần 2+ nhận +5 lượt mỗi Bill được duyệt!',
                 btnText: '💖 Donate & Gửi Bill (+5 lượt)'
             },
             {
@@ -4331,6 +4370,34 @@
             return `${y}-${m}-${d}`;
         }
 
+        function hasReceivedFirstDonatePts(record) {
+            if (!record) return false;
+            if (record.hasFirstDonatePts) return true;
+            const quests = Array.isArray(record.nhiem_vu_hom_nay) ? record.nhiem_vu_hom_nay : [];
+            if (quests.includes('donate_btc')) return true;
+            const mssvVal = normalizeMssv(record.mssv);
+            const dnSummary = mssvVal ? btcDonateMap.get(mssvVal) : null;
+            if (dnSummary && dnSummary.approvedCount > 0) return true;
+            return false;
+        }
+
+        function getTodayDonateBonusPlays(record) {
+            if (!record) return 0;
+            const todayStr = getVietnamTodayDateStr();
+            if (String(record.ngay_donate_cuoi || '') === todayStr && record.donateBonusPlaysToday !== undefined) {
+                return Math.max(0, parseInt(record.donateBonusPlaysToday, 10) || 0);
+            }
+            if (
+                record.donateBonusPlaysToday === undefined &&
+                String(record.ngay_nhiem_vu_cuoi || '') === todayStr &&
+                Array.isArray(record.nhiem_vu_hom_nay) &&
+                record.nhiem_vu_hom_nay.includes('donate_btc')
+            ) {
+                return 5;
+            }
+            return 0;
+        }
+
         function getCompletedQuestsToday(record) {
             if (!record || !record.mssv) return [];
             const todayStr = getVietnamTodayDateStr();
@@ -4344,19 +4411,16 @@
             try {
                 const savedLocal = JSON.parse(localStorage.getItem(localKey) || '[]');
                 if (Array.isArray(savedLocal)) savedLocal.forEach(q => {
-                    // Riêng donate_btc bắt buộc phải được Admin duyệt (APPROVED trên server hoặc trong record)
+                    // Riêng donate_btc bắt buộc phải được Admin duyệt (cộng vào record hôm nay)
                     if (q && q !== 'donate_btc') set.add(String(q));
                 });
             } catch (e) {}
 
-            // Kiểm tra trạng thái Bill Donate BTC đã được Admin duyệt hay chưa
-            const dn = btcDonateMap.get(mssvVal);
-            if (dn) {
-                if (dn.status === 'APPROVED') {
-                    set.add('donate_btc');
-                } else {
-                    set.delete('donate_btc');
-                }
+            // Kiểm tra trạng thái Bill Donate BTC được duyệt trong ngày hôm nay
+            if (getTodayDonateBonusPlays(record) > 0) {
+                set.add('donate_btc');
+            } else {
+                set.delete('donate_btc');
             }
 
             // Nếu đã điểm danh hôm nay thì tự động tính hoàn thành nhiệm vụ daily_checkin
@@ -4370,10 +4434,12 @@
             const completed = getCompletedQuestsToday(record);
             let bonus = 0;
             DAILY_PLAY_QUESTS.forEach(q => {
+                if (q.id === 'donate_btc') return;
                 if (completed.includes(q.id)) bonus += q.bonusPlays;
             });
+            const donatePlays = getTodayDonateBonusPlays(record);
             const adminBonus = record ? Math.max(0, parseInt(record.adminBonusPlays, 10) || 0) : 0;
-            return BASE_DAILY_MINIGAME_PLAYS + bonus + adminBonus;
+            return BASE_DAILY_MINIGAME_PLAYS + bonus + donatePlays + adminBonus;
         }
 
         function getTodayMinigamePlays(record) {
@@ -4398,8 +4464,10 @@
             const completed = getCompletedQuestsToday(rec);
             let questBonus = 0;
             DAILY_PLAY_QUESTS.forEach(q => {
+                if (q.id === 'donate_btc') return;
                 if (completed.includes(q.id)) questBonus += q.bonusPlays;
             });
+            questBonus += getTodayDonateBonusPlays(rec);
             const adminBonus = rec ? Math.max(0, parseInt(rec.adminBonusPlays, 10) || 0) : 0;
 
             const remEl = document.getElementById('myPlaysRemainingBig');
@@ -4668,7 +4736,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
                             <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 space-y-1">
                                 <p class="font-black text-emerald-900 text-sm">🎄 Part 1: Gathering &amp; Cây Thông DecorMyTree</p>
-                                <p class="text-gray-700">• <strong>Cây Thông Cá Nhân (kiểu DecorMyTree)</strong>: Mỗi người có 1 cây thông riêng. Bạn bè ghé thăm chọn 1 trong <strong>10 đồ trang trí Noel</strong> + viết lời chúc gắn tên lên cây. <strong>Cứ mỗi người viết thư gửi tặng người khác sẽ giúp chủ cây nhận ngay +200 PTS</strong> (mỗi người gửi cộng 1 lần/cây; nội dung thư niêm phong tới <strong>00:00 ngày 25/12/2026</strong> mới mở đọc được!).</p>
+                                <p class="text-gray-700">• <strong>Cây Thông Cá Nhân (kiểu DecorMyTree)</strong>: Mỗi người có 1 cây thông riêng. Bạn bè ghé thăm chọn 1 trong <strong>10 đồ trang trí Noel</strong> + viết lời chúc gắn tên lên cây. <strong>Người viết thư gửi tặng cây bạn khác sẽ được cộng ngay +200 PTS</strong> (tối đa 1 lần/cây bạn; nội dung thư niêm phong tới <strong>00:00 ngày 25/12/2026</strong> mới mở đọc được!).</p>
                                 <p class="text-gray-700">• Tài khoản được khóa bằng <strong>Mật khẩu riêng</strong> để bảo mật Wishlist/Blacklist; ngoài ra còn có Cây Thông Chung, Bảng Tin &amp; Kênh Chat.</p>
                             </div>
                             <div class="bg-teal-50/80 border border-teal-200 rounded-xl p-3.5 space-y-1">
@@ -4701,7 +4769,7 @@
                         </div>
                         <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
                             • Mỗi ngày vào web bấm <strong>Điểm danh hằng ngày</strong> nhận ngẫu nhiên <strong>+${DAILY_CHECKIN_MIN} – ${DAILY_CHECKIN_MAX} PTS</strong> và <strong>+1 lượt chơi</strong>.<br>
-                            • Hết ${BASE_DAILY_MINIGAME_PLAYS} lượt mặc định, bạn làm 6 nhiệm vụ bên dưới để mở thêm lượt chơi trong ngày:
+                            • Hết ${BASE_DAILY_MINIGAME_PLAYS} lượt mặc định, bạn làm 6 nhiệm vụ bên dưới để mở thêm lượt chơi trong ngày (riêng <strong>Donate BTC</strong> được gửi nhiều Bill: lần đầu duyệt nhận <strong>+5 lượt &amp; +${DONATE_BONUS_PTS} PTS</strong>, từ lần 2 trở đi nhận <strong>+5 lượt/Bill</strong>):
                         </p>
                         <ul class="grid grid-cols-1 md:grid-cols-2 gap-2">${questsHtml}</ul>
                     </div>
@@ -4798,9 +4866,7 @@
 
         function renderUserDonateState() {
             const statusPill = document.getElementById('donateUserStatusPill');
-            const preview = document.getElementById('donateBillPreview');
-            const base64Input = document.getElementById('donateBillBase64');
-            const noteInput = document.getElementById('donateBillNote');
+            const historyEl = document.getElementById('donateUserBillsHistory');
             const btnText = document.getElementById('btnConfirmDonateQuestText');
 
             if (!currentStudentRecord || !currentStudentRecord.mssv) {
@@ -4808,49 +4874,74 @@
                     statusPill.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-white/15 text-amber-200 border border-amber-300/40';
                     statusPill.textContent = '🔑 Đăng nhập MSSV để gửi Bill nhận thưởng';
                 }
+                if (historyEl) historyEl.innerHTML = '';
                 if (btnText) btnText.textContent = 'Đăng Nhập & Gửi Ảnh Bill Cho BTC Duyệt';
                 return;
             }
 
             const mssvVal = normalizeMssv(currentStudentRecord.mssv);
             const myDonate = btcDonateMap.get(mssvVal);
-            const isApprovedToday = getCompletedQuestsToday(currentStudentRecord).includes('donate_btc');
+            const bills = myDonate && Array.isArray(myDonate.bills) ? myDonate.bills : [];
+            const pendingCount = myDonate ? (myDonate.pendingCount || 0) : 0;
+            const approvedCount = myDonate ? (myDonate.approvedCount || 0) : 0;
+            const gotFirstPts = hasReceivedFirstDonatePts(currentStudentRecord);
+            const todayDonatePlays = getTodayDonateBonusPlays(currentStudentRecord);
 
-            if (!myDonate && !isApprovedToday) {
+            if (historyEl) {
+                if (bills.length === 0) {
+                    historyEl.innerHTML = '';
+                } else {
+                    historyEl.innerHTML = `
+                        <div class="bg-black/25 border border-white/15 rounded-2xl p-2.5 space-y-1.5">
+                            <p class="text-[11px] font-black text-amber-200">📜 Lịch sử Bill Donate của bạn (${approvedCount} đã duyệt • ${pendingCount} chờ duyệt):</p>
+                            ${bills.map((b, i) => {
+                                const isApp = b.status === 'APPROVED';
+                                return `
+                                    <div class="flex items-center justify-between gap-2 bg-white/10 rounded-xl px-2.5 py-1.5 text-[11px]">
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-white truncate">#${bills.length - i} • ${escapeHtml(b.note || 'Donate BTC')}</p>
+                                            <p class="text-[10px] text-rose-200/80">${escapeHtml(b.thoigian || '')}</p>
+                                        </div>
+                                        <span class="shrink-0 font-black text-[10px] px-2 py-0.5 rounded-full ${isApp ? 'bg-emerald-500 text-slate-950' : 'bg-amber-400 text-red-950'}">
+                                            ${isApp ? '🟢 Đã duyệt' : '🟡 Chờ duyệt'}
+                                        </span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                }
+            }
+
+            if (bills.length === 0 && !gotFirstPts) {
                 if (statusPill) {
                     statusPill.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-white/15 text-amber-200 border border-amber-300/40';
                     statusPill.textContent = '⏳ Chưa gửi ảnh Bill xác nhận';
                 }
-                if (btnText) btnText.textContent = `Gửi Ảnh Bill Cho BTC Duyệt (+5 Lượt & +${DONATE_BONUS_PTS} PTS)`;
-            } else if (myDonate && myDonate.status === 'PENDING' && !isApprovedToday) {
-                if (myDonate.billImage && myDonate.billImage.startsWith('data:image') && preview && base64Input && !base64Input.value) {
-                    preview.src = myDonate.billImage;
-                    preview.classList.remove('hidden');
-                    base64Input.value = myDonate.billImage;
-                }
-                if (noteInput && !noteInput.value) noteInput.value = myDonate.note || '';
+                if (btnText) btnText.textContent = `Gửi Bill Lần 1 Cho BTC (+5 Lượt & +${DONATE_BONUS_PTS} PTS)`;
+            } else if (pendingCount > 0 && approvedCount === 0 && !gotFirstPts) {
                 if (statusPill) {
                     statusPill.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-amber-400 text-red-950 shadow';
-                    statusPill.textContent = '🟡 Đã gửi Bill • Đang chờ BTC xác nhận';
-                }
-                if (btnText) btnText.textContent = '🔄 Cập Nhật Lại Ảnh Bill Đã Gửi Cho BTC';
-            } else {
-                if (myDonate && myDonate.billImage && myDonate.billImage.startsWith('data:image') && preview && base64Input && !base64Input.value) {
-                    preview.src = myDonate.billImage;
-                    preview.classList.remove('hidden');
-                    base64Input.value = myDonate.billImage;
-                }
-                if (myDonate && noteInput && !noteInput.value) noteInput.value = myDonate.note || '';
-                if (statusPill) {
-                    statusPill.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 shadow';
-                    statusPill.textContent = `🟢 BTC Đã Duyệt! Đã cộng +5 Lượt & +${DONATE_BONUS_PTS} PTS`;
+                    statusPill.textContent = `🟡 Đang có ${pendingCount} Bill chờ BTC xác nhận`;
                 }
                 if (btnText) btnText.textContent = '💖 Gửi Thêm Bill Donate Mới Cho BTC';
+            } else {
+                if (statusPill) {
+                    statusPill.className = 'text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950 shadow';
+                    statusPill.textContent = `🟢 Đã duyệt ${approvedCount} Bill (+${todayDonatePlays} lượt hôm nay${pendingCount > 0 ? ` • ${pendingCount} chờ duyệt` : ''})`;
+                }
+                if (btnText) {
+                    btnText.textContent = gotFirstPts
+                        ? '💖 Gửi Thêm Bill Donate (+5 Lượt Minigame)'
+                        : `Gửi Bill Lần 1 Cho BTC (+5 Lượt & +${DONATE_BONUS_PTS} PTS)`;
+                }
             }
         }
 
+        let _isSubmittingDonateBill = false;
         async function submitBtcDonateBill(e) {
             if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            if (_isSubmittingDonateBill) return;
             if (!currentStudentRecord || !currentStudentRecord.mssv) {
                 closeBtcDonateModal();
                 showToast('🔑 Vui lòng đăng nhập MSSV trước, sau đó mở lại mục Donate để gửi ảnh Bill cho BTC duyệt nhé!', 'ℹ️');
@@ -4867,12 +4958,13 @@
 
             const btn = document.getElementById('btnConfirmDonateQuest');
             const btnText = document.getElementById('btnConfirmDonateQuestText');
+            _isSubmittingDonateBill = true;
             if (btn) btn.disabled = true;
             if (btnText) btnText.textContent = '⏳ Đang gửi ảnh Bill lên Ban Tổ Chức...';
 
             const mssv = normalizeMssv(currentStudentRecord.mssv);
-            const existingDonate = btcDonateMap.get(mssv);
-            const donateHotenKey = `DONATE_BTC | ${mssv} | ${currentStudentRecord.hoten}`;
+            const donateId = 'DN_' + Date.now() + '_' + Math.floor(Math.random() * 900 + 100);
+            const donateHotenKey = `DONATE_BTC | ${mssv} | ${donateId} | ${currentStudentRecord.hoten}`;
             const nowStr = getFormattedNowStr();
             const payload = {
                 "hoten": donateHotenKey,
@@ -4883,24 +4975,34 @@
             };
 
             try {
-                let updatedDn = false;
-                if (existingDonate && existingDonate._rawHoten) {
-                    const patchRes = await dbPatchRow('hoten', existingDonate._rawHoten, payload);
-                    if (patchRes && patchRes.ok) updatedDn = true;
-                }
-                if (!updatedDn) {
-                    await dbInsertRow(payload);
-                }
+                await dbInsertRow(payload);
+
+                // Xóa form để thành viên có thể gửi tiếp Bill mới bất cứ lúc nào
+                const fileEl = document.getElementById('donateBillFile');
+                const prevEl = document.getElementById('donateBillPreview');
+                const b64El = document.getElementById('donateBillBase64');
+                const noteEl = document.getElementById('donateBillNote');
+                if (fileEl) fileEl.value = '';
+                if (prevEl) { prevEl.src = ''; prevEl.classList.add('hidden'); }
+                if (b64El) b64El.value = '';
+                if (noteEl) noteEl.value = '';
 
                 await loadLeaderboardData(false, { fast: false });
                 renderUserDonateState();
                 renderRewardShopAndInventory();
-                showToast(`💖 Đã gửi ảnh Bill chuyển khoản cho BTC! Ngay khi Admin bấm Duyệt, bạn sẽ nhận tự động +5 Lượt chơi & +${DONATE_BONUS_PTS} PTS!`, '🧾');
+                const isFirst = !hasReceivedFirstDonatePts(currentStudentRecord);
+                showToast(
+                    isFirst
+                        ? `💖 Đã gửi Bill Donate cho BTC! Ngay khi Admin duyệt, bạn sẽ nhận +5 Lượt chơi & +${DONATE_BONUS_PTS} PTS!`
+                        : '💖 Đã gửi thêm Bill Donate cho BTC! Ngay khi Admin duyệt, bạn sẽ nhận thêm +5 Lượt chơi Minigame!',
+                    '🧾'
+                );
                 closeBtcDonateModal();
             } catch (err) {
                 console.error(err);
                 alert(describeDbError(err));
             } finally {
+                _isSubmittingDonateBill = false;
                 if (btn) btn.disabled = false;
                 renderUserDonateState();
             }
@@ -4928,8 +5030,12 @@
             currentStudentRecord.nhiem_vu_hom_nay = nextQuests;
             currentStudentRecord.ngay_nhiem_vu_cuoi = todayStr;
             if (bonusPts > 0) {
+                const nextTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord) + bonusPts;
                 currentStudentRecord.diem = newTotalScore;
                 currentStudentRecord.diem_tich_luoi = newTotalScore;
+                currentStudentRecord.totalEarnedScore = nextTotalEarned;
+                currentStudentRecord._hasTotalEarnedField = true;
+                currentStudentRecord._totalEarnedAdjusted = true;
             }
 
             try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentStudentRecord)); } catch (e) {}
@@ -4970,6 +5076,10 @@
                 showToast('Vui lòng đăng nhập tài khoản để làm nhiệm vụ nhận lượt chơi!', 'ℹ️');
                 return;
             }
+            if (questId === 'donate_btc') {
+                openBtcDonateModal();
+                return;
+            }
             const completed = getCompletedQuestsToday(currentStudentRecord);
             if (completed.includes(questId)) {
                 showToast('✅ Bạn đã hoàn thành nhiệm vụ này và nhận thêm lượt chơi trong hôm nay rồi!', '🎉');
@@ -4977,10 +5087,6 @@
             }
 
             const myMssv = normalizeMssv(currentStudentRecord.mssv);
-            if (questId === 'donate_btc') {
-                openBtcDonateModal();
-                return;
-            }
             if (questId === 'daily_checkin') {
                 await checkAndTriggerDailyCheckin(true);
                 return;
@@ -5052,6 +5158,7 @@
                 const randomBonus = Math.floor(Math.random() * (DAILY_CHECKIN_MAX - DAILY_CHECKIN_MIN + 1)) + DAILY_CHECKIN_MIN;
                 const prevScore = getScoreFromRow(currentStudentRecord);
                 const newTotalScore = prevScore + randomBonus;
+                const nextTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord) + randomBonus;
 
                 try { localStorage.setItem(localKey, todayStr); } catch (e) {}
                 const questKey = `ss26_quests_${mssvVal}_${todayStr}`;
@@ -5062,6 +5169,9 @@
                     ...currentStudentRecord,
                     diem: newTotalScore,
                     diem_tich_luoi: newTotalScore,
+                    totalEarnedScore: nextTotalEarned,
+                    _hasTotalEarnedField: true,
+                    _totalEarnedAdjusted: true,
                     ngay_diem_danh_cuoi: todayStr,
                     lastDailyPts: randomBonus,
                     ngay_nhiem_vu_cuoi: todayStr,
@@ -5120,27 +5230,59 @@
             const myDonate = (currentStudentRecord && currentStudentRecord.mssv)
                 ? btcDonateMap.get(normalizeMssv(currentStudentRecord.mssv))
                 : null;
+            const todayDonatePlays = getTodayDonateBonusPlays(currentStudentRecord);
+            const gotFirstDonatePts = hasReceivedFirstDonatePts(currentStudentRecord);
 
             const buildCards = (darkTheme) => DAILY_PLAY_QUESTS.map(q => {
+                if (q.id === 'donate_btc') {
+                    const pendingCnt = myDonate ? (myDonate.pendingCount || 0) : 0;
+                    const approvedCnt = myDonate ? (myDonate.approvedCount || 0) : 0;
+                    const bonusBadge = gotFirstDonatePts
+                        ? `+5 lượt/Bill (Lần 2+: 0 PTS)`
+                        : `+5 lượt & +${DONATE_BONUS_PTS} PTS`;
+                    const cardTheme = approvedCnt > 0
+                        ? 'bg-emerald-950/60 border-emerald-400/60 text-emerald-100'
+                        : (pendingCnt > 0
+                            ? 'bg-amber-950/60 border-amber-400/70 text-amber-100'
+                            : (darkTheme ? 'bg-white/10 border-white/20 text-white hover:border-amber-300/70' : 'bg-white/10 border-white/20 text-white'));
+                    const actionBtn = `<button type="button" onclick="openBtcDonateModal()" class="w-full py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-slate-950 font-black text-[11px] shadow transition cursor-pointer">${
+                        approvedCnt > 0
+                            ? `💖 Đã Duyệt ${approvedCnt} Bill (+${todayDonatePlays} lượt hôm nay) • Gửi Thêm (+5 lượt)`
+                            : (pendingCnt > 0
+                                ? `🟡 Có ${pendingCnt} Bill Chờ Duyệt • Gửi Thêm Bill`
+                                : escapeHtml(q.btnText))
+                    }</button>`;
+                    return `
+                        <div class="rounded-xl p-3 border transition flex flex-col justify-between gap-2 ${cardTheme}">
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span class="text-xs font-black text-amber-300 flex items-center gap-1 truncate">
+                                        <span>${q.icon}</span> <span class="truncate">${escapeHtml(q.name)}</span>
+                                    </span>
+                                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 bg-amber-400 text-red-950">
+                                        ${bonusBadge}
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-gray-200/90 leading-snug">${escapeHtml(q.desc)}</p>
+                            </div>
+                            ${actionBtn}
+                        </div>
+                    `;
+                }
                 const isDone = completed.includes(q.id);
-                const isPendingDonate = (q.id === 'donate_btc' && !isDone && myDonate && myDonate.status === 'PENDING');
-                const bonusBadge = isPendingDonate
-                    ? '⏳ Chờ BTC duyệt'
-                    : `+${q.bonusPlays} lượt${q.bonusPts ? ` & +${q.bonusPts} PTS` : ''}`;
+                const bonusBadge = `+${q.bonusPlays} lượt${q.bonusPts ? ` & +${q.bonusPts} PTS` : ''}`;
                 return `
                     <div class="rounded-xl p-3 border transition flex flex-col justify-between gap-2 ${
                         isDone
                             ? 'bg-emerald-950/60 border-emerald-400/60 text-emerald-100'
-                            : (isPendingDonate
-                                ? 'bg-amber-950/60 border-amber-400/70 text-amber-100'
-                                : (darkTheme ? 'bg-white/10 border-white/20 text-white hover:border-amber-300/70' : 'bg-white/10 border-white/20 text-white'))
+                            : (darkTheme ? 'bg-white/10 border-white/20 text-white hover:border-amber-300/70' : 'bg-white/10 border-white/20 text-white')
                     }">
                         <div class="space-y-1">
                             <div class="flex items-center justify-between gap-1.5">
                                 <span class="text-xs font-black text-amber-300 flex items-center gap-1 truncate">
                                     <span>${q.icon}</span> <span class="truncate">${escapeHtml(q.name)}</span>
                                 </span>
-                                <span class="text-[10px] font-black px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${isDone ? 'bg-emerald-500 text-slate-950' : (isPendingDonate ? 'bg-amber-300 text-red-950 animate-pulse' : 'bg-amber-400 text-red-950')}">
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${isDone ? 'bg-emerald-500 text-slate-950' : 'bg-amber-400 text-red-950'}">
                                     ${bonusBadge}
                                 </span>
                             </div>
@@ -5148,9 +5290,7 @@
                         </div>
                         ${isDone
                             ? `<button type="button" disabled class="w-full py-1.5 px-2.5 rounded-lg bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 font-black text-[11px] cursor-default">✅ Đã Xác Nhận (+${q.bonusPlays} Lượt)</button>`
-                            : (isPendingDonate
-                                ? `<button type="button" onclick="handleQuestAction('${q.id}')" class="w-full py-1.5 px-2.5 rounded-lg bg-amber-400/90 hover:bg-amber-300 text-red-950 font-black text-[11px] shadow transition cursor-pointer">🟡 Đã Gửi Bill • Chờ BTC Duyệt (Xem/Sửa)</button>`
-                                : `<button type="button" onclick="handleQuestAction('${q.id}')" class="w-full py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-slate-950 font-black text-[11px] shadow transition cursor-pointer">${escapeHtml(q.btnText)}</button>`)
+                            : `<button type="button" onclick="handleQuestAction('${q.id}')" class="w-full py-1.5 px-2.5 rounded-lg bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-slate-950 font-black text-[11px] shadow transition cursor-pointer">${escapeHtml(q.btnText)}</button>`
                         }
                     </div>
                 `;
@@ -5170,6 +5310,7 @@
         function renderRewardShopAndInventory() {
             const rec = currentStudentRecord;
             const myScore = rec ? getScoreFromRow(rec) : 150;
+            const myTotalEarned = rec ? getTotalEarnedScoreFromRow(rec) : 150;
             const todayStr = getVietnamTodayDateStr();
             const isCheckedInToday = rec && (String(rec.ngay_diem_danh_cuoi || '') === todayStr || localStorage.getItem(`ss26_daily_checkin_${normalizeMssv(rec.mssv)}`) === todayStr);
             const lastDailyPts = rec ? (parseInt(rec.lastDailyPts, 10) || 0) : 0;
@@ -5213,12 +5354,14 @@
             }
             const homeShopStat = document.getElementById('homeShopStat');
             if (homeShopStat) {
-                homeShopStat.textContent = `Túi đồ: ${ownedCount}/${totalItems} vật phẩm • ${myScore.toLocaleString('vi-VN')} PTS`;
+                homeShopStat.textContent = `Túi đồ: ${ownedCount}/${totalItems} vật phẩm • Ví: ${myScore.toLocaleString('vi-VN')} PTS`;
             }
 
             // Shop top points & Luồng A / Luồng B status
             const shopPtsEl = document.getElementById('shopMyPointsText');
             if (shopPtsEl) shopPtsEl.textContent = myScore.toLocaleString('vi-VN');
+            const shopTotalEarnedEl = document.getElementById('shopMyTotalEarnedText');
+            if (shopTotalEarnedEl) shopTotalEarnedEl.textContent = myTotalEarned.toLocaleString('vi-VN');
 
             const shopDailyStatus = document.getElementById('shopDailyStatusText');
             const btnShopDaily = document.getElementById('btnShopDailyCheckin');
@@ -5415,6 +5558,7 @@
 
             try {
                 const newScore = currentPts - item.price;
+                const keptTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord);
                 ownedList.push(item.id);
                 const mssvVal = normalizeMssv(currentStudentRecord.mssv);
                 const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
@@ -5425,6 +5569,9 @@
                     ...currentStudentRecord,
                     diem: newScore,
                     diem_tich_luoi: newScore,
+                    totalEarnedScore: keptTotalEarned,
+                    _hasTotalEarnedField: true,
+                    _totalEarnedAdjusted: true,
                     vat_pham_so_huu: ownedList,
                     ...(Array.isArray(nextEquipped) ? { equipped_items: nextEquipped } : {})
                 };
@@ -5545,9 +5692,13 @@
 
                 // Giữ lại huy hiệu Icon 204 cho thành viên sau khi nhận Vé Xác Nhận, chỉ tiêu hao 5 vật phẩm ghép vé
                 const currentPts = getScoreFromRow(currentStudentRecord);
+                const keptTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord);
                 const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
                 const nextMeta = {
                     ...currentStudentRecord,
+                    totalEarnedScore: keptTotalEarned,
+                    _hasTotalEarnedField: true,
+                    _totalEarnedAdjusted: true,
                     vat_pham_so_huu: ownedList.includes('icon_204') ? ['icon_204'] : [],
                     lich_su_doi_qua: prevHistory
                 };
@@ -5672,10 +5823,14 @@
                 const prevPart2Pts = Math.max(0, Number(currentStudentRecord.part2Pts) || 0);
                 const targetPart2Pts = prevPart2Pts + randomRewardPts;
                 const newTotalScore = getScoreFromRow(currentStudentRecord) + randomRewardPts;
+                const nextTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord) + randomRewardPts;
                 const nextMeta = {
                     ...currentStudentRecord,
                     diem: newTotalScore,
                     diem_tich_luoi: newTotalScore,
+                    totalEarnedScore: nextTotalEarned,
+                    _hasTotalEarnedField: true,
+                    _totalEarnedAdjusted: true,
                     part2Pts: targetPart2Pts,
                     part2Best: nextBest,
                     ngay_choi_game_cuoi: todayStr,
@@ -5890,11 +6045,15 @@
                 const prevPart3Wins = Math.max(0, Number(currentStudentRecord.part3Wins) || 0);
                 const nextPart3Wins = isWin ? (prevPart3Wins + 1) : prevPart3Wins;
                 const newTotalScore = currentScore + earnedPts;
+                const nextTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord) + earnedPts;
 
                 const nextMeta = {
                     ...currentStudentRecord,
                     diem: newTotalScore,
                     diem_tich_luoi: newTotalScore,
+                    totalEarnedScore: nextTotalEarned,
+                    _hasTotalEarnedField: true,
+                    _totalEarnedAdjusted: true,
                     part3Wins: nextPart3Wins,
                     ngay_choi_game_cuoi: (!isCapped && earnedPts > 0) ? todayStr : (currentStudentRecord.ngay_choi_game_cuoi || todayStr),
                     luot_choi_hom_nay: nextPlaysToday
@@ -6116,11 +6275,15 @@
                 const prevPart4Wins = Math.max(0, Number(currentStudentRecord.part4Wins) || 0);
                 const nextPart4Wins = isWin ? (prevPart4Wins + 1) : prevPart4Wins;
                 const newTotalScore = currentScore + earnedPts;
+                const nextTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord) + earnedPts;
 
                 const nextMeta = {
                     ...currentStudentRecord,
                     diem: newTotalScore,
                     diem_tich_luoi: newTotalScore,
+                    totalEarnedScore: nextTotalEarned,
+                    _hasTotalEarnedField: true,
+                    _totalEarnedAdjusted: true,
                     part4Wins: nextPart4Wins,
                     part4Best: nextBest,
                     ngay_choi_game_cuoi: (!isCapped && earnedPts > 0) ? todayStr : (currentStudentRecord.ngay_choi_game_cuoi || todayStr),
@@ -6702,6 +6865,7 @@
             const hasEq = Array.isArray(existing.equipped_items);
             const hasPw = Object.prototype.hasOwnProperty.call(existing, 'passwordHash') && existing.passwordHash !== undefined;
             const twcArr = Array.isArray(existing.creditedTreeWishIds) ? existing.creditedTreeWishIds : [];
+            const hasTe = existing._hasTotalEarnedField || (existing.totalEarnedScore !== undefined && existing.totalEarnedScore !== null && !isNaN(Number(existing.totalEarnedScore)));
             const stateObj = {
                 d: String(existing.ngay_diem_danh_cuoi || ''),
                 dp: parseInt(existing.lastDailyPts, 10) || 0,
@@ -6726,7 +6890,19 @@
             if (twcArr.length > 0) {
                 stateObj.twc = twcArr;
             }
-            if (!stateObj.d && !stateObj.gd && !stateObj.qd && !stateObj.em && !stateObj.eb && !stateObj.p3w && !stateObj.p4w && !stateObj.p4b && !hasEq && !hasPw && twcArr.length === 0 && stateObj.inv.length === 0 && stateObj.hist.length === 0) return '';
+            if (hasTe) {
+                stateObj.te = Math.max(0, Math.round(Number(existing.totalEarnedScore) || 0));
+            }
+            if (existing.hasFirstDonatePts) {
+                stateObj.dn1 = 1;
+            }
+            if (existing.ngay_donate_cuoi) {
+                stateObj.dnd = String(existing.ngay_donate_cuoi);
+            }
+            if (existing.donateBonusPlaysToday !== undefined && Number(existing.donateBonusPlaysToday) > 0) {
+                stateObj.dnp = parseInt(existing.donateBonusPlaysToday, 10) || 0;
+            }
+            if (!stateObj.d && !stateObj.gd && !stateObj.qd && !stateObj.em && !stateObj.eb && !stateObj.p3w && !stateObj.p4w && !stateObj.p4b && !hasEq && !hasPw && !hasTe && !stateObj.dn1 && !stateObj.dnd && !stateObj.dnp && twcArr.length === 0 && stateObj.inv.length === 0 && stateObj.hist.length === 0) return '';
             try {
                 return 'RW:' + encodeURIComponent(JSON.stringify(stateObj));
             } catch (e) {
@@ -6739,21 +6915,37 @@
             const parts = [timeClean];
             if (normalizeMssv(mssv)) parts.push(normalizeMssv(mssv));
             if (wishId) parts.push(wishId);
-            if (score) parts.push(`${score}PTS`);
+            if (score !== undefined && score !== null && score !== '') parts.push(`${score}PTS`);
             const p2 = existing ? (parseInt(existing.part2Pts, 10) || 0) : 0;
             const b2 = existing ? (parseInt(existing.part2Best, 10) || 0) : 0;
             if (p2 > 0) parts.push(`P2:${p2}`);
             if (b2 > 0) parts.push(`B2:${b2}`);
 
             let metaForSerialize = existing;
-            if (existing && window.DecorTree204 && typeof window.DecorTree204.getEligibleRewardedWishIds === 'function') {
-                const info = window.DecorTree204.getEligibleRewardedWishIds(mssv || existing.mssv);
-                if (info && Array.isArray(info.wishIds) && info.wishIds.length > 0) {
-                    const prevCredited = Array.isArray(existing.creditedTreeWishIds) ? existing.creditedTreeWishIds : [];
-                    metaForSerialize = {
-                        ...existing,
-                        creditedTreeWishIds: Array.from(new Set([...prevCredited, ...info.wishIds]))
-                    };
+            if (existing) {
+                const targetMssvForWish = mssv || existing.mssv;
+                const info = getEligibleTreeWishInfoForSender(targetMssvForWish);
+                const eligibleIds = (info && Array.isArray(info.wishIds)) ? info.wishIds : [];
+                const prevCredited = Array.isArray(existing.creditedTreeWishIds) ? existing.creditedTreeWishIds : [];
+                const prevSet = new Set(prevCredited);
+                let absorbedCount = 0;
+                eligibleIds.forEach(id => {
+                    if (!prevSet.has(id)) absorbedCount++;
+                });
+                const nextCredited = eligibleIds.length > 0
+                    ? Array.from(new Set([...prevCredited, ...eligibleIds]))
+                    : prevCredited;
+
+                metaForSerialize = {
+                    ...existing,
+                    creditedTreeWishIds: nextCredited
+                };
+
+                if (!existing._totalEarnedAdjusted) {
+                    const ptsPerWish = (window.DecorTree204 && Number(window.DecorTree204.TREE_WISH_REWARD_PTS)) || 200;
+                    const baseEarned = parseBaseTotalEarnedFromRow(existing);
+                    metaForSerialize.totalEarnedScore = baseEarned + (absorbedCount * ptsPerWish);
+                    metaForSerialize._hasTotalEarnedField = true;
                 }
             }
 
@@ -6781,6 +6973,8 @@
             let cleanName = rawHoten;
             let cleanTime = rawThoigian;
             let extractedWishId = '';
+            let hasExplicitScore = (rawRow.diem_tich_luoi !== undefined && rawRow.diem_tich_luoi !== '' && !isNaN(parseInt(rawRow.diem_tich_luoi, 10)))
+                || (rawRow.diem !== undefined && rawRow.diem !== '' && !isNaN(parseInt(rawRow.diem, 10)));
             let extractedScore = parseInt(rawRow.diem_tich_luoi !== undefined && rawRow.diem_tich_luoi !== '' ? rawRow.diem_tich_luoi : rawRow.diem, 10) || 0;
             let extractedPart2Pts = parseInt(rawRow.part2Pts, 10) || 0;
             let extractedPart2Best = parseInt(rawRow.part2Best, 10) || 0;
@@ -6809,6 +7003,15 @@
             let extractedPasswordHash = '';
             let hasPasswordField = false;
             let extractedCreditedTreeWishIds = [];
+            let extractedTotalEarnedScore = (rawRow.totalEarnedScore !== undefined && rawRow.totalEarnedScore !== '' && !isNaN(Number(rawRow.totalEarnedScore)))
+                ? Math.max(0, parseInt(rawRow.totalEarnedScore, 10) || 0)
+                : 0;
+            let hasTotalEarnedField = Boolean(rawRow._hasTotalEarnedField);
+            let extractedHasFirstDonatePts = Boolean(rawRow.hasFirstDonatePts);
+            let extractedLastDonateDate = String(rawRow.ngay_donate_cuoi || '').trim();
+            let extractedDonateBonusPlaysToday = (rawRow.donateBonusPlaysToday !== undefined && rawRow.donateBonusPlaysToday !== '')
+                ? Math.max(0, parseInt(rawRow.donateBonusPlaysToday, 10) || 0)
+                : undefined;
 
             const bracketMatch = rawHoten.match(/^\[([^\]]+)\]\s*(.*)$/);
             if (bracketMatch) {
@@ -6832,6 +7035,7 @@
                         extractedWishId = seg;
                     } else if (/^\d+PTS$/.test(seg)) {
                         extractedScore = parseInt(seg, 10);
+                        hasExplicitScore = true;
                     } else if (/^P2:\d+$/.test(seg)) {
                         extractedPart2Pts = parseInt(seg.slice(3), 10) || 0;
                     } else if (/^B2:\d+$/.test(seg)) {
@@ -6859,6 +7063,13 @@
                                     extractedPasswordHash = String(rwObj.pw || '').trim();
                                 }
                                 if (Array.isArray(rwObj.twc)) extractedCreditedTreeWishIds = rwObj.twc;
+                                if (rwObj.te !== undefined && !isNaN(Number(rwObj.te))) {
+                                    hasTotalEarnedField = true;
+                                    extractedTotalEarnedScore = Math.max(0, parseInt(rwObj.te, 10) || 0);
+                                }
+                                if (rwObj.dn1 !== undefined) extractedHasFirstDonatePts = Boolean(rwObj.dn1);
+                                if (rwObj.dnd !== undefined) extractedLastDonateDate = String(rwObj.dnd || '');
+                                if (rwObj.dnp !== undefined) extractedDonateBonusPlaysToday = Math.max(0, parseInt(rwObj.dnp, 10) || 0);
                             }
                         } catch (e) {}
                     } else if (/^[A-Z0-9]{3,15}$/.test(seg) && !extractedMssv) {
@@ -6867,7 +7078,7 @@
                 }
             }
 
-            if (!extractedScore) {
+            if (!hasExplicitScore && !extractedScore) {
                 const hasWish = (rawRow.wishlist || '').trim() && rawRow.wishlist !== '(Chưa cập nhật)';
                 extractedScore = hasWish ? 150 : 100;
             }
@@ -6899,6 +7110,11 @@
                 passwordHash: extractedPasswordHash,
                 _hasPasswordField: hasPasswordField,
                 creditedTreeWishIds: extractedCreditedTreeWishIds,
+                totalEarnedScore: extractedTotalEarnedScore,
+                _hasTotalEarnedField: hasTotalEarnedField,
+                hasFirstDonatePts: extractedHasFirstDonatePts,
+                ngay_donate_cuoi: extractedLastDonateDate,
+                donateBonusPlaysToday: extractedDonateBonusPlaysToday,
                 _rawHoten: rawRow.hoten || '',
                 _rawThoigian: rawThoigian,
                 phongban: rawRow.phongban || rawRow.selfie || '',
@@ -6910,15 +7126,52 @@
         function parseBaseScoreFromRow(row) {
             if (!row) return 100;
             const parsed = parseInt(row.diem_tich_luoi !== undefined && row.diem_tich_luoi !== '' ? row.diem_tich_luoi : row.diem, 10);
-            if (!isNaN(parsed) && parsed > 0) return parsed;
+            if (!isNaN(parsed) && parsed >= 0) return parsed;
             const hasWish = (row.wishlist || '').trim() && row.wishlist !== '(Chưa cập nhật)';
             return hasWish ? 150 : 100;
         }
 
+        function parseBaseTotalEarnedFromRow(row) {
+            if (!row) return 100;
+            if (row._hasTotalEarnedField) {
+                return Math.max(0, Number(row.totalEarnedScore) || 0);
+            }
+            const baseWallet = parseBaseScoreFromRow(row);
+            const owned = Array.isArray(row.vat_pham_so_huu) ? row.vat_pham_so_huu : [];
+            let spentShopPts = 0;
+            NOEL_REWARD_SHOP_ITEMS.forEach(it => {
+                if (owned.includes(it.id)) spentShopPts += (Number(it.price) || 0);
+            });
+            const ticketCount = Array.isArray(row.lich_su_doi_qua) ? row.lich_su_doi_qua.length : 0;
+            spentShopPts += ticketCount * 12500;
+            return baseWallet + spentShopPts;
+        }
+
+        function getEligibleTreeWishInfoForSender(mssv) {
+            const sMssv = normalizeMssv(mssv);
+            if (!sMssv) return { wishIds: [], totalPts: 0, rewardedTargets: new Set() };
+            if (window.DecorTree204 && typeof window.DecorTree204.getEligibleRewardedWishIdsBySender === 'function') {
+                return window.DecorTree204.getEligibleRewardedWishIdsBySender(sMssv) || { wishIds: [], totalPts: 0, rewardedTargets: new Set() };
+            }
+            const list = Array.isArray(window._parsedTreeWishList) ? window._parsedTreeWishList : [];
+            const rewardedTargets = new Set();
+            const wishIds = [];
+            list.forEach(w => {
+                if (!w || !w.wishId) return;
+                const wSender = normalizeMssv(w.senderMssv);
+                const wTarget = normalizeMssv(w.targetMssv);
+                if (!wSender || !wTarget || wSender !== sMssv || wSender === wTarget) return;
+                if (rewardedTargets.has(wTarget)) return;
+                rewardedTargets.add(wTarget);
+                wishIds.push(w.wishId);
+            });
+            const ptsPerWish = (window.DecorTree204 && Number(window.DecorTree204.TREE_WISH_REWARD_PTS)) || 200;
+            return { wishIds, totalPts: wishIds.length * ptsPerWish, rewardedTargets };
+        }
+
         function getPendingTreeWishBonusPts(row) {
             if (!row || !row.mssv) return 0;
-            if (!window.DecorTree204 || typeof window.DecorTree204.getEligibleRewardedWishIds !== 'function') return 0;
-            const info = window.DecorTree204.getEligibleRewardedWishIds(row.mssv);
+            const info = getEligibleTreeWishInfoForSender(row.mssv);
             const eligibleIds = (info && Array.isArray(info.wishIds)) ? info.wishIds : [];
             if (eligibleIds.length === 0) return 0;
             const creditedSet = new Set(Array.isArray(row.creditedTreeWishIds) ? row.creditedTreeWishIds : []);
@@ -6926,13 +7179,18 @@
             eligibleIds.forEach(id => {
                 if (!creditedSet.has(id)) uncreditedCount++;
             });
-            const ptsPerWish = Number(window.DecorTree204.TREE_WISH_REWARD_PTS) || 200;
+            const ptsPerWish = (window.DecorTree204 && Number(window.DecorTree204.TREE_WISH_REWARD_PTS)) || 200;
             return uncreditedCount * ptsPerWish;
         }
 
         function getScoreFromRow(row) {
             if (!row) return 100;
             return parseBaseScoreFromRow(row) + getPendingTreeWishBonusPts(row);
+        }
+
+        function getTotalEarnedScoreFromRow(row) {
+            if (!row) return 100;
+            return parseBaseTotalEarnedFromRow(row) + getPendingTreeWishBonusPts(row);
         }
 
         window.onTreeWishUpdated = function () {
@@ -6955,7 +7213,7 @@
 
             const normalRows = [];
             const checkinTempMap = new Map();
-            const donateTempMap = new Map();
+            const donateByIdTempMap = new Map();
             const broadcastTempList = [];
             const feedTempList = [];
             const chatTempList = [];
@@ -6999,16 +7257,28 @@
                         _rawThoigian: t
                     });
                 } else if (h.startsWith('DONATE_BTC |')) {
+                    // Hỗ trợ cả định dạng mới: DONATE_BTC | MSSV | DONATE_ID | Tên và định dạng cũ: DONATE_BTC | MSSV | Tên
                     const parts = h.split('|').map(s => s.trim());
                     const mssv = normalizeMssv(parts[1] || '');
-                    const authorName = parts[2] || '';
+                    let donateId = '';
+                    let authorName = '';
+                    if (parts.length >= 4 || (parts[2] && parts[2].startsWith('DN_'))) {
+                        donateId = parts[2] || '';
+                        authorName = parts.slice(3).join(' | ').trim() || '';
+                    } else {
+                        authorName = parts[2] || '';
+                    }
                     const timeParts = t.split('|').map(s => s.trim());
                     const cleanTime = timeParts[0] || t;
+                    if (!donateId) {
+                        donateId = `LEGACY_${mssv}_${h}`;
+                    }
                     const status = (raw.blacklist || timeParts[2] || 'PENDING').toUpperCase().includes('APPROVED') ? 'APPROVED' : 'PENDING';
 
                     if (mssv) {
-                        const prev = donateTempMap.get(mssv);
-                        donateTempMap.set(mssv, {
+                        const prev = donateByIdTempMap.get(donateId);
+                        donateByIdTempMap.set(donateId, {
+                            donateId,
                             mssv,
                             hoten: authorName,
                             thoigian: cleanTime,
@@ -7110,6 +7380,24 @@
             window._treeWishRowsRawSig = treeWishRawRows
                 .map(w => [w.hoten || '', w.thoigian || '', w.phongban || '', w.wishlist || '', w.blacklist || ''].join('|'))
                 .join(';');
+            window._parsedTreeWishList = treeWishRawRows.map(r => {
+                if (window.DecorTree204 && typeof window.DecorTree204.parseTreeWishRow === 'function') {
+                    return window.DecorTree204.parseTreeWishRow(r);
+                }
+                const h = String((r && r.hoten) || '').trim();
+                const t = String((r && r.thoigian) || '').trim();
+                const hp = h.split('|').map(s => s.trim());
+                const tp = t.split('|').map(s => s.trim());
+                let parsed = null;
+                try {
+                    const rawW = String((r && r.wishlist) || '').trim();
+                    if (rawW.startsWith('{')) parsed = JSON.parse(rawW);
+                } catch (e) {}
+                const targetMssv = normalizeMssv((parsed && parsed.targetMssv) || hp[1] || '');
+                const senderMssv = normalizeMssv((parsed && parsed.senderMssv) || tp[1] || '');
+                const wishId = String((parsed && parsed.wishId) || hp[2] || '').trim();
+                return (targetMssv && wishId) ? { wishId, targetMssv, senderMssv } : null;
+            }).filter(Boolean);
             if (window.DecorTree204 && typeof window.DecorTree204.mergeTreeWishesFromRows === 'function') {
                 window.DecorTree204.mergeTreeWishesFromRows(treeWishRawRows);
             }
@@ -7135,7 +7423,37 @@
             const confirmedChatIds = new Set(chatTempList.map(m => m.msgId));
             _pendingOptimisticChats = _pendingOptimisticChats.filter(m => !confirmedChatIds.has(m.msgId) && nowMs < (m._expiresAt || 0));
 
+            const donateBillsNewestFirst = Array.from(donateByIdTempMap.values()).reverse();
+            const donateTempMap = new Map();
+            donateBillsNewestFirst.forEach(bill => {
+                const existing = donateTempMap.get(bill.mssv);
+                if (!existing) {
+                    donateTempMap.set(bill.mssv, {
+                        mssv: bill.mssv,
+                        hoten: bill.hoten,
+                        bills: [bill],
+                        latestBill: bill,
+                        pendingCount: bill.status === 'PENDING' ? 1 : 0,
+                        approvedCount: bill.status === 'APPROVED' ? 1 : 0,
+                        status: bill.status,
+                        billImage: bill.billImage,
+                        note: bill.note,
+                        thoigian: bill.thoigian,
+                        _rawHoten: bill._rawHoten,
+                        _allRawHotens: [...(bill._allRawHotens || [bill._rawHoten])]
+                    });
+                } else {
+                    existing.bills.push(bill);
+                    if (bill.status === 'PENDING') existing.pendingCount++;
+                    if (bill.status === 'APPROVED') existing.approvedCount++;
+                    existing.status = existing.pendingCount > 0 ? 'PENDING' : 'APPROVED';
+                    existing._allRawHotens = Array.from(new Set([...existing._allRawHotens, ...(bill._allRawHotens || [bill._rawHoten])]));
+                }
+            });
+
             giftCheckinMap = checkinTempMap;
+            btcDonateBillsList = donateBillsNewestFirst;
+            btcDonateByIdMap = donateByIdTempMap;
             btcDonateMap = donateTempMap;
             broadcastMessagesList = broadcastTempList.reverse(); // Thông báo mới nhất lên đầu
             publicFeedPosts = [..._pendingOptimisticPosts, ...feedTempList.reverse()]; // Bài mới nhất lên đầu
@@ -7164,6 +7482,21 @@
                     const prev = map.get(key);
                     const allRawHotens = Array.from(new Set([...(prev._allRawHotens || [prev._rawHoten]), parsed._rawHoten].filter(Boolean)));
                     const allRawTimes = Array.from(new Set([...(prev._allRawTimes || [prev._rawThoigian]), parsed._rawThoigian].filter(Boolean)));
+                    const hasTe = Boolean(prev._hasTotalEarnedField || parsed._hasTotalEarnedField);
+                    const mergedTe = hasTe
+                        ? Math.max(parseBaseTotalEarnedFromRow(prev), parseBaseTotalEarnedFromRow(parsed))
+                        : 0;
+                    const prevDonateDate = String(prev.ngay_donate_cuoi || '');
+                    const parsedDonateDate = String(parsed.ngay_donate_cuoi || '');
+                    let mergedDonateDate = parsedDonateDate >= prevDonateDate ? parsedDonateDate : prevDonateDate;
+                    let mergedDonatePlays = undefined;
+                    if (prevDonateDate && parsedDonateDate && prevDonateDate === parsedDonateDate) {
+                        mergedDonatePlays = Math.max(prev.donateBonusPlaysToday || 0, parsed.donateBonusPlaysToday || 0);
+                    } else if (parsedDonateDate >= prevDonateDate) {
+                        mergedDonatePlays = parsed.donateBonusPlaysToday !== undefined ? parsed.donateBonusPlaysToday : prev.donateBonusPlaysToday;
+                    } else {
+                        mergedDonatePlays = prev.donateBonusPlaysToday !== undefined ? prev.donateBonusPlaysToday : parsed.donateBonusPlaysToday;
+                    }
                     map.set(key, {
                         ...prev,
                         ...parsed,
@@ -7171,6 +7504,11 @@
                         email: parsed.email || prev.email || '',
                         wishId: parsed.wishId || prev.wishId,
                         diem: Math.max(prev.diem || 0, parsed.diem || 0),
+                        totalEarnedScore: mergedTe,
+                        _hasTotalEarnedField: hasTe,
+                        hasFirstDonatePts: Boolean(prev.hasFirstDonatePts || parsed.hasFirstDonatePts),
+                        ngay_donate_cuoi: mergedDonateDate,
+                        donateBonusPlaysToday: mergedDonatePlays,
                         part3Wins: Math.max(prev.part3Wins || 0, parsed.part3Wins || 0),
                         part4Wins: Math.max(prev.part4Wins || 0, parsed.part4Wins || 0),
                         part4Best: Math.max(prev.part4Best || 0, parsed.part4Best || 0),
@@ -7381,7 +7719,8 @@
             if (!availW) { window._treeLastSig = ''; return; }
 
             const myMssv = currentStudentRecord ? normalizeMssv(currentStudentRecord.mssv) : '';
-            const sig = availW + '|' + myMssv + '|' + uniqueList.map(m => (m.mssv || m.hoten) + ':' + String(m.phongban || '').length).join(',');
+            const litSig = Array.from(giftCheckinMap.entries()).filter(([, v]) => v && v.status === 'APPROVED').map(([k]) => k).sort().join(',');
+            const sig = availW + '|' + myMssv + '|' + litSig + '|' + uniqueList.map(m => (m.mssv || m.hoten) + ':' + String(m.phongban || '').length).join(',');
             if (!force && sig === window._treeLastSig) return;
             window._treeLastSig = sig;
 
@@ -7538,12 +7877,14 @@
                         const avatar = (m.phongban && String(m.phongban).startsWith('data:image'))
                             ? m.phongban
                             : 'https://placehold.co/120x120/b91c1c/ffffff?text=' + encodeURIComponent(m.mssv || mIdx + 1);
-                        const isMe = myMssv && normalizeMssv(m.mssv) === myMssv;
+                        const normM = normalizeMssv(m.mssv);
+                        const isMe = myMssv && normM === myMssv;
+                        const isLit = Boolean(normM && giftCheckinMap.get(normM)?.status === 'APPROVED');
                         if (isMe) { myRow = r + 1; myIdx = mIdx; }
                         const ring = ringColors[mIdx % ringColors.length];
                         const searchKey = (String(m.hoten || '') + ' ' + String(m.mssv || '')).toLowerCase();
                         orns += `
-                            <div class="orn${isMe ? ' is-me' : ''}" data-key="${escapeHtml(searchKey)}" data-idx="${mIdx}"
+                            <div class="orn${isMe ? ' is-me' : ''}${isLit ? ' lit' : ''}" data-key="${escapeHtml(searchKey)}" data-idx="${mIdx}"
                                  onclick="celebrateTreeMember(${mIdx}, event)"
                                  style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${a.toFixed(1)}px;height:${a.toFixed(1)}px;--ring:${ring};animation-delay:${(-(mIdx % 7) * 0.45).toFixed(2)}s">
                                 <img src="${avatar}" alt="" loading="lazy">
@@ -8588,8 +8929,9 @@
                     ? existing.wishId
                     : pickUnusedWishId(mssvVal, nameVal, uniqueList);
                 const scoreVal = existing ? getScoreFromRow(existing) : 150;
+                const earnedVal = existing ? getTotalEarnedScoreFromRow(existing) : 150;
                 const pwHash = hashAccountPassword(mssvVal, passVal);
-                const nextMeta = { ...(existing || {}), email: emailVal, passwordHash: pwHash, _hasPasswordField: true };
+                const nextMeta = { ...(existing || {}), email: emailVal, passwordHash: pwHash, _hasPasswordField: true, totalEarnedScore: earnedVal, _hasTotalEarnedField: true, _totalEarnedAdjusted: true };
 
                 const payload = {
                     "mssv": mssvVal,
@@ -8668,6 +9010,8 @@
             document.getElementById('hubHeaderName').textContent = record.hoten || 'Thành viên';
             document.getElementById('hubHeaderMssv').textContent = record.mssv || '---';
             document.getElementById('hubHeaderScore').textContent = getScoreFromRow(record);
+            const hdrTotalEl = document.getElementById('hubHeaderTotalEarnedScore');
+            if (hdrTotalEl) hdrTotalEl.textContent = getTotalEarnedScoreFromRow(record);
             renderWelcomeExperience();
 
             const wishData = buildUniqueWishData(record, listForWish);
@@ -8834,7 +9178,7 @@
             const usersSig = (uniqueList || []).map(r => {
                 const pb = String(r.phongban || '');
                 const eq = Array.isArray(r.equipped_items) ? r.equipped_items.join(',') : '';
-                return [r.mssv, r.hoten, pb.length, pb.slice(0, 16), pb.slice(-16), r.wishlist, r.blacklist, r.diadiem, r.nguoitang, r.thoigian, eq].join('|');
+                return [r.mssv, r.hoten, pb.length, pb.slice(0, 16), pb.slice(-16), r.wishlist, r.blacklist, r.diadiem, r.nguoitang, r.thoigian, eq, getScoreFromRow(r), getTotalEarnedScoreFromRow(r)].join('|');
             }).join(';');
             const checkinSig = Array.from(giftCheckinMap.entries())
                 .sort((a, b) => a[0].localeCompare(b[0]))
@@ -8842,11 +9186,12 @@
                     const pb = String((v && (v.giftImage || v.phongban)) || '');
                     return [k, v && (v.note || v.wishlist), v && v.status, v && v.thoigian, pb.length, pb.slice(-16)].join('|');
                 }).join(';');
-            const donateSig = Array.from(btcDonateMap.entries())
-                .sort((a, b) => a[0].localeCompare(b[0]))
-                .map(([k, v]) => {
+            const donateSig = (btcDonateBillsList || [])
+                .slice()
+                .sort((a, b) => String(a.donateId || '').localeCompare(String(b.donateId || '')))
+                .map(v => {
                     const pb = String((v && v.billImage) || '');
-                    return [k, v && v.note, v && v.status, v && v.thoigian, pb.length, pb.slice(-16)].join('|');
+                    return [v && v.donateId, v && v.mssv, v && v.note, v && v.status, v && v.thoigian, pb.length, pb.slice(-16)].join('|');
                 }).join(';');
             const feedSig = (publicFeedPosts || []).map(p => {
                 const likers = (p.likedBy || []).map(x => x && x.m ? x.m : '').join(',');
@@ -8942,7 +9287,7 @@
                             showToast('🔐 Tài khoản này đã được khóa bằng mật khẩu. Vui lòng đăng nhập lại!', '🔐');
                             return;
                         }
-                        const meChanged = usersChanged || donateChanged || treeWishChanged || JSON.stringify(freshMe) !== JSON.stringify(currentStudentRecord);
+                        const meChanged = usersChanged || donateChanged || treeWishChanged || checkinChanged || JSON.stringify(freshMe) !== JSON.stringify(currentStudentRecord);
                         currentStudentRecord = freshMe;
                         try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(freshMe)); } catch (e) {}
                         if (meChanged) renderPart1UserInfo(freshMe, uniqueList);
@@ -8956,10 +9301,10 @@
                 if (broadcastChanged) {
                     renderGlobalBroadcastUI();
                 }
-                if (usersChanged) {
+                if (usersChanged || treeWishChanged) {
                     renderLeaderboard(uniqueList);
                 }
-                if (usersChanged || treeWishChanged) {
+                if (usersChanged || treeWishChanged || checkinChanged) {
                     renderChristmasTreePyramid(uniqueList);
                 }
                 if (checkinChanged || usersChanged) {
@@ -9003,9 +9348,31 @@
             }
         }
 
+        window._leaderboardMode = window._leaderboardMode || 'earned';
+
+        function setLeaderboardMode(mode) {
+            window._leaderboardMode = (mode === 'wallet') ? 'wallet' : 'earned';
+            renderLeaderboard(allSheetRecordsCache);
+        }
+
         function renderLeaderboard(uniqueList) {
             const podiumEl = document.getElementById('leaderboardPodium');
             const tbodyEl = document.getElementById('leaderboardTableBody');
+            const mode = window._leaderboardMode === 'wallet' ? 'wallet' : 'earned';
+
+            const btnEarned = document.getElementById('btnLbModeEarned');
+            const btnWallet = document.getElementById('btnLbModeWallet');
+            const colHdr = document.getElementById('leaderboardScoreColHeader');
+            if (btnEarned && btnWallet) {
+                if (mode === 'earned') {
+                    btnEarned.className = 'text-[11px] font-black px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-rose-500 text-white shadow-sm transition cursor-pointer';
+                    btnWallet.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg text-gray-600 hover:text-gray-900 transition cursor-pointer';
+                } else {
+                    btnWallet.className = 'text-[11px] font-black px-2.5 py-1 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-sm transition cursor-pointer';
+                    btnEarned.className = 'text-[11px] font-bold px-2.5 py-1 rounded-lg text-gray-600 hover:text-gray-900 transition cursor-pointer';
+                }
+            }
+            if (colHdr) colHdr.textContent = mode === 'earned' ? 'Tổng Đua Top' : 'Ví Điểm';
 
             if (!uniqueList || uniqueList.length === 0) {
                 podiumEl.innerHTML = '';
@@ -9013,7 +9380,14 @@
                 return;
             }
 
-            const sorted = [...uniqueList].sort((a, b) => getScoreFromRow(b) - getScoreFromRow(a));
+            const sorted = [...uniqueList].sort((a, b) => {
+                if (mode === 'wallet') {
+                    const diff = getScoreFromRow(b) - getScoreFromRow(a);
+                    return diff !== 0 ? diff : (getTotalEarnedScoreFromRow(b) - getTotalEarnedScoreFromRow(a));
+                }
+                const diff = getTotalEarnedScoreFromRow(b) - getTotalEarnedScoreFromRow(a);
+                return diff !== 0 ? diff : (getScoreFromRow(b) - getScoreFromRow(a));
+            });
 
             const renderPodiumCard = (item, rank, medal, bgClass, heightClass) => {
                 if (!item) return `<div class="opacity-30 p-2"></div>`;
@@ -9021,6 +9395,14 @@
                     ? item.phongban
                     : 'https://placehold.co/120x120/8b0000/ffffff?text=' + encodeURIComponent(item.mssv || rank);
                 const isMe = currentStudentRecord && normalizeMssv(currentStudentRecord.mssv) === normalizeMssv(item.mssv);
+                const earnedPts = getTotalEarnedScoreFromRow(item);
+                const walletPts = getScoreFromRow(item);
+                const primaryLabel = mode === 'earned'
+                    ? `🔥 ${earnedPts.toLocaleString('vi-VN')} PTS`
+                    : `💰 ${walletPts.toLocaleString('vi-VN')} PTS`;
+                const secondaryLabel = mode === 'earned'
+                    ? `💰 Ví: ${walletPts.toLocaleString('vi-VN')} PTS`
+                    : `🔥 Tổng: ${earnedPts.toLocaleString('vi-VN')} PTS`;
                 const podiumAvatarHtml = (window.AvatarGifts204 && typeof window.AvatarGifts204.renderAvatarWithItemsHtml === 'function')
                     ? window.AvatarGifts204.renderAvatarWithItemsHtml({
                         src: avatar,
@@ -9040,17 +9422,18 @@
                         <p class="text-[11px] sm:text-xs font-extrabold text-gray-800 truncate max-w-[85px] sm:max-w-[120px]">${escapeHtml(item.hoten || '---')}</p>
                         <span class="text-[10px] font-bold text-red-700">${escapeHtml(item.mssv || 'Chưa gán')}</span>
                         <div class="w-full mt-1.5 rounded-t-xl ${bgClass} ${heightClass} flex flex-col items-center justify-center p-1.5 shadow-inner border-t-2 border-white/60">
-                            <span class="text-[11px] sm:text-sm font-extrabold whitespace-nowrap">${getScoreFromRow(item)} PTS</span>
-                            ${isMe ? '<span class="text-[9px] bg-red-600 text-white px-1.5 rounded-full">Bạn</span>' : ''}
+                            <span class="text-[11px] sm:text-sm font-extrabold whitespace-nowrap">${primaryLabel}</span>
+                            <span class="text-[9px] font-bold opacity-80 whitespace-nowrap">${secondaryLabel}</span>
+                            ${isMe ? '<span class="text-[9px] bg-red-600 text-white px-1.5 rounded-full mt-0.5">Bạn</span>' : ''}
                         </div>
                     </div>
                 `;
             };
 
             podiumEl.innerHTML = `
-                ${renderPodiumCard(sorted[1], 2, '🥈', 'bg-slate-200 text-slate-800', 'h-14 sm:h-16')}
-                ${renderPodiumCard(sorted[0], 1, '🥇', 'bg-amber-300 text-amber-950', 'h-20 sm:h-24')}
-                ${renderPodiumCard(sorted[2], 3, '🥉', 'bg-orange-200 text-orange-900', 'h-12 sm:h-14')}
+                ${renderPodiumCard(sorted[1], 2, '🥈', 'bg-slate-200 text-slate-800', 'h-16 sm:h-20')}
+                ${renderPodiumCard(sorted[0], 1, '🥇', 'bg-amber-300 text-amber-950', 'h-24 sm:h-28')}
+                ${renderPodiumCard(sorted[2], 3, '🥉', 'bg-orange-200 text-orange-900', 'h-14 sm:h-16')}
             `;
 
             tbodyEl.innerHTML = sorted.map((item, idx) => {
@@ -9060,6 +9443,8 @@
                     ? item.phongban
                     : 'https://placehold.co/80x80/8b0000/ffffff?text=' + encodeURIComponent(item.mssv || rank);
                 const isMe = currentStudentRecord && normalizeMssv(currentStudentRecord.mssv) === normalizeMssv(item.mssv);
+                const earnedPts = getTotalEarnedScoreFromRow(item);
+                const walletPts = getScoreFromRow(item);
                 const rowAvatarHtml = (window.AvatarGifts204 && typeof window.AvatarGifts204.renderAvatarWithItemsHtml === 'function')
                     ? window.AvatarGifts204.renderAvatarWithItemsHtml({
                         src: avatar,
@@ -9089,7 +9474,12 @@
                         <td class="p-2.5 sm:p-3 text-center">
                             <span class="inline-flex items-center justify-center whitespace-nowrap bg-red-50 text-red-700 font-extrabold text-[11px] px-2.5 py-0.5 rounded-full border border-red-200">${escapeHtml(item.mssv || 'Chưa gán')}</span>
                         </td>
-                        <td class="p-2.5 sm:p-3 text-right font-extrabold text-green-700 whitespace-nowrap">${getScoreFromRow(item)} PTS</td>
+                        <td class="p-2.5 sm:p-3 text-right whitespace-nowrap">
+                            ${mode === 'earned'
+                                ? `<div class="font-black text-amber-700">🔥 ${earnedPts.toLocaleString('vi-VN')} PTS</div><div class="text-[10px] font-bold text-emerald-700">💰 Ví: ${walletPts.toLocaleString('vi-VN')} PTS</div>`
+                                : `<div class="font-black text-green-700">💰 ${walletPts.toLocaleString('vi-VN')} PTS</div><div class="text-[10px] font-bold text-amber-700">🔥 Tổng: ${earnedPts.toLocaleString('vi-VN')} PTS</div>`
+                            }
+                        </td>
                     </tr>
                 `;
             }).join('');
@@ -9312,7 +9702,7 @@
                 }
             }
 
-            const donateEntries = Array.from(btcDonateMap.values()).sort((a, b) => {
+            const donateEntries = [...btcDonateBillsList].sort((a, b) => {
                 if (a.status !== b.status) return a.status === 'PENDING' ? -1 : 1;
                 return String(b.thoigian || '').localeCompare(String(a.thoigian || ''));
             });
@@ -9333,11 +9723,17 @@
                     donateListEl.innerHTML = donateEntries.map((dn) => {
                         const hasBill = dn.billImage && dn.billImage.startsWith('data:image');
                         const isApproved = dn.status === 'APPROVED';
+                        const ownerRow = adminAllRecords.find(r => normalizeMssv(r.mssv) === dn.mssv)
+                            || allSheetRecordsCache.find(r => normalizeMssv(r.mssv) === dn.mssv);
+                        const alreadyGotFirstPts = ownerRow ? hasReceivedFirstDonatePts(ownerRow) : (btcDonateMap.get(dn.mssv)?.approvedCount > 0);
+                        const rewardLabel = alreadyGotFirstPts
+                            ? 'Lần tiếp theo: +5 Lượt (0 PTS)'
+                            : `Lần 1: +5 Lượt & +${DONATE_BONUS_PTS} PTS`;
                         return `
                             <div class="flex items-start justify-between gap-3 p-3.5 rounded-2xl border-2 ${isApproved ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-300 bg-white shadow-sm'} transition">
                                 <div class="flex items-start gap-3 min-w-0">
                                     ${hasBill
-                                        ? `<img src="${dn.billImage}" onclick="openDonateLightboxByMssv('${escapeHtml(dn.mssv)}')" class="w-16 h-16 rounded-xl object-cover border-2 border-rose-400 shadow cursor-pointer shrink-0 hover:scale-105 transition" title="Bấm xem ảnh Bill chuyển khoản HD">`
+                                        ? `<img src="${dn.billImage}" onclick="openDonateLightboxById('${escapeHtml(dn.donateId)}')" class="w-16 h-16 rounded-xl object-cover border-2 border-rose-400 shadow cursor-pointer shrink-0 hover:scale-105 transition" title="Bấm xem ảnh Bill chuyển khoản HD">`
                                         : `<div class="w-16 h-16 rounded-xl bg-gray-200 flex items-center justify-center text-[10px] text-gray-500 shrink-0">Không ảnh</div>`
                                     }
                                     <div class="min-w-0 space-y-1">
@@ -9349,10 +9745,10 @@
                                         <p class="text-xs text-gray-700 font-medium break-words">"${escapeHtml(dn.note || 'Ủng hộ quỹ quà BTC')}"</p>
                                         <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                                             ${isApproved
-                                                ? `<span class="inline-flex items-center bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">✅ Đã Duyệt (+5 Lượt & +${DONATE_BONUS_PTS} PTS)</span>`
-                                                : `<button type="button" onclick="approveBtcDonateByMssv('${escapeHtml(dn.mssv)}')" class="inline-flex items-center bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-105 text-white text-[11px] font-black px-3 py-1 rounded-xl shadow transition cursor-pointer">✅ Duyệt Donate (+5 Lượt & +${DONATE_BONUS_PTS} PTS)</button>`
+                                                ? `<span class="inline-flex items-center bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">✅ Đã Duyệt Bill</span>`
+                                                : `<button type="button" onclick="approveBtcDonateById('${escapeHtml(dn.donateId)}')" class="inline-flex items-center bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-105 text-white text-[11px] font-black px-3 py-1 rounded-xl shadow transition cursor-pointer">✅ Duyệt (${rewardLabel})</button>`
                                             }
-                                            <button type="button" onclick="rejectBtcDonateByMssv('${escapeHtml(dn.mssv)}')" class="inline-flex items-center bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-[10px] font-bold px-2.5 py-1 rounded-xl transition cursor-pointer">🗑️ Xóa Bill</button>
+                                            <button type="button" onclick="rejectBtcDonateById('${escapeHtml(dn.donateId)}')" class="inline-flex items-center bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-[10px] font-bold px-2.5 py-1 rounded-xl transition cursor-pointer">🗑️ Xóa Bill</button>
                                         </div>
                                     </div>
                                 </div>
@@ -9486,16 +9882,21 @@
                     `;
                 }
                 if (dn) {
-                    const hasDnImg = dn.billImage && dn.billImage.startsWith('data:image');
-                    const isDnApproved = dn.status === 'APPROVED';
+                    const bills = Array.isArray(dn.bills) && dn.bills.length > 0 ? dn.bills : [dn];
+                    const firstPending = bills.find(b => b.status === 'PENDING') || bills[0];
+                    const hasDnImg = firstPending && firstPending.billImage && firstPending.billImage.startsWith('data:image');
+                    const alreadyGotFirstPts = hasReceivedFirstDonatePts(row);
+                    const btnLbl = alreadyGotFirstPts
+                        ? '✅ Duyệt Bill (+5 Lượt)'
+                        : `✅ Duyệt Bill (+5 Lượt & +${DONATE_BONUS_PTS} PTS)`;
                     checkinCellHtml += `
                         <div class="flex items-center gap-2 bg-rose-50/80 p-2 rounded-xl border border-rose-200 mt-1.5">
-                            ${hasDnImg ? `<img src="${dn.billImage}" onclick="openDonateLightboxByMssv('${escapeHtml(dn.mssv)}')" class="w-10 h-10 rounded-lg object-cover border-2 border-rose-500 shadow cursor-pointer shrink-0" title="Bấm xem ảnh Bill Donate">` : ''}
+                            ${hasDnImg ? `<img src="${firstPending.billImage}" onclick="openDonateLightboxById('${escapeHtml(firstPending.donateId || '')}')" class="w-10 h-10 rounded-lg object-cover border-2 border-rose-500 shadow cursor-pointer shrink-0" title="Bấm xem ảnh Bill Donate">` : ''}
                             <div class="min-w-0 flex-1 space-y-0.5">
-                                <p class="text-[10px] text-rose-800 font-bold truncate" title="${escapeHtml(dn.note)}">💖 Bill: "${escapeHtml(dn.note || 'Donate BTC')}"</p>
-                                ${isDnApproved
-                                    ? `<span class="inline-flex items-center whitespace-nowrap bg-emerald-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full">✅ Đã Duyệt Donate</span>`
-                                    : `<button onclick="approveBtcDonateByMssv('${escapeHtml(dn.mssv)}')" class="inline-flex items-center whitespace-nowrap bg-rose-600 hover:bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-lg shadow transition">✅ Duyệt Bill (+5 Lượt & +${DONATE_BONUS_PTS} PTS)</button>`
+                                <p class="text-[10px] text-rose-800 font-bold truncate" title="${escapeHtml(firstPending.note || '')}">💖 ${bills.length} Bill (${dn.approvedCount || 0} duyệt${dn.pendingCount ? `, ${dn.pendingCount} chờ` : ''})</p>
+                                ${dn.pendingCount > 0 && firstPending && firstPending.status === 'PENDING'
+                                    ? `<button onclick="approveBtcDonateById('${escapeHtml(firstPending.donateId || '')}')" class="inline-flex items-center whitespace-nowrap bg-rose-600 hover:bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-lg shadow transition">${btnLbl}</button>`
+                                    : `<span class="inline-flex items-center whitespace-nowrap bg-emerald-600 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full">✅ Đã Duyệt ${dn.approvedCount || bills.length} Bill</span>`
                                 }
                             </div>
                         </div>
@@ -9513,9 +9914,10 @@
                             <div class="text-[10px] text-gray-400 mt-0.5">${timeDisplay}</div>
                         </td>
                         <td class="p-3 text-center whitespace-nowrap">
-                            <button onclick="editScoreByIndex(${index})" class="inline-flex items-center justify-center gap-1 whitespace-nowrap bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs px-3 py-1.5 rounded-full border border-amber-300 shadow-sm transition" title="Bấm để cộng/sửa điểm BXH">
-                                <span>🏆</span> <span>${scoreVal} PTS</span>
+                            <button onclick="editScoreByIndex(${index})" class="inline-flex items-center justify-center gap-1 whitespace-nowrap bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs px-3 py-1.5 rounded-full border border-amber-300 shadow-sm transition" title="Bấm để cộng/sửa điểm Ví BXH">
+                                <span>🏆</span> <span>Ví: ${scoreVal} PTS</span>
                             </button>
+                            <div class="text-[10px] font-bold text-rose-700 mt-0.5">🔥 Tổng cày: ${getTotalEarnedScoreFromRow(row)} PTS</div>
                             <div class="mt-1">
                                 <button onclick="editUserPlaysByIndex(${index})" class="inline-flex items-center justify-center gap-1 whitespace-nowrap bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-extrabold text-[11px] px-2.5 py-1 rounded-full border border-indigo-200 transition" title="Bấm để cộng thêm hoặc chỉnh lượt chơi cho thành viên này">
                                     <span>🎲</span> <span>Còn ${remPlays}/${maxPlays} lượt (Đã chơi: ${usedPlays})</span>
@@ -9574,7 +9976,7 @@
                                         <span class="text-xs font-bold text-gray-400">#${index + 1}</span>
                                         ${mssvBadge}
                                         <button onclick="editScoreByIndex(${index})" class="inline-flex items-center whitespace-nowrap bg-amber-100 text-amber-900 font-extrabold text-[10px] px-2 py-0.5 rounded-full border border-amber-300">
-                                            🏆 ${getScoreFromRow(row)} PTS
+                                            🏆 Ví: ${getScoreFromRow(row)} • 🔥 Tổng: ${getTotalEarnedScoreFromRow(row)} PTS
                                         </button>
                                         <button onclick="editUserPlaysByIndex(${index})" class="inline-flex items-center whitespace-nowrap bg-indigo-50 text-indigo-800 font-extrabold text-[10px] px-2 py-0.5 rounded-full border border-indigo-200">
                                             🎲 Còn ${Math.max(0, getMaxDailyMinigamePlays(row) - getTodayMinigamePlays(row))}/${getMaxDailyMinigamePlays(row)} lượt
@@ -9622,26 +10024,44 @@
             );
         }
 
-        function openDonateLightboxByMssv(mssvParam) {
-            const mssv = normalizeMssv(mssvParam);
-            const dn = btcDonateMap.get(mssv);
+        function openDonateLightboxById(donateId) {
+            const dn = btcDonateByIdMap.get(String(donateId || ''));
             if (!dn || !dn.billImage) return;
             openLightbox(
                 dn.billImage,
-                `💖 Ảnh Bill Donate của ${dn.hoten || mssv} (${mssv})`,
-                `Ghi chú: "${dn.note}" • Trạng thái: ${dn.status === 'APPROVED' ? `Đã duyệt (+5 lượt & +${DONATE_BONUS_PTS} PTS)` : 'Chờ Admin xác nhận'}`
+                `💖 Ảnh Bill Donate của ${dn.hoten || dn.mssv} (${dn.mssv})`,
+                `Ghi chú: "${dn.note}" • Trạng thái: ${dn.status === 'APPROVED' ? 'Đã duyệt' : 'Chờ Admin xác nhận'}`
             );
         }
 
-        async function approveBtcDonateByMssv(mssvParam) {
+        function openDonateLightboxByMssv(mssvParam) {
             const mssv = normalizeMssv(mssvParam);
-            const dn = btcDonateMap.get(mssv);
-            if (!dn) return;
+            const dnSummary = btcDonateMap.get(mssv);
+            const dn = (dnSummary && dnSummary.latestBill) || dnSummary;
+            if (!dn || !dn.billImage) return;
+            openDonateLightboxById(dn.donateId);
+        }
 
+        async function approveBtcDonateById(donateId) {
+            const dn = btcDonateByIdMap.get(String(donateId || ''));
+            if (!dn) return;
+            if (dn.status === 'APPROVED') {
+                showToast('✅ Bill Donate này đã được duyệt trước đó rồi!', 'ℹ️');
+                return;
+            }
+            const mssv = normalizeMssv(dn.mssv);
             const row = adminAllRecords.find(r => normalizeMssv(r.mssv) === mssv)
                 || allSheetRecordsCache.find(r => normalizeMssv(r.mssv) === mssv);
 
-            showToast(`⏳ Đang duyệt Bill Donate của ${dn.hoten || mssv} (+5 lượt chơi & +${DONATE_BONUS_PTS} PTS)...`, '💖');
+            const isFirstPts = row ? !hasReceivedFirstDonatePts(row) : !(btcDonateMap.get(mssv)?.approvedCount > 0);
+            const earnedDelta = isFirstPts ? DONATE_BONUS_PTS : 0;
+
+            showToast(
+                isFirstPts
+                    ? `⏳ Đang duyệt Bill Lần 1 của ${dn.hoten || mssv} (+5 lượt & +${DONATE_BONUS_PTS} PTS)...`
+                    : `⏳ Đang duyệt Bill tiếp theo của ${dn.hoten || mssv} (+5 lượt chơi)...`,
+                '💖'
+            );
 
             try {
                 const dnPayload = {
@@ -9658,13 +10078,21 @@
                     const prevQuests = (String(row.ngay_nhiem_vu_cuoi || '') === todayStr && Array.isArray(row.nhiem_vu_hom_nay))
                         ? row.nhiem_vu_hom_nay
                         : [];
-                    const alreadyRewarded = prevQuests.includes('donate_btc');
                     const nextQuests = Array.from(new Set([...prevQuests, 'donate_btc']));
-                    const newScore = getScoreFromRow(row) + (alreadyRewarded ? 0 : DONATE_BONUS_PTS);
+                    const prevDonatePlaysToday = getTodayDonateBonusPlays(row);
+                    const nextDonatePlaysToday = prevDonatePlaysToday + 5;
+                    const newScore = getScoreFromRow(row) + earnedDelta;
+                    const nextTotalEarned = getTotalEarnedScoreFromRow(row) + earnedDelta;
                     const nextMeta = {
                         ...row,
                         diem: newScore,
                         diem_tich_luoi: newScore,
+                        totalEarnedScore: nextTotalEarned,
+                        _hasTotalEarnedField: true,
+                        _totalEarnedAdjusted: true,
+                        hasFirstDonatePts: true,
+                        ngay_donate_cuoi: todayStr,
+                        donateBonusPlaysToday: nextDonatePlaysToday,
                         ngay_nhiem_vu_cuoi: todayStr,
                         nhiem_vu_hom_nay: nextQuests
                     };
@@ -9687,7 +10115,12 @@
                     }
                 }
 
-                showToast(`✅ Đã duyệt Bill Donate của ${dn.hoten || mssv}! Cộng thành công +5 Lượt chơi Minigame & +${DONATE_BONUS_PTS} PTS!`, '🎉');
+                showToast(
+                    earnedDelta > 0
+                        ? `✅ Đã duyệt Bill Lần 1 của ${dn.hoten || mssv}! Cộng +5 Lượt chơi & +${DONATE_BONUS_PTS} PTS!`
+                        : `✅ Đã duyệt Bill Donate của ${dn.hoten || mssv}! Cộng thêm +5 Lượt chơi Minigame hôm nay!`,
+                    '🎉'
+                );
                 await fetchAdminData();
             } catch (err) {
                 console.error(err);
@@ -9695,21 +10128,42 @@
             }
         }
 
-        async function rejectBtcDonateByMssv(mssvParam) {
+        async function approveBtcDonateByMssv(mssvParam) {
             const mssv = normalizeMssv(mssvParam);
-            const dn = btcDonateMap.get(mssv);
+            const dnSummary = btcDonateMap.get(mssv);
+            if (!dnSummary) return;
+            const bills = Array.isArray(dnSummary.bills) && dnSummary.bills.length > 0 ? dnSummary.bills : [dnSummary];
+            const target = bills.find(b => b.status === 'PENDING') || bills[0];
+            if (target && target.donateId) {
+                await approveBtcDonateById(target.donateId);
+            }
+        }
+
+        async function rejectBtcDonateById(donateId) {
+            const dn = btcDonateByIdMap.get(String(donateId || ''));
             if (!dn) return;
-            if (!confirm(`Bạn có chắc muốn xóa / từ chối Bill Donate của ${dn.hoten || mssv} (${mssv}) không?`)) return;
+            if (!confirm(`Bạn có chắc muốn xóa / từ chối Bill Donate này của ${dn.hoten || dn.mssv} (${dn.mssv}) không?`)) return;
             try {
                 const rawList = Array.isArray(dn._allRawHotens) && dn._allRawHotens.length > 0 ? dn._allRawHotens : [dn._rawHoten];
                 for (const rawH of rawList) {
                     if (rawH) await dbDeleteRow('hoten', rawH);
                 }
-                showToast(`🗑️ Đã xóa Bill Donate của ${dn.hoten || mssv}.`, '✅');
+                showToast(`🗑️ Đã xóa Bill Donate của ${dn.hoten || dn.mssv}.`, '✅');
                 await fetchAdminData();
             } catch (err) {
                 console.error(err);
                 alert('Không thể xóa Bill Donate lúc này!');
+            }
+        }
+
+        async function rejectBtcDonateByMssv(mssvParam) {
+            const mssv = normalizeMssv(mssvParam);
+            const dnSummary = btcDonateMap.get(mssv);
+            if (!dnSummary) return;
+            const bills = Array.isArray(dnSummary.bills) && dnSummary.bills.length > 0 ? dnSummary.bills : [dnSummary];
+            const target = bills.find(b => b.status === 'PENDING') || bills[0];
+            if (target && target.donateId) {
+                await rejectBtcDonateById(target.donateId);
             }
         }
 
@@ -9734,11 +10188,20 @@
                 await dbPatchRow('hoten', ck._rawHoten, ckPayload);
 
                 const newScore = getScoreFromRow(row) + 100;
+                const nextTotalEarned = getTotalEarnedScoreFromRow(row) + 100;
+                const nextMeta = {
+                    ...row,
+                    diem: newScore,
+                    diem_tich_luoi: newScore,
+                    totalEarnedScore: nextTotalEarned,
+                    _hasTotalEarnedField: true,
+                    _totalEarnedAdjusted: true
+                };
                 const wishData = buildUniqueWishData(row, adminAllRecords);
                 const userPayload = {
                     "mssv": mssv,
                     "hoten": formatHotenForSheet(mssv, row.hoten),
-                    "thoigian": formatTimeForSheet(mssv, wishData.wishId, newScore, row),
+                    "thoigian": formatTimeForSheet(mssv, wishData.wishId, newScore, nextMeta),
                     "phongban": row.phongban || '',
                     "wishlist": row.wishlist || '',
                     "blacklist": row.blacklist || ''
@@ -9790,7 +10253,7 @@
             if (!row) return;
 
             const currentPts = getScoreFromRow(row);
-            const inputPts = prompt(`Nhập số điểm BXH mới cho "${row.hoten}" (${row.mssv || 'Chưa có MSSV'}):`, String(currentPts));
+            const inputPts = prompt(`Nhập số điểm Ví BXH mới cho "${row.hoten}" (${row.mssv || 'Chưa có MSSV'}):`, String(currentPts));
             if (inputPts === null) return;
 
             const newPts = parseInt(inputPts, 10);
@@ -9799,11 +10262,23 @@
                 return;
             }
 
+            const earnedDelta = newPts - currentPts;
+            const nextTotalEarned = earnedDelta > 0
+                ? (getTotalEarnedScoreFromRow(row) + earnedDelta)
+                : getTotalEarnedScoreFromRow(row);
+            const nextMeta = {
+                ...row,
+                diem: newPts,
+                diem_tich_luoi: newPts,
+                totalEarnedScore: nextTotalEarned,
+                _hasTotalEarnedField: true,
+                _totalEarnedAdjusted: true
+            };
             const wishData = buildUniqueWishData(row, adminAllRecords);
             const payload = {
                 "mssv": row.mssv || '',
                 "hoten": formatHotenForSheet(row.mssv, row.hoten),
-                "thoigian": formatTimeForSheet(row.mssv, wishData.wishId, newPts, row),
+                "thoigian": formatTimeForSheet(row.mssv, wishData.wishId, newPts, nextMeta),
                 "phongban": row.phongban || '',
                 "wishlist": row.wishlist || '',
                 "blacklist": row.blacklist || ''
