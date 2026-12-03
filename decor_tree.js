@@ -11,6 +11,7 @@
     'use strict';
 
     const UNLOCK_TS = Date.parse('2026-12-25T00:00:00+07:00');
+    const TREE_WISH_REWARD_PTS = 200;
     const MAX_WISH_CHARS = 600;
     const OPTIMISTIC_TTL_MS = 35000;
 
@@ -481,6 +482,31 @@
         if (!key) return [];
         const list = state.wishesByTarget.get(key) || [];
         return list.slice();
+    }
+
+    function getEligibleRewardedWishIds(mssv) {
+        const tMssv = normMssv(mssv);
+        if (!tMssv) {
+            return { wishIds: [], totalPts: 0, rewardedSenders: new Set() };
+        }
+        const wishes = getWishesForMssv(tMssv);
+        const rewardedSenders = new Set();
+        const wishIds = [];
+
+        wishes.forEach((w) => {
+            if (!w || !w.wishId) return;
+            const sMssv = normMssv(w.senderMssv);
+            if (!sMssv || sMssv === tMssv) return;
+            if (rewardedSenders.has(sMssv)) return;
+            rewardedSenders.add(sMssv);
+            wishIds.push(w.wishId);
+        });
+
+        return {
+            wishIds,
+            totalPts: wishIds.length * TREE_WISH_REWARD_PTS,
+            rewardedSenders
+        };
     }
 
     function bootstrapFromLocalCache() {
@@ -1961,7 +1987,21 @@
 
         state.composeTargetMssv = normMssv(target.mssv || target.hoten);
         const me = getCurrentUser();
+        const senderMssv = me && me.mssv ? normMssv(me.mssv) : '';
         const defaultSender = me && me.hoten ? String(me.hoten).trim() : '';
+        const rewardInfo = getEligibleRewardedWishIds(state.composeTargetMssv);
+        const isSelfTree = Boolean(senderMssv && senderMssv === state.composeTargetMssv);
+        const alreadyRewarded = Boolean(senderMssv && rewardInfo.rewardedSenders.has(senderMssv));
+        let rewardNoticeHtml = '';
+        if (!senderMssv) {
+            rewardNoticeHtml = '⚠️ Bạn cần đăng nhập bằng MSSV để gửi thư &amp; tặng <strong>+200 PTS</strong> cho chủ cây.';
+        } else if (isSelfTree) {
+            rewardNoticeHtml = '💡 Bạn đang tự treo đồ trang trí lên cây của mình (chỉ thư gửi tặng <strong>người khác</strong> mới cộng <strong>+200 PTS</strong>).';
+        } else if (alreadyRewarded) {
+            rewardNoticeHtml = `✅ Bạn đã tặng <strong>+${TREE_WISH_REWARD_PTS} PTS</strong> cho cây này rồi — lời chúc mới vẫn sẽ được treo lên cây!`;
+        } else {
+            rewardNoticeHtml = `🎁 Gửi lời chúc cho <strong>${esc(target.hoten || state.composeTargetMssv)}</strong> sẽ cộng ngay <strong>+${TREE_WISH_REWARD_PTS} PTS</strong> cho bạn ấy!`;
+        }
 
         const modal = document.getElementById('decorTreeComposeModal');
         const pickerHtml = ORNAMENTS.map((orn) => {
@@ -2026,8 +2066,9 @@
                                   placeholder="Viết những lời chúc ấm áp nhất gửi bạn ấy... (Nội dung sẽ được niêm phong cho tới 00:00 ngày 25/12/2026)"></textarea>
                     </div>
 
-                    <div class="rounded-xl bg-amber-400/10 border border-amber-300/35 px-3 py-2 text-[11px] text-amber-100">
-                        🔒 <strong>Chế độ Niêm Phong DecorMyTree:</strong> Tên người gửi và đồ trang trí sẽ hiện ngay trên cây, còn nội dung thư được giữ kín tuyệt đối tới <strong>00:00 ngày 25/12/2026 (GMT+7)</strong>.
+                    <div class="rounded-xl bg-amber-400/10 border border-amber-300/35 px-3 py-2 text-[11px] text-amber-100 space-y-1">
+                        <div>🔒 <strong>Chế độ Niêm Phong DecorMyTree:</strong> Tên người gửi và đồ trang trí sẽ hiện ngay trên cây, còn nội dung thư được giữ kín tuyệt đối tới <strong>00:00 ngày 25/12/2026 (GMT+7)</strong>.</div>
+                        <div class="text-emerald-200 font-bold">${rewardNoticeHtml}</div>
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-1">
@@ -2095,6 +2136,12 @@
         const targetName = target ? String(target.hoten || targetMssv) : targetMssv;
         const me = getCurrentUser();
         const senderMssv = me && me.mssv ? normMssv(me.mssv) : '';
+        if (!senderMssv) {
+            toast('Vui lòng đăng nhập tài khoản trước khi gửi lời chúc lên cây thông!', '⚠️');
+            return;
+        }
+        const rewardBefore = getEligibleRewardedWishIds(targetMssv);
+        const willAward200 = Boolean(senderMssv && targetMssv && senderMssv !== targetMssv && !rewardBefore.rewardedSenders.has(senderMssv));
 
         const wishId = 'TW_' + Date.now() + '_' + Math.floor(Math.random() * 900 + 100);
         const createdAt = nowStr();
@@ -2143,8 +2190,16 @@
         state.mode = 'personal';
         closeComposeModal();
         renderTreePanel(members, true);
+        if (typeof global.onTreeWishUpdated === 'function') {
+            try { global.onTreeWishUpdated({ targetMssv, senderMssv, wishObj, willAward200 }); } catch (e) {}
+        }
         burstParticles(global.innerWidth / 2, global.innerHeight / 3, 32);
-        toast(`🎄 Đã treo ${getOrnament(ornamentId).name} và niêm phong thư chúc lên cây của ${targetName}!`, '✨');
+        toast(
+            willAward200
+                ? `🎄 Đã treo ${getOrnament(ornamentId).name} & cộng +${TREE_WISH_REWARD_PTS} PTS cho ${targetName}!`
+                : `🎄 Đã treo ${getOrnament(ornamentId).name} và niêm phong thư chúc lên cây của ${targetName}!`,
+            '✨'
+        );
 
         try {
             if (typeof dbInsertRow === 'function') {
@@ -2178,6 +2233,9 @@
             state.optimisticWishes = state.optimisticWishes.filter(w => w.wishId !== wishId);
             mergeTreeWishesFromRows(state.allWishes.filter(w => w.wishId !== wishId));
             renderTreePanel(getMembersList(), true);
+            if (typeof global.onTreeWishUpdated === 'function') {
+                try { global.onTreeWishUpdated({ targetMssv, rollback: true }); } catch (e) {}
+            }
             const msg = (typeof describeDbError === 'function')
                 ? describeDbError(err)
                 : 'Không thể lưu lời chúc lên máy chủ. Vui lòng thử lại!';
@@ -2321,11 +2379,13 @@
         parseTreeWishRow,
         mergeTreeWishesFromRows,
         getWishesForMssv,
+        getEligibleRewardedWishIds,
         renderTreePanel,
         openTreeForMssv,
         openComposeWishModal,
         openReadWishModal,
         UNLOCK_TS,
+        TREE_WISH_REWARD_PTS,
         // Internal UI callbacks used by generated inline handlers
         _setMode: setMode,
         _onSearchInput: onSearchInput,
