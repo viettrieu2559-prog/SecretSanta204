@@ -484,29 +484,48 @@
         return list.slice();
     }
 
-    function getEligibleRewardedWishIds(mssv) {
-        const tMssv = normMssv(mssv);
-        if (!tMssv) {
-            return { wishIds: [], totalPts: 0, rewardedSenders: new Set() };
+    function getGiftCheckinMapSafe() {
+        try {
+            if (global.giftCheckinMap && typeof global.giftCheckinMap.get === 'function') {
+                return global.giftCheckinMap;
+            }
+        } catch (e) {}
+        try {
+            if (typeof giftCheckinMap !== 'undefined' && giftCheckinMap && typeof giftCheckinMap.get === 'function') {
+                return giftCheckinMap;
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function getEligibleRewardedWishIdsBySender(senderMssv) {
+        const sMssv = normMssv(senderMssv);
+        if (!sMssv) {
+            return { wishIds: [], totalPts: 0, rewardedTargets: new Set() };
         }
-        const wishes = getWishesForMssv(tMssv);
-        const rewardedSenders = new Set();
+        const rewardedTargets = new Set();
         const wishIds = [];
 
-        wishes.forEach((w) => {
+        (state.allWishes || []).forEach((w) => {
             if (!w || !w.wishId) return;
-            const sMssv = normMssv(w.senderMssv);
-            if (!sMssv || sMssv === tMssv) return;
-            if (rewardedSenders.has(sMssv)) return;
-            rewardedSenders.add(sMssv);
+            const wSender = normMssv(w.senderMssv);
+            const tMssv = normMssv(w.targetMssv);
+            if (!wSender || wSender !== sMssv) return;
+            if (!tMssv || tMssv === sMssv) return;
+            if (rewardedTargets.has(tMssv)) return;
+            rewardedTargets.add(tMssv);
             wishIds.push(w.wishId);
         });
 
         return {
             wishIds,
             totalPts: wishIds.length * TREE_WISH_REWARD_PTS,
-            rewardedSenders
+            rewardedTargets
         };
+    }
+
+    function getEligibleRewardedWishIds(mssv) {
+        return getEligibleRewardedWishIdsBySender(mssv);
     }
 
     function bootstrapFromLocalCache() {
@@ -907,6 +926,83 @@
                     linear-gradient(180deg, #071029 0%, #0f2149 48%, #162e5e 80%, #1e3a6e 100%) !important;
                 box-shadow: 0 24px 55px rgba(2, 6, 23, 0.5), inset 0 0 40px rgba(253, 224, 71, 0.08);
             }
+            .dt-comm-legend {
+                position: relative;
+                z-index: 10;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+                margin-bottom: 0.6rem;
+                padding: 0.5rem 0.85rem;
+                border-radius: 0.9rem;
+                background: rgba(15, 23, 42, 0.62);
+                border: 1px solid rgba(253, 224, 71, 0.35);
+                font-size: 0.74rem;
+                color: #e2e8f0;
+            }
+            .dt-comm-legend-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                padding: 0.2rem 0.65rem;
+                border-radius: 9999px;
+                background: linear-gradient(135deg, rgba(253, 224, 71, 0.24), rgba(16, 185, 129, 0.28));
+                border: 1px solid rgba(110, 231, 183, 0.65);
+                color: #fef08a;
+                font-weight: 800;
+            }
+            .orn.dt-comm-orn-lit {
+                z-index: 4;
+                filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.72));
+            }
+            .orn.dt-comm-orn-lit::after {
+                content: '';
+                position: absolute;
+                inset: -6px;
+                border-radius: 9999px;
+                background: radial-gradient(circle, rgba(253, 224, 71, 0.34) 0%, rgba(52, 211, 153, 0.42) 55%, transparent 74%);
+                border: 1.5px solid rgba(253, 224, 71, 0.85);
+                pointer-events: none;
+                z-index: -1;
+                animation: dtCommLitHalo 2.1s ease-in-out infinite;
+            }
+            .orn.dt-comm-orn-lit img {
+                border: 2.5px solid #fde047 !important;
+                box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.88), 0 0 15px #fde047, 0 0 26px rgba(52, 211, 153, 0.92) !important;
+            }
+            .dt-comm-lit-badge {
+                position: absolute;
+                right: -5px;
+                bottom: -4px;
+                z-index: 3;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1px 4px;
+                border-radius: 9999px;
+                background: linear-gradient(135deg, #fde047, #10b981);
+                color: #052e16;
+                border: 1.5px solid #ffffff;
+                font-size: 9px;
+                font-weight: 900;
+                line-height: 1.1;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+                pointer-events: none;
+            }
+            @keyframes dtCommLitHalo {
+                0%, 100% {
+                    transform: scale(0.95);
+                    opacity: 0.74;
+                    box-shadow: 0 0 10px rgba(253, 224, 71, 0.72), 0 0 18px rgba(16, 185, 129, 0.6);
+                }
+                50% {
+                    transform: scale(1.16);
+                    opacity: 1;
+                    box-shadow: 0 0 18px rgba(253, 224, 71, 0.96), 0 0 30px rgba(52, 211, 153, 0.95);
+                }
+            }
             .dt-community-jump-bar {
                 margin-top: 0.65rem;
                 display: flex;
@@ -1270,7 +1366,12 @@
 
         const me = getCurrentUser();
         const myMssv = me ? normMssv(me.mssv) : '';
-        const sig = 'UPGRADED|' + availW + '|' + myMssv + '|' + list.map(m => (m.mssv || m.hoten) + ':' + String(m.phongban || '').length).join(',');
+        const ckMap = getGiftCheckinMapSafe();
+        const ckSig = list.map(m => {
+            const ck = ckMap ? ckMap.get(normMssv(m.mssv)) : null;
+            return (ck && ck.status === 'APPROVED') ? '1' : '0';
+        }).join('');
+        const sig = 'UPGRADED|' + availW + '|' + myMssv + '|' + ckSig + '|' + list.map(m => (m.mssv || m.hoten) + ':' + String(m.phongban || '').length).join(',');
         if (!force && sig === global._treeLastSig) return;
         global._treeLastSig = sig;
 
@@ -1422,6 +1523,8 @@
         let cursor = 0;
         let myRow = -1;
         let myIdx = -1;
+        let litCount = 0;
+        let myGiftApproved = false;
 
         for (let r = 0; r < R; r++) {
             const y = topPad + r * rowH + rowH * 0.35;
@@ -1432,17 +1535,30 @@
                     const m = list[mIdx];
                     const avatar = getMemberAvatar(m, mIdx);
                     const isMe = myMssv && normMssv(m.mssv) === myMssv;
-                    if (isMe) { myRow = r + 1; myIdx = mIdx; }
+                    const ck = ckMap ? ckMap.get(normMssv(m.mssv)) : null;
+                    const isGiftApproved = Boolean(ck && ck.status === 'APPROVED');
+                    if (isGiftApproved) litCount++;
+                    if (isMe) {
+                        myRow = r + 1;
+                        myIdx = mIdx;
+                        myGiftApproved = isGiftApproved;
+                    }
                     const ring = ringColors[mIdx % ringColors.length];
                     const searchKey = (String(m.hoten || '') + ' ' + String(m.mssv || '')).toLowerCase();
                     const wishCnt = getWishesForMssv(m.mssv).length;
+                    const ornClasses = `orn${isMe ? ' is-me' : ''}${isGiftApproved ? ' dt-comm-orn-lit' : ''}`;
+                    const giftStatusTip = isGiftApproved ? ' • ✨ Đã check-in quà & được BTC xác nhận' : '';
+                    const litBadgeHtml = isGiftApproved
+                        ? `<span class="dt-comm-lit-badge" title="✨ Đã check-in quà &amp; được BTC xác nhận">✨</span>`
+                        : '';
                     orns += `
-                        <div class="orn${isMe ? ' is-me' : ''}" data-key="${esc(searchKey)}" data-idx="${mIdx}"
+                        <div class="${ornClasses}" data-key="${esc(searchKey)}" data-idx="${mIdx}"
                              onclick="celebrateTreeMember(${mIdx}, event)"
                              style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${a.toFixed(1)}px;height:${a.toFixed(1)}px;--ring:${ring};animation-delay:${(-(mIdx % 7) * 0.45).toFixed(2)}s">
                             <img src="${avatar}" alt="" loading="lazy">
-                            <span class="orn-tip">#${mIdx + 1} • ${esc(m.hoten || '---')}${m.mssv ? ' • ' + esc(m.mssv) : ''} • 🎁 ${wishCnt} lời chúc</span>
-                            ${showNames ? `<span class="orn-name">${esc(m.hoten || '---')}</span>` : ''}
+                            ${litBadgeHtml}
+                            <span class="orn-tip">#${mIdx + 1} • ${esc(m.hoten || '---')}${m.mssv ? ' • ' + esc(m.mssv) : ''} • 🎁 ${wishCnt} lời chúc${giftStatusTip}</span>
+                            ${showNames ? `<span class="orn-name">${esc(m.hoten || '---')}${isGiftApproved ? ' ✨' : ''}</span>` : ''}
                         </div>`;
                 } else {
                     const bs = Math.max(8, a * 0.42);
@@ -1460,6 +1576,20 @@
             giftsHtml += `<span style="position:absolute;left:${(cx + off).toFixed(1)}px;top:${(baseY + trunkH - giftSize * 0.55).toFixed(1)}px;transform:translateX(-50%);font-size:${giftSize}px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));">${g}</span>`;
         });
 
+        let legendEl = document.getElementById('dtCommunityLitLegend');
+        if (!legendEl && container.parentNode) {
+            legendEl = document.createElement('div');
+            legendEl.id = 'dtCommunityLitLegend';
+            legendEl.className = 'dt-comm-legend';
+            container.parentNode.insertBefore(legendEl, container);
+        }
+        if (legendEl) {
+            legendEl.innerHTML = `
+                <span class="dt-comm-legend-badge">✨ Đã thắp sáng: <strong>${litCount}/${totalMembers}</strong> quả châu</span>
+                <span class="text-emerald-200 font-bold">✨ Quả châu phát sáng = Đã check-in quà được BTC duyệt</span>
+            `;
+        }
+
         container.innerHTML = `
             <div class="tree-canvas" style="width:${canvasW}px;height:${canvasH}px">
                 <div class="tree-snow-ground"></div>
@@ -1470,9 +1600,10 @@
 
         const info = document.getElementById('treeInfoLine');
         if (info) {
+            const litSummary = `✨ Đang phát sáng <strong class="text-emerald-300">${litCount}/${totalMembers}</strong> quả châu (đã check-in quà được BTC duyệt)`;
             info.innerHTML = myIdx >= 0
-                ? `📍 Bạn là quả châu <strong class="text-amber-300">#${myIdx + 1}</strong> ở <strong class="text-amber-300">tầng ${myRow}</strong> / ${R} tầng • Bấm vào quả châu để bắn pháo hoa hoặc chuyển sang <strong class="text-emerald-300">🎄 Cây Thông Cá Nhân</strong> để treo thư chúc!`
-                : `Cây thông hiện có ${R} tầng • Rê chuột (hoặc chạm) vào quả châu để xem tên, bấm để bắn pháo hoa 🎆`;
+                ? `📍 Bạn là quả châu <strong class="text-amber-300">#${myIdx + 1}</strong> ở <strong class="text-amber-300">tầng ${myRow}</strong> / ${R} tầng${myGiftApproved ? ' <strong class="text-emerald-300">(✨ Quả châu của bạn đang phát sáng!)</strong>' : ''} • ${litSummary} • Bấm vào quả châu để bắn pháo hoa hoặc sang <strong class="text-emerald-300">🎄 Cây Thông Cá Nhân</strong> để treo thư chúc!`
+                : `Cây thông hiện có ${R} tầng • ${litSummary} • Rê chuột (hoặc chạm) vào quả châu để xem tên, bấm để bắn pháo hoa 🎆`;
         }
 
         if (global._treeSearchQuery && typeof global.filterTreeMembers === 'function') {
@@ -1989,18 +2120,18 @@
         const me = getCurrentUser();
         const senderMssv = me && me.mssv ? normMssv(me.mssv) : '';
         const defaultSender = me && me.hoten ? String(me.hoten).trim() : '';
-        const rewardInfo = getEligibleRewardedWishIds(state.composeTargetMssv);
+        const rewardInfo = getEligibleRewardedWishIdsBySender(senderMssv);
         const isSelfTree = Boolean(senderMssv && senderMssv === state.composeTargetMssv);
-        const alreadyRewarded = Boolean(senderMssv && rewardInfo.rewardedSenders.has(senderMssv));
+        const alreadyRewarded = Boolean(senderMssv && rewardInfo.rewardedTargets.has(state.composeTargetMssv));
         let rewardNoticeHtml = '';
         if (!senderMssv) {
-            rewardNoticeHtml = '⚠️ Bạn cần đăng nhập bằng MSSV để gửi thư &amp; tặng <strong>+200 PTS</strong> cho chủ cây.';
+            rewardNoticeHtml = '⚠️ Bạn cần đăng nhập bằng MSSV để gửi thư &amp; nhận ngay <strong>+200 PTS</strong> cho bản thân.';
         } else if (isSelfTree) {
-            rewardNoticeHtml = '💡 Bạn đang tự treo đồ trang trí lên cây của mình (chỉ thư gửi tặng <strong>người khác</strong> mới cộng <strong>+200 PTS</strong>).';
+            rewardNoticeHtml = '💡 Tự treo lên cây của mình không được cộng <strong>+200 PTS</strong> (chỉ gửi cho người khác mới cộng cho bạn).';
         } else if (alreadyRewarded) {
-            rewardNoticeHtml = `✅ Bạn đã tặng <strong>+${TREE_WISH_REWARD_PTS} PTS</strong> cho cây này rồi — lời chúc mới vẫn sẽ được treo lên cây!`;
+            rewardNoticeHtml = `✅ Bạn đã nhận <strong>+${TREE_WISH_REWARD_PTS} PTS</strong> khi gửi cho bạn này trước đó — lời chúc mới vẫn sẽ treo lên cây!`;
         } else {
-            rewardNoticeHtml = `🎁 Gửi lời chúc cho <strong>${esc(target.hoten || state.composeTargetMssv)}</strong> sẽ cộng ngay <strong>+${TREE_WISH_REWARD_PTS} PTS</strong> cho bạn ấy!`;
+            rewardNoticeHtml = `🎁 Gửi lời chúc cho bạn này sẽ cộng ngay <strong>+${TREE_WISH_REWARD_PTS} PTS</strong> cho BẠN (người viết)!`;
         }
 
         const modal = document.getElementById('decorTreeComposeModal');
@@ -2140,8 +2271,8 @@
             toast('Vui lòng đăng nhập tài khoản trước khi gửi lời chúc lên cây thông!', '⚠️');
             return;
         }
-        const rewardBefore = getEligibleRewardedWishIds(targetMssv);
-        const willAward200 = Boolean(senderMssv && targetMssv && senderMssv !== targetMssv && !rewardBefore.rewardedSenders.has(senderMssv));
+        const rewardBefore = getEligibleRewardedWishIdsBySender(senderMssv);
+        const willAward200 = Boolean(senderMssv && targetMssv && senderMssv !== targetMssv && !rewardBefore.rewardedTargets.has(targetMssv));
 
         const wishId = 'TW_' + Date.now() + '_' + Math.floor(Math.random() * 900 + 100);
         const createdAt = nowStr();
@@ -2196,7 +2327,7 @@
         burstParticles(global.innerWidth / 2, global.innerHeight / 3, 32);
         toast(
             willAward200
-                ? `🎄 Đã treo ${getOrnament(ornamentId).name} & cộng +${TREE_WISH_REWARD_PTS} PTS cho ${targetName}!`
+                ? `🎄 Đã treo ${getOrnament(ornamentId).name} lên cây của ${targetName} & bạn nhận ngay +${TREE_WISH_REWARD_PTS} PTS!`
                 : `🎄 Đã treo ${getOrnament(ornamentId).name} và niêm phong thư chúc lên cây của ${targetName}!`,
             '✨'
         );
@@ -2379,6 +2510,7 @@
         parseTreeWishRow,
         mergeTreeWishesFromRows,
         getWishesForMssv,
+        getEligibleRewardedWishIdsBySender,
         getEligibleRewardedWishIds,
         renderTreePanel,
         openTreeForMssv,
