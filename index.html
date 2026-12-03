@@ -868,9 +868,56 @@
             <p class="text-[11px] text-amber-200/80 italic">
                 💡 Hãy giữ vé này (hoặc mở lại trong mục "Vé Xác Nhận Đã Đổi Đủ") và đưa cho Ban Tổ Chức để BTC tự tay tặng quà cho bạn nhé!
             </p>
-            <button type="button" onclick="closeMysteryBoxResultModal()" class="w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-105 text-red-950 font-black text-sm py-3 rounded-xl shadow-lg transition">
+                <button type="button" onclick="closeMysteryBoxResultModal()" class="w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-105 text-red-950 font-black text-sm py-3 rounded-xl shadow-lg transition">
                 🎫 Đã Hiểu! Lưu Vé Vào Lịch Sử
             </button>
+        </div>
+    </div>
+
+    <!-- MODAL THÔNG TIN SỰ KIỆN, THỂ LỆ SECRET SANTA (BUDGET <= 100K), TRÒ CHƠI & QUY LUẬT ĐỔI QUÀ BTC -->
+    <div id="eventRulesModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[196] flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeEventRulesModal()">
+        <div class="bg-slate-50 text-gray-800 border-2 border-amber-400 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-4 sm:p-6 relative space-y-4">
+            <button type="button" onclick="closeEventRulesModal()" class="sticky top-0 float-right z-10 w-9 h-9 rounded-full bg-red-600 hover:bg-red-700 text-white font-black text-sm flex items-center justify-center shadow-lg transition" title="Đóng">✕</button>
+            <div id="eventRulesModalBody"></div>
+            <div class="pt-2 text-center">
+                <button type="button" onclick="closeEventRulesModal()" class="bg-gradient-to-r from-red-600 to-amber-600 hover:brightness-105 text-white font-black text-xs sm:text-sm px-6 py-2.5 rounded-xl shadow-md transition">
+                    ✅ Đã Hiểu Thể Lệ • Quay Lại Sự Kiện
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL THIẾT LẬP MẬT KHẨU LẦN ĐẦU CHO TÀI KHOẢN CŨ CHƯA KHÓA -->
+    <div id="setupPasswordModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[197] flex items-center justify-center p-4">
+        <div class="bg-white text-gray-800 border-2 border-red-400 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="text-center space-y-1.5">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-red-100 text-red-700 flex items-center justify-center text-3xl border border-red-200 shadow-inner">🔐</div>
+                <h3 class="text-lg sm:text-xl font-black text-red-800">Khóa Tài Khoản Lần Đầu</h3>
+                <p id="setupPasswordDesc" class="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                    Tài khoản này chưa đặt mật khẩu bảo vệ. Hãy tạo mật khẩu để người khác không thể mở xem trộm Wishlist/thông tin riêng của bạn!
+                </p>
+            </div>
+            <form id="setupPasswordForm" onsubmit="submitFirstTimePasswordSetup(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Mật khẩu mới (tối thiểu 4 ký tự) <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <input type="password" id="setupPassInput" required minlength="4" class="form-input pr-10 text-sm font-semibold" placeholder="Nhập mật khẩu bảo vệ tài khoản...">
+                        <button type="button" onclick="togglePasswordField('setupPassInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs font-bold">👁️</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Nhập lại mật khẩu <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <input type="password" id="setupPassConfirmInput" required minlength="4" class="form-input pr-10 text-sm font-semibold" placeholder="Nhập lại mật khẩu giống bên trên...">
+                        <button type="button" onclick="togglePasswordField('setupPassConfirmInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs font-bold">👁️</button>
+                    </div>
+                </div>
+                <p id="setupPasswordError" class="hidden text-xs text-red-600 font-bold"></p>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="closeSetupPasswordModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs sm:text-sm py-2.5 rounded-xl transition">Hủy</button>
+                    <button type="submit" id="btnSetupPasswordSubmit" class="flex-1 btn-christmas text-xs sm:text-sm py-2.5">🔐 Lưu Khóa &amp; Vào Web</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1074,6 +1121,9 @@
                     </div>
                     <h2 class="text-xl sm:text-2xl font-extrabold text-gray-800">Cổng Đăng Nhập Sự Kiện</h2>
                     <p class="text-xs text-gray-500 mt-1">Mỗi tài khoản nhận 1 Thiệp Chúc Giáng Sinh Bí Mật (chỉ riêng bạn xem được)</p>
+                    <button type="button" onclick="openEventRulesModal()" class="mt-3 inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-100 via-yellow-50 to-red-100 hover:brightness-95 text-red-900 border border-amber-300 font-black text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
+                        <span>📖</span> <span>Đọc Thông Tin Sự Kiện • Thể Lệ (Budget ≤ 100K) &amp; Quy Luật Đổi Quà</span>
+                    </button>
                 </div>
 
                 <!-- 3 TAB CHỌN CHẾ ĐỘ: ĐĂNG NHẬP / ĐĂNG KÝ MỚI / ADMIN -->
@@ -1104,9 +1154,25 @@
                                 class="form-input text-base sm:text-lg font-extrabold tracking-wider uppercase text-red-700"
                                 placeholder="Nhập MSSV (VD: TH12345)..."
                             >
+                        </div>
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-gray-700">
+                                🔐 Mật khẩu / Mã PIN tài khoản
+                            </label>
+                            <div class="relative">
+                                <input
+                                    type="password"
+                                    id="loginPasswordInput"
+                                    autocomplete="current-password"
+                                    class="form-input pr-11 text-sm sm:text-base font-semibold"
+                                    placeholder="Nhập mật khẩu bảo vệ tài khoản..."
+                                >
+                                <button type="button" onclick="togglePasswordField('loginPasswordInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs font-bold">👁️</button>
+                            </div>
+                            <p id="studentLoginError" class="hidden text-xs text-red-600 font-bold mt-1.5"></p>
                             <p class="text-xs text-gray-500 mt-2 leading-relaxed">
-                                • Đã có tài khoản: Mở khóa <strong>Lời chúc Giáng Sinh bí mật của riêng bạn</strong> & vào <strong>Part 1</strong>.<br>
-                                • Chưa có tài khoản: Bấm qua tab <strong>"✨ Đăng Ký"</strong> để tạo mới nhé!
+                                • Tài khoản có mật khẩu bảo vệ để người khác không đọc trộm Wishlist của bạn (tài khoản cũ chưa đặt mật khẩu sẽ được nhắc tạo ở bước đầu tiên).<br>
+                                • Quên mật khẩu? Nhờ Admin/BTC bấm <strong>🔑 Đặt lại MK</strong> trong bảng Admin.
                             </p>
                         </div>
                         <button type="submit" id="btnLoginSubmit" class="btn-christmas text-sm sm:text-base flex justify-center items-center gap-2">
@@ -1159,6 +1225,42 @@
                             >
                             <p class="text-[11px] text-gray-500 mt-1">
                                 💡 Khi BTC quay bốc thăm ghép cặp xong, hệ thống sẽ gửi mật thư báo cho bạn biết <strong>bạn sẽ tặng quà cho ai (kèm Wishlist &amp; Blacklist của bạn đó)</strong> qua Email này!
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-red-50/60 p-3 rounded-xl border border-red-200">
+                            <div>
+                                <label class="block text-xs font-bold text-red-800">🔐 Mật Khẩu Khóa Tài Khoản (≥ 4 ký tự) <span class="text-red-500">*</span></label>
+                                <div class="relative">
+                                    <input
+                                        type="password"
+                                        id="regPasswordInput"
+                                        required
+                                        minlength="4"
+                                        autocomplete="new-password"
+                                        class="form-input pr-10 font-semibold"
+                                        placeholder="Đặt mật khẩu riêng..."
+                                    >
+                                    <button type="button" onclick="togglePasswordField('regPasswordInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs font-bold">👁️</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-red-800">🔐 Nhập Lại Mật Khẩu <span class="text-red-500">*</span></label>
+                                <div class="relative">
+                                    <input
+                                        type="password"
+                                        id="regPasswordConfirmInput"
+                                        required
+                                        minlength="4"
+                                        autocomplete="new-password"
+                                        class="form-input pr-10 font-semibold"
+                                        placeholder="Xác nhận mật khẩu..."
+                                    >
+                                    <button type="button" onclick="togglePasswordField('regPasswordConfirmInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs font-bold">👁️</button>
+                                </div>
+                            </div>
+                            <p class="sm:col-span-2 text-[11px] text-red-700 font-medium">
+                                🔒 Mật khẩu dùng để khóa tài khoản, bảo vệ Wishlist/Blacklist riêng tư của bạn trước những người khác.
                             </p>
                         </div>
 
@@ -1298,6 +1400,9 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="openEventRulesModal()" class="bg-gradient-to-r from-red-600 to-rose-700 hover:brightness-105 text-white border border-amber-300/60 font-extrabold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1 whitespace-nowrap shadow-sm">
+                        <span>📖</span> <span>Thể Lệ Sự Kiện</span>
+                    </button>
                     <button type="button" id="btnHeaderBroadcastBell" onclick="openBroadcastPopupModal(true)" class="bg-amber-100 hover:bg-amber-200 text-red-900 border border-amber-300 font-extrabold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1 whitespace-nowrap shadow-sm">
                         <span>📢</span> <span>Thông báo BTC</span>
                         <span id="headerBroadcastCountBadge" class="hidden bg-red-600 text-white text-[10px] font-black px-1.5 py-0.2 rounded-full">1</span>
@@ -1397,7 +1502,7 @@
                             <span id="hubShopBadge" class="hub-tab-badge" style="background:#d97706">0/6</span>
                         </button>
                         <button type="button" id="hubTabGifts" onclick="switchHubTab('gifts')" class="hub-tab">
-                            <span class="hub-tab-icon">🎁</span><span class="hub-tab-label">Quà BTC</span>
+                            <span class="hub-tab-icon">📖</span><span class="hub-tab-label">Thể Lệ &amp; Quà</span>
                             <span id="hubGiftsBadge" class="hub-tab-badge" style="background:#f59e0b">5</span>
                         </button>
                     </div>
@@ -1417,6 +1522,7 @@
                                         <button type="button" onclick="continueEventJourney()" class="rounded-xl bg-amber-300 hover:bg-amber-200 text-red-950 font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">✨ Tiếp tục hành trình</button>
                                         <button type="button" onclick="switchHubTab('feed'); startDailyPromptPost()" class="rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-xs sm:text-sm px-4 py-2.5 transition">📸 Chia sẻ khoảnh khắc</button>
                                         <button type="button" onclick="openBtcGiftsModal()" class="rounded-xl bg-emerald-400/90 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">🎁 Xem 5 Quà BTC</button>
+                                        <button type="button" onclick="switchHubTab('gifts')" class="rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">📖 Thể Lệ &amp; Budget 100K</button>
                                     </div>
                                 </div>
                                 <div class="rounded-2xl bg-slate-950/35 border border-amber-200/40 p-4 text-center shadow-inner">
@@ -1635,6 +1741,20 @@
                                     <textarea id="p1BlacklistInput" required rows="2" class="form-input text-xs sm:text-sm" placeholder="Những món quà cần tránh..."></textarea>
                                 </div>
 
+                                <div class="bg-red-50/70 p-3 rounded-xl border border-red-200 space-y-2">
+                                    <p class="text-xs font-bold text-red-800">🔐 Đổi Mật Khẩu Bảo Vệ Tài Khoản <span class="text-[11px] font-normal text-gray-500">(Để trống nếu giữ nguyên mật khẩu cũ)</span></p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <div class="relative">
+                                            <input type="password" id="p1NewPasswordInput" minlength="4" autocomplete="new-password" class="form-input pr-9 text-xs font-semibold" placeholder="Mật khẩu mới (≥ 4 ký tự)...">
+                                            <button type="button" onclick="togglePasswordField('p1NewPasswordInput', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs">👁️</button>
+                                        </div>
+                                        <div class="relative">
+                                            <input type="password" id="p1ConfirmPasswordInput" minlength="4" autocomplete="new-password" class="form-input pr-9 text-xs font-semibold" placeholder="Nhập lại mật khẩu mới...">
+                                            <button type="button" onclick="togglePasswordField('p1ConfirmPasswordInput', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs">👁️</button>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <button type="submit" id="btnSavePart1" class="btn-christmas text-xs sm:text-sm flex justify-center items-center gap-2">
                                     <span>💾 Lưu Cập Nhật Hồ Sơ</span>
                                 </button>
@@ -1827,7 +1947,7 @@
                                             <span>🎁</span> <span>Xem 5 Quà BTC Thực Tế (Áo Fpoly, Mũ 10 Fest...)</span>
                                         </button>
                                         <button type="button" onclick="switchHubTab('gifts')" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-xs px-3 py-2 rounded-xl transition">
-                                            <span>✨</span> <span>Mở Tab Quà BTC →</span>
+                                            <span>📖</span> <span>Thể Lệ &amp; Quy Luật Đổi Quà →</span>
                                         </button>
                                     </div>
                                 </div>
@@ -1953,9 +2073,10 @@
                     </div>
 
                     <!-- =========================================================== -->
-                    <!-- TAB 6: QUÀ BTC THỰC TẾ (BTC REAL GIFTS SHOWCASE)            -->
+                    <!-- TAB 6: THỂ LỆ SỰ KIỆN, TRÒ CHƠI, QUY LUẬT ĐỔI QUÀ & 5 QUÀ BTC -->
                     <!-- =========================================================== -->
                     <div id="hubPanelGifts" class="hub-panel hidden space-y-6">
+                        <div id="eventRulesInlineContainer"></div>
                         <div id="btcGiftsShowcaseContainer"></div>
                     </div>
 
@@ -4475,6 +4596,156 @@
         let _isSavingPart4Result = false;
         let _lastPart4ResultTs = 0;
 
+        function buildEventRulesGuideHtml() {
+            const shopItemsHtml = NOEL_REWARD_SHOP_ITEMS.map(it => `
+                <div class="flex items-center justify-between gap-2 bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs">
+                    <span class="font-bold text-gray-800">${it.icon} ${escapeHtml(it.name)}</span>
+                    <span class="bg-amber-100 text-amber-900 font-black px-2 py-0.5 rounded-full whitespace-nowrap">${it.price.toLocaleString('vi-VN')} PTS</span>
+                </div>
+            `).join('');
+
+            const questsHtml = DAILY_PLAY_QUESTS.map(q => `
+                <li class="flex items-start justify-between gap-2 text-xs bg-white/85 border border-emerald-200 rounded-xl px-3 py-2">
+                    <span><strong>${q.icon} ${escapeHtml(q.name)}</strong>: <span class="text-gray-600">${escapeHtml(q.desc)}</span></span>
+                    <span class="bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">+${q.bonusPlays} lượt${q.bonusPts > 0 ? ` &amp; +${q.bonusPts} PTS` : ''}</span>
+                </li>
+            `).join('');
+
+            const btcGiftsList = (window.AvatarGifts204 && Array.isArray(window.AvatarGifts204.BTC_REAL_GIFTS_LIST))
+                ? window.AvatarGifts204.BTC_REAL_GIFTS_LIST
+                : [];
+            const btcGiftTags = btcGiftsList.map(g =>
+                `<span class="inline-flex items-center gap-1 bg-white border border-rose-200 text-rose-900 font-bold text-xs px-2.5 py-1 rounded-full shadow-xs">${escapeHtml(g.emoji)} ${escapeHtml(g.name)}</span>`
+            ).join('');
+
+            const totalShopPts = NOEL_REWARD_SHOP_ITEMS.reduce((acc, it) => acc + it.price, 0);
+
+            return `
+                <div class="space-y-5 text-left">
+                    <div class="bg-gradient-to-br from-red-900 via-rose-900 to-slate-900 text-white rounded-3xl p-4 sm:p-6 border-2 border-amber-400 shadow-xl space-y-2.5">
+                        <span class="inline-block bg-amber-400 text-red-950 font-black text-[11px] px-3 py-0.5 rounded-full uppercase tracking-wider">
+                            🎄 Cẩm Nang Secret Santa Phòng 204 • Mùa Lễ Hội 2026
+                        </span>
+                        <h3 class="text-xl sm:text-2xl font-black text-amber-300 leading-snug">
+                            📖 Thông Tin Sự Kiện, Các Trò Chơi &amp; Quy Luật Đổi Quà BTC
+                        </h3>
+                        <p class="text-xs sm:text-sm text-rose-100 leading-relaxed">
+                            Nắm rõ luật chơi ghép cặp tặng quà bí mật, đoán người tặng, cách chơi 4 chặng mini-game và quy luật quy đổi vật phẩm nhận quà trực tiếp từ Ban Tổ Chức!
+                        </p>
+                    </div>
+
+                    <!-- 1. THỂ LỆ SECRET SANTA & BUDGET <= 100K -->
+                    <div class="bg-gradient-to-br from-amber-50 via-white to-rose-50 rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-base sm:text-lg font-black text-red-800 flex items-center gap-2">
+                                <span>🎁</span> <span>1. Luật Chơi Tặng Quà Secret Santa &amp; Budget 100K Đổ Lại</span>
+                            </h4>
+                            <span class="bg-red-600 text-white font-black text-xs px-3 py-1 rounded-full shadow-sm">
+                                💰 Budget: 100K đổ lại (≤ 100.000đ)
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-gray-700 leading-relaxed">
+                            <div class="bg-white rounded-xl p-3.5 border border-amber-200 space-y-1.5">
+                                <p class="font-black text-red-700">🎭 Tặng Quà Bí Mật &amp; Đoán Người Tặng</p>
+                                <p>• Mỗi thành viên đăng ký nhập <strong>Wishlist</strong> (món muốn nhận), <strong>Blacklist</strong> (món cần tránh) và <strong>Email</strong>.</p>
+                                <p>• BTC ghép cặp ngẫu nhiên và gửi mật thư qua Email để bạn biết mình cần tặng quà cho ai (giữ bí mật tuyệt đối nhé!).</p>
+                                <p>• Đến đêm hội, mọi người lần lượt mở quà và <strong>đoán xem ai chính là Secret Santa đã tặng quà cho mình</strong>!</p>
+                            </div>
+                            <div class="bg-white rounded-xl p-3.5 border border-amber-200 space-y-1.5">
+                                <p class="font-black text-emerald-700">💸 Ngân Sách Quà &amp; Check-in Chuẩn Bị Quà</p>
+                                <p>• <strong>Budget quy định: 100K đổ lại (≤ 100.000đ)</strong> để ai cũng thoải mái, vui vẻ và bất ngờ nhất!</p>
+                                <p>• Sau khi chuẩn bị/gói quà xong, hãy chụp ảnh gửi lên mục <strong>Check-in Đã Chuẩn Bị Xong Quà</strong> (chỉ mình bạn và BTC xem được ảnh).</p>
+                                <p>• BTC kiểm tra và xác nhận Check-in xong sẽ cộng ngay <strong>+100 PTS</strong> vào Bảng Xếp Hạng!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. THÔNG TIN CHI TIẾT CÁC TRÒ CHƠI & CÂY THÔNG -->
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-sky-200 shadow-sm space-y-3">
+                        <h4 class="text-base sm:text-lg font-black text-sky-900 flex items-center gap-2">
+                            <span>🎮</span> <span>2. Các Chặng Sự Kiện &amp; Mini-Game Kiếm Điểm</span>
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
+                            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 space-y-1">
+                                <p class="font-black text-emerald-900 text-sm">🎄 Part 1: Gathering &amp; Cây Thông DecorMyTree</p>
+                                <p class="text-gray-700">• <strong>Cây Thông Cá Nhân (kiểu DecorMyTree)</strong>: Mỗi người có 1 cây thông riêng. Bạn bè ghé thăm chọn 1 trong <strong>10 đồ trang trí Noel</strong> + viết lời chúc gắn tên lên cây. <strong>Cứ mỗi người viết thư gửi tặng người khác sẽ giúp chủ cây nhận ngay +200 PTS</strong> (mỗi người gửi cộng 1 lần/cây; nội dung thư niêm phong tới <strong>00:00 ngày 25/12/2026</strong> mới mở đọc được!).</p>
+                                <p class="text-gray-700">• Tài khoản được khóa bằng <strong>Mật khẩu riêng</strong> để bảo mật Wishlist/Blacklist; ngoài ra còn có Cây Thông Chung, Bảng Tin &amp; Kênh Chat.</p>
+                            </div>
+                            <div class="bg-teal-50/80 border border-teal-200 rounded-xl p-3.5 space-y-1">
+                                <p class="font-black text-teal-900 text-sm">🧹 Part 2: Đại Chiến Dọn Phòng 204</p>
+                                <p class="text-gray-700">• Kéo thả rác &amp; đồ vật về đúng 5 khu vực (<em>Tủ Hồ Sơ &amp; Sách, Khay IT, Khay Trà Nước, Góc Văn Nghệ, Thùng Rác</em>), chà sạch vết bẩn, chỉnh 3 bảng khẩu hiệu &amp; cùng bé Poodle <strong>Gôn Đi</strong> bắt gián.</p>
+                                <p class="font-extrabold text-teal-800">🏆 Thưởng thắng ca: +${MINIGAME_REWARD_MIN} – ${MINIGAME_REWARD_MAX} PTS / lượt.</p>
+                            </div>
+                            <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-3.5 space-y-1">
+                                <p class="font-black text-rose-900 text-sm">⚔️ Part 3: UNDERTALE 204 — Boss Cún Bông</p>
+                                <p class="text-gray-700">• Điều khiển trái tim đỏ ❤️ né loạt chiêu thức của Boss Cún Bông; chọn <strong>FIGHT</strong> để hạ Boss hoặc dùng <strong>ACT &amp; MERCY</strong> để cảm hóa Boss.</p>
+                                <p class="font-extrabold text-rose-800">🏆 Thắng Boss: +${PART3_WIN_MIN} – ${PART3_WIN_MAX} PTS • Thua (≥ 1 lượt): +${PART3_DEFEAT_MIN} – ${PART3_DEFEAT_MAX} PTS an ủi.</p>
+                            </div>
+                            <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-3.5 space-y-1">
+                                <p class="font-black text-sky-900 text-sm">🛷 Part 4: Phi Vụ Goldy &amp; Xe Trượt Tuyết 204</p>
+                                <p class="text-gray-700">• Lái xe trượt tuyết cùng Goldy vượt bầu trời đêm Noel, thu thập hộp quà, né chướng ngại vật chạm đích <strong>204m</strong> + mở Thiệp Giáng Sinh bí mật đêm hội!</p>
+                                <p class="font-extrabold text-sky-800">🏆 Về đích 204m: +${PART4_WIN_MIN} – ${PART4_WIN_MAX} PTS • Chưa về đích (≥ 1.5s/5m): +${PART4_DEFEAT_MIN} – ${PART4_DEFEAT_MAX} PTS an ủi.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. QUY LUẬT LƯỢT CHƠI & NHIỆM VỤ -->
+                    <div class="bg-emerald-50/70 rounded-2xl p-4 sm:p-5 border-2 border-emerald-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-base sm:text-lg font-black text-emerald-900 flex items-center gap-2">
+                                <span>🎲</span> <span>3. Quy Luật Điểm Danh &amp; Lượt Chơi Hằng Ngày</span>
+                            </h4>
+                            <span class="bg-emerald-600 text-white font-black text-xs px-3 py-1 rounded-full">
+                                ⚡ ${BASE_DAILY_MINIGAME_PLAYS} lượt mặc định / ngày (dùng chung Part 2, 3, 4)
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                            • Mỗi ngày vào web bấm <strong>Điểm danh hằng ngày</strong> nhận ngẫu nhiên <strong>+${DAILY_CHECKIN_MIN} – ${DAILY_CHECKIN_MAX} PTS</strong> và <strong>+1 lượt chơi</strong>.<br>
+                            • Hết ${BASE_DAILY_MINIGAME_PLAYS} lượt mặc định, bạn làm 6 nhiệm vụ bên dưới để mở thêm lượt chơi trong ngày:
+                        </p>
+                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-2">${questsHtml}</ul>
+                    </div>
+
+                    <!-- 4. QUY LUẬT CỬA HÀNG, ĐỘI AVATAR & ĐỔI QUÀ BTC -->
+                    <div class="bg-gradient-to-br from-amber-50 via-white to-orange-50 rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-base sm:text-lg font-black text-amber-950 flex items-center gap-2">
+                                <span>🎫</span> <span>4. Quy Luật Đổi 6 Vật Phẩm, Đội Lên Avatar &amp; Nhận Quà BTC</span>
+                            </h4>
+                            <span class="bg-amber-400 text-red-950 font-black text-xs px-3 py-1 rounded-full">
+                                💎 Trọn bộ 6 món: ${totalShopPts.toLocaleString('vi-VN')} PTS
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${shopItemsHtml}</div>
+                        <div class="bg-slate-900 text-white rounded-xl p-3.5 text-xs sm:text-sm space-y-1.5 leading-relaxed">
+                            <p>• <strong class="text-amber-300">Đội lên Avatar:</strong> Bất kỳ vật phẩm nào đã đổi đều có thể bật/tắt để <strong>đội trực tiếp lên Avatar</strong> của bạn trên Header, Bảng Xếp Hạng, Bảng Tin &amp; Kênh Chat.</p>
+                            <p>• <strong class="text-emerald-300">Đổi đủ bộ nhận Vé Xác Nhận:</strong> Khi sở hữu đủ cả <strong>${NOEL_REWARD_SHOP_ITEMS.length}/${NOEL_REWARD_SHOP_ITEMS.length} vật phẩm</strong>, bạn bấm nhận <strong>Vé Xác Nhận Đã Đổi Đủ Bộ (<code>VE204-...</code>)</strong> — huy hiệu <strong>🏷️ Icon 204</strong> vẫn được giữ lại vĩnh viễn, 5 món còn lại quy đổi thành Vé.</p>
+                            <p>• <strong class="text-rose-300">BTC tự chọn &amp; trao quà trực tiếp:</strong> Đưa Vé Xác Nhận cho BTC tại sự kiện để nhận quà thực tế (không cố định trước). Danh sách quà BTC dự kiến hiện tại gồm:</p>
+                            <div class="flex flex-wrap gap-1.5 pt-1">${btcGiftTags || '<span class="text-amber-200">Áo đấu Fpoly, Kem đánh răng, Mặt nạ, Kẹo mút, Mũ Liên quân 10 Fest</span>'}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderEventRulesSection(targetSelector = '#eventRulesInlineContainer') {
+            const el = typeof targetSelector === 'string' ? document.querySelector(targetSelector) : targetSelector;
+            if (!el) return;
+            el.innerHTML = buildEventRulesGuideHtml();
+        }
+
+        function openEventRulesModal() {
+            const modal = document.getElementById('eventRulesModal');
+            const body = document.getElementById('eventRulesModalBody');
+            if (body) body.innerHTML = buildEventRulesGuideHtml();
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeEventRulesModal() {
+            const modal = document.getElementById('eventRulesModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
         function openBtcGiftsModal() {
             if (window.AvatarGifts204 && typeof window.AvatarGifts204.openBtcGiftsShowcaseModal === 'function') {
                 window.AvatarGifts204.openBtcGiftsShowcaseModal();
@@ -5037,8 +5308,11 @@
                 }).join('');
             }
 
-            if (window._currentHubTab === 'gifts' && window.AvatarGifts204 && typeof window.AvatarGifts204.renderBtcGiftsShowcase === 'function') {
-                window.AvatarGifts204.renderBtcGiftsShowcase('#btcGiftsShowcaseContainer');
+            if (window._currentHubTab === 'gifts') {
+                renderEventRulesSection('#eventRulesInlineContainer');
+                if (window.AvatarGifts204 && typeof window.AvatarGifts204.renderBtcGiftsShowcase === 'function') {
+                    window.AvatarGifts204.renderBtcGiftsShowcase('#btcGiftsShowcaseContainer');
+                }
             }
 
             // Render Khu vực 2: Sư Đoàn Sưu Tập & Vé Xác Nhận Đủ Bộ Từ BTC
@@ -6349,9 +6623,85 @@
             return normMssv ? `${normMssv} - ${clean}` : clean;
         }
 
+        function sha256Hex(asciiStr) {
+            const utf8 = unescape(encodeURIComponent(String(asciiStr || '')));
+            const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
+            const maxWord = Math.pow(2, 32);
+            const words = [];
+            const asciiBitLength = utf8.length * 8;
+            const hash = [];
+            const k = [];
+            let primeCounter = 0;
+            const isComposite = {};
+            for (let candidate = 2; primeCounter < 64; candidate++) {
+                if (!isComposite[candidate]) {
+                    for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+                    hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+                    k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+                }
+            }
+            let str = utf8 + '\x80';
+            while (str.length % 64 - 56) str += '\x00';
+            for (let i = 0; i < str.length; i++) {
+                const j = str.charCodeAt(i);
+                words[i >> 2] |= j << ((3 - i) % 4) * 8;
+            }
+            words[words.length] = (asciiBitLength / maxWord) | 0;
+            words[words.length] = asciiBitLength;
+            for (let j = 0; j < words.length;) {
+                const w = words.slice(j, j += 16);
+                const oldHash = hash.slice(0);
+                for (let i = 0; i < 64; i++) {
+                    const w15 = w[i - 15], w2 = w[i - 2];
+                    const a = hash[0], e = hash[4];
+                    const temp1 = hash[7]
+                        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+                        + ((e & hash[5]) ^ ((~e) & hash[6]))
+                        + k[i]
+                        + (w[i] = (i < 16) ? w[i] : (
+                            w[i - 16]
+                            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                            + w[i - 7]
+                            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+                        ) | 0);
+                    const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+                        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+                    hash.unshift((temp1 + temp2) | 0);
+                    hash[4] = (hash[4] + temp1) | 0;
+                    hash.pop();
+                }
+                for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+            }
+            let result = '';
+            for (let i = 0; i < 8; i++) {
+                for (let j = 3; j >= 0; j--) {
+                    const b = (hash[i] >> (j * 8)) & 255;
+                    result += ((b < 16) ? '0' : '') + b.toString(16);
+                }
+            }
+            return result;
+        }
+
+        function hashAccountPassword(mssv, rawPassword) {
+            const cleanMssv = normalizeMssv(mssv);
+            const cleanPass = String(rawPassword || '');
+            if (!cleanPass) return '';
+            return 's26:' + sha256Hex(`ss26|${cleanMssv}|${cleanPass}`);
+        }
+
+        function togglePasswordField(inputId, btnEl) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const willShow = inp.type === 'password';
+            inp.type = willShow ? 'text' : 'password';
+            if (btnEl) btnEl.textContent = willShow ? '🙈' : '👁️';
+        }
+
         function serializeRewardStateToken(existing) {
             if (!existing) return '';
             const hasEq = Array.isArray(existing.equipped_items);
+            const hasPw = Object.prototype.hasOwnProperty.call(existing, 'passwordHash') && existing.passwordHash !== undefined;
+            const twcArr = Array.isArray(existing.creditedTreeWishIds) ? existing.creditedTreeWishIds : [];
             const stateObj = {
                 d: String(existing.ngay_diem_danh_cuoi || ''),
                 dp: parseInt(existing.lastDailyPts, 10) || 0,
@@ -6370,7 +6720,13 @@
             if (hasEq) {
                 stateObj.eq = existing.equipped_items;
             }
-            if (!stateObj.d && !stateObj.gd && !stateObj.qd && !stateObj.em && !stateObj.eb && !stateObj.p3w && !stateObj.p4w && !stateObj.p4b && !hasEq && stateObj.inv.length === 0 && stateObj.hist.length === 0) return '';
+            if (hasPw) {
+                stateObj.pw = String(existing.passwordHash || '');
+            }
+            if (twcArr.length > 0) {
+                stateObj.twc = twcArr;
+            }
+            if (!stateObj.d && !stateObj.gd && !stateObj.qd && !stateObj.em && !stateObj.eb && !stateObj.p3w && !stateObj.p4w && !stateObj.p4b && !hasEq && !hasPw && twcArr.length === 0 && stateObj.inv.length === 0 && stateObj.hist.length === 0) return '';
             try {
                 return 'RW:' + encodeURIComponent(JSON.stringify(stateObj));
             } catch (e) {
@@ -6388,7 +6744,20 @@
             const b2 = existing ? (parseInt(existing.part2Best, 10) || 0) : 0;
             if (p2 > 0) parts.push(`P2:${p2}`);
             if (b2 > 0) parts.push(`B2:${b2}`);
-            const rwToken = serializeRewardStateToken(existing);
+
+            let metaForSerialize = existing;
+            if (existing && window.DecorTree204 && typeof window.DecorTree204.getEligibleRewardedWishIds === 'function') {
+                const info = window.DecorTree204.getEligibleRewardedWishIds(mssv || existing.mssv);
+                if (info && Array.isArray(info.wishIds) && info.wishIds.length > 0) {
+                    const prevCredited = Array.isArray(existing.creditedTreeWishIds) ? existing.creditedTreeWishIds : [];
+                    metaForSerialize = {
+                        ...existing,
+                        creditedTreeWishIds: Array.from(new Set([...prevCredited, ...info.wishIds]))
+                    };
+                }
+            }
+
+            const rwToken = serializeRewardStateToken(metaForSerialize);
             if (rwToken) parts.push(rwToken);
             return parts.join(' | ');
         }
@@ -6437,6 +6806,9 @@
             let extractedGiftHistory = parseJsonArraySafe(rawRow.lich_su_doi_qua);
             let extractedEmail = String(rawRow.email || '').trim();
             let extractedAdminBonusPlays = parseInt(rawRow.adminBonusPlays, 10) || 0;
+            let extractedPasswordHash = '';
+            let hasPasswordField = false;
+            let extractedCreditedTreeWishIds = [];
 
             const bracketMatch = rawHoten.match(/^\[([^\]]+)\]\s*(.*)$/);
             if (bracketMatch) {
@@ -6482,6 +6854,11 @@
                                 if (rwObj.p3w !== undefined) extractedPart3Wins = parseInt(rwObj.p3w, 10) || 0;
                                 if (rwObj.p4w !== undefined) extractedPart4Wins = parseInt(rwObj.p4w, 10) || 0;
                                 if (rwObj.p4b !== undefined) extractedPart4Best = parseInt(rwObj.p4b, 10) || 0;
+                                if (Object.prototype.hasOwnProperty.call(rwObj, 'pw')) {
+                                    hasPasswordField = true;
+                                    extractedPasswordHash = String(rwObj.pw || '').trim();
+                                }
+                                if (Array.isArray(rwObj.twc)) extractedCreditedTreeWishIds = rwObj.twc;
                             }
                         } catch (e) {}
                     } else if (/^[A-Z0-9]{3,15}$/.test(seg) && !extractedMssv) {
@@ -6519,6 +6896,9 @@
                 part3Wins: extractedPart3Wins,
                 part4Wins: extractedPart4Wins,
                 part4Best: extractedPart4Best,
+                passwordHash: extractedPasswordHash,
+                _hasPasswordField: hasPasswordField,
+                creditedTreeWishIds: extractedCreditedTreeWishIds,
                 _rawHoten: rawRow.hoten || '',
                 _rawThoigian: rawThoigian,
                 phongban: rawRow.phongban || rawRow.selfie || '',
@@ -6527,13 +6907,43 @@
             };
         }
 
-        function getScoreFromRow(row) {
+        function parseBaseScoreFromRow(row) {
             if (!row) return 100;
             const parsed = parseInt(row.diem_tich_luoi !== undefined && row.diem_tich_luoi !== '' ? row.diem_tich_luoi : row.diem, 10);
             if (!isNaN(parsed) && parsed > 0) return parsed;
             const hasWish = (row.wishlist || '').trim() && row.wishlist !== '(Chưa cập nhật)';
             return hasWish ? 150 : 100;
         }
+
+        function getPendingTreeWishBonusPts(row) {
+            if (!row || !row.mssv) return 0;
+            if (!window.DecorTree204 || typeof window.DecorTree204.getEligibleRewardedWishIds !== 'function') return 0;
+            const info = window.DecorTree204.getEligibleRewardedWishIds(row.mssv);
+            const eligibleIds = (info && Array.isArray(info.wishIds)) ? info.wishIds : [];
+            if (eligibleIds.length === 0) return 0;
+            const creditedSet = new Set(Array.isArray(row.creditedTreeWishIds) ? row.creditedTreeWishIds : []);
+            let uncreditedCount = 0;
+            eligibleIds.forEach(id => {
+                if (!creditedSet.has(id)) uncreditedCount++;
+            });
+            const ptsPerWish = Number(window.DecorTree204.TREE_WISH_REWARD_PTS) || 200;
+            return uncreditedCount * ptsPerWish;
+        }
+
+        function getScoreFromRow(row) {
+            if (!row) return 100;
+            return parseBaseScoreFromRow(row) + getPendingTreeWishBonusPts(row);
+        }
+
+        window.onTreeWishUpdated = function () {
+            if (currentStudentRecord) {
+                renderPart1UserInfo(currentStudentRecord, allSheetRecordsCache);
+                renderRewardShopAndInventory();
+            }
+            if (Array.isArray(allSheetRecordsCache) && allSheetRecordsCache.length > 0) {
+                renderLeaderboard(allSheetRecordsCache);
+            }
+        };
 
         // PHÂN TÁCH DỮ LIỆU GOOGLE SHEETS THÀNH 4 LUỒNG ĐỘC LẬP:
         // 1. Thành viên (Student Accounts)
@@ -6764,6 +7174,9 @@
                         part3Wins: Math.max(prev.part3Wins || 0, parsed.part3Wins || 0),
                         part4Wins: Math.max(prev.part4Wins || 0, parsed.part4Wins || 0),
                         part4Best: Math.max(prev.part4Best || 0, parsed.part4Best || 0),
+                        passwordHash: parsed._hasPasswordField ? (parsed.passwordHash || '') : (prev.passwordHash || ''),
+                        _hasPasswordField: Boolean(parsed._hasPasswordField || prev._hasPasswordField),
+                        creditedTreeWishIds: Array.from(new Set([...(prev.creditedTreeWishIds || []), ...(parsed.creditedTreeWishIds || [])])),
                         equipped_items: Array.isArray(parsed.equipped_items)
                             ? parsed.equipped_items
                             : (Array.isArray(prev.equipped_items) ? prev.equipped_items : undefined),
@@ -7257,6 +7670,7 @@
             } else if (tab === 'shop') {
                 renderRewardShopAndInventory();
             } else if (tab === 'gifts') {
+                renderEventRulesSection('#eventRulesInlineContainer');
                 if (window.AvatarGifts204 && typeof window.AvatarGifts204.renderBtcGiftsShowcase === 'function') {
                     window.AvatarGifts204.renderBtcGiftsShowcase('#btcGiftsShowcaseContainer');
                 }
@@ -7953,9 +8367,116 @@
         // =========================================================================
         // 10. ĐĂNG NHẬP & ĐĂNG KÝ TÀI KHOẢN -> HIỆN LỜI CHÚC BÍ MẬT & VÀO PART 1
         // =========================================================================
+        let _pendingLegacyLoginRecord = null;
+        let _pendingLegacyLoginList = null;
+
+        function openSetupPasswordModal(record, uniqueList) {
+            _pendingLegacyLoginRecord = record;
+            _pendingLegacyLoginList = uniqueList;
+            const modal = document.getElementById('setupPasswordModal');
+            const desc = document.getElementById('setupPasswordDesc');
+            const errEl = document.getElementById('setupPasswordError');
+            const p1 = document.getElementById('setupPassInput');
+            const p2 = document.getElementById('setupPassConfirmInput');
+            if (desc) {
+                desc.innerHTML = `Xin chào <strong>${escapeHtml(record.hoten || record.mssv)}</strong> (${escapeHtml(record.mssv)})! Tài khoản này chưa có mật khẩu bảo vệ. Hãy tạo mật khẩu riêng ngay bây giờ để người khác không xem trộm Wishlist/Blacklist của bạn.`;
+            }
+            if (errEl) errEl.classList.add('hidden');
+            if (p1) p1.value = (document.getElementById('loginPasswordInput')?.value || '').trim();
+            if (p2) p2.value = '';
+            if (modal) modal.classList.remove('hidden');
+            setTimeout(() => { if (p1 && !p1.value) p1.focus(); else if (p2) p2.focus(); }, 50);
+        }
+
+        function closeSetupPasswordModal() {
+            _pendingLegacyLoginRecord = null;
+            _pendingLegacyLoginList = null;
+            const modal = document.getElementById('setupPasswordModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function submitFirstTimePasswordSetup(e) {
+            e.preventDefault();
+            if (!_pendingLegacyLoginRecord) return;
+
+            const p1 = (document.getElementById('setupPassInput')?.value || '').trim();
+            const p2 = (document.getElementById('setupPassConfirmInput')?.value || '').trim();
+            const errEl = document.getElementById('setupPasswordError');
+            const showErr = (msg) => {
+                if (errEl) {
+                    errEl.textContent = msg;
+                    errEl.classList.remove('hidden');
+                } else {
+                    alert(msg);
+                }
+            };
+
+            if (p1.length < 4) {
+                showErr('❌ Mật khẩu phải có ít nhất 4 ký tự!');
+                return;
+            }
+            if (p1 !== p2) {
+                showErr('❌ Hai lần nhập mật khẩu chưa khớp!');
+                return;
+            }
+            if (errEl) errEl.classList.add('hidden');
+
+            const btn = document.getElementById('btnSetupPasswordSubmit');
+            const origText = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.innerHTML = '⏳ Đang khóa tài khoản...';
+                btn.disabled = true;
+            }
+
+            try {
+                const record = _pendingLegacyLoginRecord;
+                const list = _pendingLegacyLoginList;
+                const mssvVal = normalizeMssv(record.mssv);
+                const pwHash = hashAccountPassword(mssvVal, p1);
+                const wishData = buildUniqueWishData(record, list || allSheetRecordsCache);
+                const scoreVal = getScoreFromRow(record);
+                const nextMeta = { ...record, passwordHash: pwHash, _hasPasswordField: true };
+                const payload = {
+                    "mssv": mssvVal,
+                    "email": record.email || '',
+                    "hoten": formatHotenForSheet(mssvVal, record.hoten),
+                    "thoigian": formatTimeForSheet(mssvVal, wishData.wishId, scoreVal, nextMeta),
+                    "phongban": record.phongban || '',
+                    "wishlist": record.wishlist || '',
+                    "blacklist": record.blacklist || ''
+                };
+
+                const savedRecord = await saveOrUpdateStudentToSheet(payload, record);
+                closeSetupPasswordModal();
+                currentStudentRecord = savedRecord;
+                try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(savedRecord)); } catch (err) {}
+                enterPart1Screen(savedRecord, list || allSheetRecordsCache);
+                showMyPrivateWishModal();
+                showToast('🔐 Đã đặt mật khẩu khóa tài khoản thành công!', '✅');
+            } catch (err) {
+                console.error(err);
+                showErr('❌ Không thể lưu mật khẩu lúc này: ' + describeDbError(err));
+            } finally {
+                if (btn) {
+                    btn.innerHTML = origText;
+                    btn.disabled = false;
+                }
+            }
+        }
+
         async function handleStudentLogin(e) {
             e.preventDefault();
             const mssvVal = normalizeMssv(document.getElementById('loginMssvInput').value);
+            const passVal = (document.getElementById('loginPasswordInput')?.value || '').trim();
+            const loginErrEl = document.getElementById('studentLoginError');
+            const showLoginErr = (msg) => {
+                if (loginErrEl) {
+                    loginErrEl.textContent = msg;
+                    loginErrEl.classList.remove('hidden');
+                }
+            };
+            if (loginErrEl) loginErrEl.classList.add('hidden');
+
             if (!mssvVal) {
                 showToast('Vui lòng nhập Mã số sinh viên (VD: TH07941)!', '⚠️');
                 return;
@@ -7972,6 +8493,22 @@
 
                 const found = uniqueList.find(r => normalizeMssv(r.mssv) === mssvVal);
                 if (found) {
+                    if (found.passwordHash) {
+                        if (!passVal) {
+                            showLoginErr('🔒 Tài khoản này đã khóa bằng mật khẩu. Vui lòng nhập mật khẩu để mở khóa!');
+                            document.getElementById('loginPasswordInput')?.focus();
+                            return;
+                        }
+                        if (hashAccountPassword(mssvVal, passVal) !== found.passwordHash) {
+                            showLoginErr('❌ Mật khẩu chưa đúng! Bạn không thể đăng nhập vào tài khoản này.');
+                            document.getElementById('loginPasswordInput')?.focus();
+                            return;
+                        }
+                    } else {
+                        openSetupPasswordModal(found, uniqueList);
+                        return;
+                    }
+
                     currentStudentRecord = found;
                     try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(found)); } catch (e) {}
                     enterPart1Screen(found, uniqueList);
@@ -7980,7 +8517,10 @@
                 } else {
                     switchAuthTab('register');
                     document.getElementById('regMssvInput').value = mssvVal;
-                    document.getElementById('registerNoticeBanner').innerHTML = `✨ Mã sinh viên <strong>${escapeHtml(mssvVal)}</strong> chưa có tài khoản. Hãy nhập <strong>Họ tên</strong>, <strong>Chụp ảnh bản thân</strong> và <strong>Wishlist / Blacklist</strong> bên dưới để nhận Thiệp Chúc Giáng Sinh Bí Mật của riêng bạn nhé!`;
+                    if (passVal && document.getElementById('regPasswordInput')) {
+                        document.getElementById('regPasswordInput').value = passVal;
+                    }
+                    document.getElementById('registerNoticeBanner').innerHTML = `✨ Mã sinh viên <strong>${escapeHtml(mssvVal)}</strong> chưa có tài khoản. Hãy nhập <strong>Họ tên</strong>, <strong>Mật khẩu bảo vệ</strong>, <strong>Chụp ảnh bản thân</strong> và <strong>Wishlist / Blacklist</strong> bên dưới nhé!`;
                     document.getElementById('regNameInput').focus();
                     showToast(`MSSV ${mssvVal} chưa có tài khoản. Hãy đăng ký mới nhé!`, '✨');
                 }
@@ -7998,12 +8538,24 @@
             const mssvVal = normalizeMssv(document.getElementById('regMssvInput').value);
             const nameVal = document.getElementById('regNameInput').value.trim();
             const emailVal = (document.getElementById('regEmailInput')?.value || '').trim();
+            const passVal = (document.getElementById('regPasswordInput')?.value || '').trim();
+            const passConfirmVal = (document.getElementById('regPasswordConfirmInput')?.value || '').trim();
             const selfieVal = document.getElementById('regSelfieBase64').value;
             const wishVal = document.getElementById('regWishlistInput').value.trim();
             const blackVal = document.getElementById('regBlacklistInput').value.trim();
 
             if (!mssvVal || !nameVal || !emailVal) {
                 alert('Vui lòng nhập đầy đủ Mã sinh viên, Họ tên và Email nhận mật thư Secret Santa!');
+                return;
+            }
+            if (passVal.length < 4) {
+                alert('Vui lòng đặt Mật khẩu khóa tài khoản tối thiểu 4 ký tự!');
+                document.getElementById('regPasswordInput')?.focus();
+                return;
+            }
+            if (passVal !== passConfirmVal) {
+                alert('Hai lần nhập mật khẩu chưa khớp nhau! Vui lòng kiểm tra lại.');
+                document.getElementById('regPasswordConfirmInput')?.focus();
                 return;
             }
             if (!selfieVal) {
@@ -8013,7 +8565,7 @@
 
             const btn = document.getElementById('btnRegisterSubmit');
             const origText = btn.innerHTML;
-            btn.innerHTML = '<span>⏳ Đang lưu dữ liệu & tạo Thiệp Chúc Bí Mật...</span>';
+            btn.innerHTML = '<span>⏳ Đang lưu dữ liệu & khóa tài khoản...</span>';
             btn.disabled = true;
 
             try {
@@ -8025,11 +8577,19 @@
                     (!r.mssv && r.hoten.toLowerCase() === nameVal.toLowerCase())
                 );
 
+                if (existing && existing.passwordHash) {
+                    alert(`🔒 MSSV "${mssvVal}" đã được đăng ký và khóa bằng mật khẩu!\n\n👉 Vui lòng chuyển sang tab "Đăng Nhập" để nhập mật khẩu (hoặc nhờ Admin/BTC bấm "Đặt lại MK" nếu quên).`);
+                    switchAuthTab('login');
+                    document.getElementById('loginMssvInput').value = mssvVal;
+                    return;
+                }
+
                 const uniqueWishId = (existing && existing.wishId)
                     ? existing.wishId
                     : pickUnusedWishId(mssvVal, nameVal, uniqueList);
                 const scoreVal = existing ? getScoreFromRow(existing) : 150;
-                const nextMeta = { ...(existing || {}), email: emailVal };
+                const pwHash = hashAccountPassword(mssvVal, passVal);
+                const nextMeta = { ...(existing || {}), email: emailVal, passwordHash: pwHash, _hasPasswordField: true };
 
                 const payload = {
                     "mssv": mssvVal,
@@ -8046,7 +8606,7 @@
 
                 enterPart1Screen(savedRecord);
                 showMyPrivateWishModal();
-                showToast(`🎉 Đăng ký & đồng bộ thành công cho ${savedRecord.hoten}!`, '🎄');
+                showToast(`🎉 Đăng ký & khóa bảo vệ tài khoản thành công cho ${savedRecord.hoten}!`, '🔐');
             } catch (err) {
                 console.error(err);
                 alert(describeDbError(err));
@@ -8142,6 +8702,19 @@
             const selfieVal = document.getElementById('p1SelfieBase64').value || currentStudentRecord.phongban;
             const wishVal = document.getElementById('p1WishlistInput').value.trim();
             const blackVal = document.getElementById('p1BlacklistInput').value.trim();
+            const newPassVal = (document.getElementById('p1NewPasswordInput')?.value || '').trim();
+            const confirmPassVal = (document.getElementById('p1ConfirmPasswordInput')?.value || '').trim();
+
+            if (newPassVal || confirmPassVal) {
+                if (newPassVal.length < 4) {
+                    alert('Mật khẩu mới phải có tối thiểu 4 ký tự!');
+                    return;
+                }
+                if (newPassVal !== confirmPassVal) {
+                    alert('Hai lần nhập mật khẩu mới chưa khớp!');
+                    return;
+                }
+            }
 
             const btn = document.getElementById('btnSavePart1');
             const origText = btn.innerHTML;
@@ -8150,7 +8723,11 @@
 
             const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
             const scoreVal = getScoreFromRow(currentStudentRecord);
-            const nextMeta = { ...currentStudentRecord, email: emailVal };
+            const nextMeta = {
+                ...currentStudentRecord,
+                email: emailVal,
+                ...(newPassVal ? { passwordHash: hashAccountPassword(mssvVal, newPassVal), _hasPasswordField: true } : {})
+            };
 
             const payload = {
                 "mssv": mssvVal,
@@ -8165,9 +8742,11 @@
             try {
                 const updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
                 currentStudentRecord = updated;
+                if (document.getElementById('p1NewPasswordInput')) document.getElementById('p1NewPasswordInput').value = '';
+                if (document.getElementById('p1ConfirmPasswordInput')) document.getElementById('p1ConfirmPasswordInput').value = '';
                 renderPart1UserInfo(currentStudentRecord);
                 await loadLeaderboardData();
-                showToast('✅ Đã lưu cập nhật hồ sơ & Wishlist/Blacklist!', '🎁');
+                showToast(newPassVal ? '🔐 Đã cập nhật hồ sơ & mật khẩu mới!' : '✅ Đã lưu cập nhật hồ sơ & Wishlist/Blacklist!', '🎁');
                 if (wishVal) markPlayQuestCompleted('gift_or_wish', true);
             } catch (err) {
                 console.error(err);
@@ -8182,6 +8761,8 @@
             currentStudentRecord = null;
             try { localStorage.removeItem(STORAGE_KEY_USER); } catch (e) {}
             document.getElementById('loginMssvInput').value = '';
+            if (document.getElementById('loginPasswordInput')) document.getElementById('loginPasswordInput').value = '';
+            if (document.getElementById('studentLoginError')) document.getElementById('studentLoginError').classList.add('hidden');
             document.getElementById('registerForm').reset();
             document.getElementById('regSelfiePreview').classList.add('hidden');
             document.getElementById('regFilterToolbar').classList.add('hidden');
@@ -8355,7 +8936,13 @@
                 if (currentStudentRecord && currentStudentRecord.mssv) {
                     const freshMe = uniqueList.find(r => normalizeMssv(r.mssv) === normalizeMssv(currentStudentRecord.mssv));
                     if (freshMe) {
-                        const meChanged = usersChanged || donateChanged || JSON.stringify(freshMe) !== JSON.stringify(currentStudentRecord);
+                        // Nếu tài khoản vừa được khóa mật khẩu mới ở thiết bị khác mà phiên cũ chưa có mật khẩu khớp -> yêu cầu đăng nhập lại
+                        if (freshMe.passwordHash && currentStudentRecord.passwordHash !== freshMe.passwordHash && !currentStudentRecord.passwordHash) {
+                            logoutUser();
+                            showToast('🔐 Tài khoản này đã được khóa bằng mật khẩu. Vui lòng đăng nhập lại!', '🔐');
+                            return;
+                        }
+                        const meChanged = usersChanged || donateChanged || treeWishChanged || JSON.stringify(freshMe) !== JSON.stringify(currentStudentRecord);
                         currentStudentRecord = freshMe;
                         try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(freshMe)); } catch (e) {}
                         if (meChanged) renderPart1UserInfo(freshMe, uniqueList);
@@ -9317,7 +9904,8 @@
             const hist = Array.isArray(row && row.lich_su_doi_qua) ? row.lich_su_doi_qua : [];
             const icons = NOEL_REWARD_SHOP_ITEMS.filter(it => inv.includes(it.id)).map(it => it.icon).join('');
             const totalShop = NOEL_REWARD_SHOP_ITEMS.length;
-            let sub = '';
+            const hasPw = Boolean(row && row.passwordHash);
+            let sub = `<div class="mt-1"><button type="button" onclick="resetStudentPasswordByIndex(${index})" class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full border transition ${hasPw ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-300'}" title="Bấm để đặt lại hoặc gỡ mật khẩu cho thành viên này">${hasPw ? '🔒 Đã khóa MK' : '🔓 Chưa đặt MK'} • 🔑 Đặt lại MK</button></div>`;
             if (icons) {
                 sub += `<div class="text-[11px] mt-1" title="Túi đồ Noel (${inv.length}/${totalShop})">🎒 ${icons} <span class="text-[10px] font-bold text-gray-500">(${inv.length}/${totalShop})</span></div>`;
             }
@@ -9328,6 +9916,62 @@
                 sub += `<div class="mt-1"><button type="button" onclick="toggleLatestBtcTicketByIndex(${index})" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border transition ${isGiven ? 'text-emerald-800 bg-emerald-100 border-emerald-300 hover:bg-emerald-200' : 'text-purple-800 bg-purple-100 border-purple-300 hover:bg-purple-200'}" title="${escapeHtml(tooltip)} — Bấm để đổi trạng thái Đã Trao Quà">${isGiven ? '✅' : '🎫'} Vé ${escapeHtml(latest.code || 'VE204')}: ${isGiven ? 'BTC đã trao quà' : 'Chờ BTC tặng quà'}</button></div>`;
             }
             return sub;
+        }
+
+        async function resetStudentPasswordByIndex(idx) {
+            const list = window._currentFilteredAdminList || adminAllRecords;
+            const row = list[idx];
+            if (!row) return;
+            const mssvVal = normalizeMssv(row.mssv);
+            if (!mssvVal) {
+                alert('Thành viên này chưa có MSSV!');
+                return;
+            }
+
+            const newPw = prompt(
+                `🔐 Đặt lại mật khẩu cho "${row.hoten}" (${mssvVal}):\n` +
+                `• Nhập mật khẩu tạm mới (≥ 4 ký tự) để cấp cho bạn ấy.\n` +
+                `• Hoặc để TRỐNG rồi bấm OK để xóa khóa mật khẩu (lần sau bạn ấy đăng nhập sẽ tự tạo mật khẩu mới).`,
+                ''
+            );
+            if (newPw === null) return;
+            const cleanPw = newPw.trim();
+            if (cleanPw && cleanPw.length < 4) {
+                alert('Nếu đặt mật khẩu mới thì phải có tối thiểu 4 ký tự (hoặc để trống để xóa mật khẩu)!');
+                return;
+            }
+
+            const scoreVal = getScoreFromRow(row);
+            const wishData = buildUniqueWishData(row, adminAllRecords);
+            const nextHash = cleanPw ? hashAccountPassword(mssvVal, cleanPw) : '';
+            const nextMeta = { ...row, passwordHash: nextHash, _hasPasswordField: true };
+
+            const payload = {
+                "mssv": mssvVal,
+                "email": row.email || '',
+                "hoten": formatHotenForSheet(mssvVal, row.hoten),
+                "thoigian": formatTimeForSheet(mssvVal, wishData.wishId, scoreVal, nextMeta),
+                "phongban": row.phongban || '',
+                "wishlist": row.wishlist || '',
+                "blacklist": row.blacklist || ''
+            };
+
+            showToast(`⏳ Đang cập nhật khóa tài khoản cho ${row.hoten}...`, '🔑');
+            try {
+                const updated = await saveOrUpdateStudentToSheet(payload, row);
+                if (currentStudentRecord && normalizeMssv(currentStudentRecord.mssv) === mssvVal) {
+                    currentStudentRecord = updated;
+                }
+                showToast(
+                    cleanPw
+                        ? `🔑 Đã đặt mật khẩu mới cho ${row.hoten} (${mssvVal})!`
+                        : `🔓 Đã xóa mật khẩu cũ của ${row.hoten} — bạn ấy có thể tự tạo mật khẩu mới khi đăng nhập!`,
+                    '🔐'
+                );
+                await fetchAdminData();
+            } catch (err) {
+                alert('Không thể đặt lại mật khẩu. Vui lòng thử lại!');
+            }
         }
 
         async function toggleLatestBtcTicketByIndex(idx) {
