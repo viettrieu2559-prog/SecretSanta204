@@ -428,6 +428,64 @@
         .journey-step { position: relative; transition: transform .2s ease, box-shadow .2s ease; }
         .journey-step:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(15, 23, 42, .14); }
         .journey-step::after { content: ''; position: absolute; top: 27px; left: calc(100% - 1px); width: 18px; border-top: 2px dashed rgba(251, 191, 36, .7); }
+        .lucky-wheel-stage {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            user-select: none;
+        }
+        @media (min-width: 640px) {
+            .lucky-wheel-stage { width: 340px; height: 340px; }
+        }
+        .lucky-wheel-pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+            pointer-events: none;
+        }
+        .lucky-wheel-rotor {
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            will-change: transform;
+            transition: transform 4.3s cubic-bezier(0.12, 0.85, 0.16, 1);
+            box-shadow: 0 0 0 6px #fbbf24, 0 0 30px rgba(251, 191, 36, 0.45), inset 0 0 18px rgba(0, 0, 0, 0.35);
+            background: #0f172a;
+        }
+        .lucky-wheel-center-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 64px;
+            height: 64px;
+            border-radius: 9999px;
+            z-index: 15;
+            background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 65%, #991b1b 100%);
+            border: 3px solid #ffffff;
+            color: #450a0a;
+            font-weight: 900;
+            font-size: 12px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .lucky-wheel-center-btn:hover:not(:disabled) {
+            transform: translate(-50%, -50%) scale(1.07);
+            filter: brightness(1.06);
+        }
+        .lucky-wheel-center-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
         .journey-step:last-child::after { display: none; }
         .reveal-gift-opening { animation: revealGiftPop .75s cubic-bezier(.2,.8,.2,1); }
         @keyframes revealGiftPop { 0% { transform: scale(.65) rotate(-12deg); opacity: .45; } 65% { transform: scale(1.18) rotate(5deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
@@ -883,6 +941,33 @@
             </p>
                 <button type="button" onclick="closeMysteryBoxResultModal()" class="w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-105 text-red-950 font-black text-sm py-3 rounded-xl shadow-lg transition">
                 🎫 Đã Hiểu! Lưu Vé Vào Lịch Sử
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL CHÚC MỪNG TRÚNG QUÀ VÒNG QUAY RANDOM BTC -->
+    <div id="spinWheelResultModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-[195] flex items-center justify-center p-4" onclick="closeSpinWheelResultModal()">
+        <div class="bg-gradient-to-b from-slate-900 via-emerald-950 to-slate-900 text-white border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl space-y-4 greeting-card-anim" onclick="event.stopPropagation()">
+            <div id="spinResultIcon" class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-amber-300 via-yellow-400 to-emerald-500 text-slate-950 flex items-center justify-center text-5xl shadow-2xl">
+                🎁
+            </div>
+            <span class="inline-block bg-emerald-400 text-slate-950 font-black text-[11px] px-3.5 py-1 rounded-full uppercase tracking-wider shadow">
+                🎡 Kết Quả Vòng Quay May Mắn • Secret Santa 204
+            </span>
+            <h3 id="spinResultPrizeName" class="text-xl sm:text-2xl font-black text-amber-300 leading-snug">
+                Chúc mừng bạn đã trúng quà!
+            </h3>
+            <p id="spinResultPrizeDesc" class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+                Hệ thống đã tự động lưu kết quả này cho Ban Tổ Chức để trao trực tiếp cho bạn vào hôm đi chơi!
+            </p>
+            <div class="bg-white/10 border-2 border-dashed border-amber-300 rounded-2xl p-3.5 space-y-1">
+                <p class="text-[10px] uppercase tracking-wider text-amber-200 font-bold">Mã nhận quà vòng quay</p>
+                <p id="spinResultCode" class="text-lg sm:text-xl font-black text-emerald-300 tracking-widest font-mono">QUAY204-XXXX</p>
+                <p id="spinResultOwnerText" class="text-xs font-bold text-amber-200"></p>
+                <p id="spinResultTimeText" class="text-[11px] text-gray-300"></p>
+            </div>
+            <button type="button" onclick="closeSpinWheelResultModal()" class="w-full bg-gradient-to-r from-amber-400 to-emerald-400 hover:brightness-105 text-slate-950 font-black text-sm py-3 rounded-xl shadow-lg transition">
+                🎉 Tuyệt Vời! Đã Lưu Kết Quả
             </button>
         </div>
     </div>
@@ -1352,6 +1437,12 @@
                         <button type="submit" class="btn-green w-full text-sm sm:text-base flex justify-center items-center gap-2">
                             <span>🔑 Mở Khóa Admin Dashboard</span>
                         </button>
+                        <button type="button" onclick="handleAdminLogin(event, true)" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-2 border-emerald-400 font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition flex justify-center items-center gap-2">
+                            <span>👁️ Đăng Nhập &amp; Xem Ngay Trang Người Chơi</span>
+                        </button>
+                        <p class="text-[11px] text-center text-gray-500">
+                            💡 Admin có thể chuyển đổi qua lại giữa <strong>Dashboard Quản Trị</strong> và <strong>Trang Người Chơi</strong> mà không cần tạo tài khoản riêng.
+                        </p>
                     </form>
                 </div>
 
@@ -1384,6 +1475,33 @@
         <!-- TRANG 2 (SAU KHI ĐĂNG NHẬP): GIAO DIỆN CHÍNH SỰ KIỆN & PART 1-2-3-4       -->
         <!-- ========================================================================= -->
         <div id="pageEvent" class="hidden">
+            <!-- Thanh Chế Độ Theo Dõi Của Admin (Chỉ hiện khi Admin đang xem Trang Người Chơi) -->
+            <div id="adminSpectatorBanner" class="hidden mb-4 rounded-2xl bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 text-white p-3.5 sm:px-5 border-2 border-emerald-400 shadow-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="inline-flex items-center gap-1 bg-emerald-400 text-slate-950 text-[10px] sm:text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase">
+                            🛡️ Chế Độ Theo Dõi Admin
+                        </span>
+                        <span class="text-xs sm:text-sm font-black text-amber-300">Đang xem giao diện hệt như người chơi</span>
+                    </div>
+                    <p class="text-[11px] text-emerald-100/90 mt-1">
+                        Đồng bộ dữ liệu thật trực tiếp • Không cần tạo tài khoản • Không ghi điểm BXH hay làm giảm kho quà thật.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" id="btnAdminPreviewLockedParts" onclick="toggleAdminPreviewAllParts()" class="bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 border border-amber-300/60 font-extrabold px-3 py-2 rounded-xl text-[11px] sm:text-xs transition flex items-center gap-1 whitespace-nowrap">
+                        <span id="adminPreviewLockedPartsIcon">🔒</span>
+                        <span id="adminPreviewLockedPartsText">Xem đúng trạng thái khóa</span>
+                    </button>
+                    <button type="button" onclick="loadLeaderboardData(false, { fast: false })" class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-3 py-2 rounded-xl text-[11px] sm:text-xs transition flex items-center gap-1 whitespace-nowrap">
+                        <span>🔄</span><span>Làm mới</span>
+                    </button>
+                    <button type="button" onclick="returnToAdminFromPlayerView()" class="bg-gradient-to-r from-emerald-400 to-teal-300 hover:brightness-105 text-slate-950 font-black px-3.5 py-2 rounded-xl text-[11px] sm:text-xs shadow-lg transition flex items-center gap-1 whitespace-nowrap">
+                        <span>🛡️</span><span>Quay lại Admin</span>
+                    </button>
+                </div>
+            </div>
+
             <!-- Nút Chat nổi: bấm để mở ngay Kênh Chat từ bất kỳ đâu -->
             <button type="button" id="floatingChatBtn" onclick="openChatFromAnywhere()" title="Mở Kênh Chat Chung">
                 💬
@@ -1436,6 +1554,9 @@
                     </button>
                     <button onclick="openMyChristmasWishModal()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1 whitespace-nowrap shadow-sm">
                         <span>🔒</span> <span>Lời Chúc Bí Mật Của Bạn</span>
+                    </button>
+                    <button type="button" id="btnHeaderBackToAdmin" onclick="returnToAdminFromPlayerView()" class="hidden bg-emerald-700 hover:bg-emerald-800 text-white border border-emerald-500 font-extrabold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1 whitespace-nowrap shadow-sm">
+                        <span>🛡️</span> <span>Về Admin</span>
                     </button>
                     <button onclick="logoutUser()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1 shrink-0 border border-gray-300">
                         <span>🚪</span> <span>Thoát</span>
@@ -1524,7 +1645,7 @@
                         </button>
                         <button type="button" id="hubTabGifts" onclick="switchHubTab('gifts')" class="hub-tab">
                             <span class="hub-tab-icon">📖</span><span class="hub-tab-label">Thể Lệ &amp; Quà</span>
-                            <span id="hubGiftsBadge" class="hub-tab-badge" style="background:#f59e0b">5</span>
+                            <span id="hubGiftsBadge" class="hub-tab-badge" style="background:#f59e0b">9</span>
                         </button>
                     </div>
 
@@ -1542,7 +1663,7 @@
                                     <div class="mt-4 flex flex-wrap items-center gap-2">
                                         <button type="button" onclick="continueEventJourney()" class="rounded-xl bg-amber-300 hover:bg-amber-200 text-red-950 font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">✨ Tiếp tục hành trình</button>
                                         <button type="button" onclick="switchHubTab('feed'); startDailyPromptPost()" class="rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-xs sm:text-sm px-4 py-2.5 transition">📸 Chia sẻ khoảnh khắc</button>
-                                        <button type="button" onclick="openBtcGiftsModal()" class="rounded-xl bg-emerald-400/90 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">🎁 Xem 5 Quà BTC</button>
+                                        <button type="button" onclick="openBtcGiftsModal()" class="rounded-xl bg-emerald-400/90 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">🎁 Quà BTC &amp; Vòng Quay</button>
                                         <button type="button" onclick="switchHubTab('gifts')" class="rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">📖 Thể Lệ &amp; Budget 100K</button>
                                     </div>
                                 </div>
@@ -1684,6 +1805,14 @@
                                         <span>🔄</span> Làm mới
                                     </button>
                                 </div>
+                            </div>
+
+                            <div class="mb-3 rounded-2xl bg-gradient-to-r from-teal-900 via-emerald-800 to-teal-900 text-white px-3.5 py-2.5 border border-emerald-300/60 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <span class="font-extrabold flex items-center gap-1.5">
+                                    <span>🥤</span>
+                                    <span>Giải Đua Top 24/12: <strong class="text-amber-300">3 Bình Nước</strong> dành riêng cho <strong class="text-emerald-200">3 người dẫn đầu</strong> tính đến hết 24/12!</span>
+                                </span>
+                                <span class="bg-amber-400 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-full whitespace-nowrap">Giới hạn 3 người</span>
                             </div>
 
                             <div id="leaderboardPodium" class="grid grid-cols-3 gap-2 mb-4 text-center items-end pt-2">
@@ -1975,10 +2104,13 @@
                                     </p>
                                     <div class="pt-1.5 flex flex-wrap items-center gap-2">
                                         <button type="button" onclick="openBtcGiftsModal()" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-300 to-yellow-300 hover:brightness-105 text-red-950 font-black text-xs px-3.5 py-2 rounded-xl shadow transition">
-                                            <span>🎁</span> <span>Xem 5 Quà BTC Thực Tế (Áo Fpoly, Mũ 10 Fest...)</span>
+                                            <span>🎁</span> <span>Xem Kho Quà BTC (Top 3 &amp; 8 Quà Quay)</span>
+                                        </button>
+                                        <button type="button" onclick="document.getElementById('luckyWheelSectionCard')?.scrollIntoView({behavior:'smooth',block:'center'})" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-emerald-400 to-teal-300 hover:brightness-105 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl shadow transition">
+                                            <span>🎡</span> <span>Tới Vòng Quay Random (10K PTS/thẻ)</span>
                                         </button>
                                         <button type="button" onclick="switchHubTab('gifts')" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-xs px-3 py-2 rounded-xl transition">
-                                            <span>📖</span> <span>Thể Lệ &amp; Quy Luật Đổi Quà →</span>
+                                            <span>📖</span> <span>Thể Lệ &amp; Quy Luật →</span>
                                         </button>
                                     </div>
                                 </div>
@@ -2099,6 +2231,82 @@
                                 </p>
                                 <div id="btcGiftHistoryList" class="space-y-2 text-xs text-indigo-100">
                                     <p class="text-indigo-300/70 italic">Bạn chưa có Vé Xác Nhận nào. Hãy sưu tập đủ 6 vật phẩm Noel để nhận Vé Xác Nhận từ BTC nhé!</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- KHU VỰC 3: ĐỔI THẺ QUAY (10.000 PTS) & VÒNG QUAY MAY MẮN RANDOM QUÀ BTC -->
+                        <div id="luckyWheelSectionCard" class="bg-gradient-to-br from-emerald-950 via-slate-900 to-rose-950 text-white rounded-3xl p-4 sm:p-6 border-2 border-emerald-400 shadow-2xl space-y-5">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/15 pb-4">
+                                <div class="space-y-1.5">
+                                    <span class="inline-block bg-emerald-400 text-slate-950 font-black text-[10px] px-3 py-0.5 rounded-full uppercase tracking-wider">
+                                        🎡 Vòng Quay Random Quà Thật BTC • Mở Khóa Sau Khi Đổi Đủ 6/6 Vật Phẩm
+                                    </span>
+                                    <h4 class="text-lg sm:text-2xl font-black text-amber-300 flex items-center gap-2">
+                                        <span>🎡 3. Đổi Thẻ 10.000 PTS &amp; Vòng Quay Trúng Thưởng</span>
+                                    </h4>
+                                    <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+                                        Sau khi đã hoàn thành đổi đủ <strong>6/6 Vật Phẩm Noel</strong>, cứ mỗi khi tích được thêm <strong>10.000 PTS</strong> trong ví, bạn có thể đổi <strong>1 Thẻ Quay Trúng Thưởng</strong> (điểm Đua Top vẫn giữ nguyên!) để quay random nhận quà thực tế từ BTC vào hôm đi chơi.
+                                    </p>
+                                </div>
+                                <div class="bg-black/40 border-2 border-amber-300/70 rounded-2xl px-4 py-3 text-center shrink-0 min-w-[190px]">
+                                    <p class="text-[10px] uppercase tracking-wider text-amber-200 font-bold">Thẻ Quay Hiện Có</p>
+                                    <p class="text-2xl sm:text-3xl font-black text-emerald-300 mt-0.5"><span id="mySpinTicketCountText">0</span> <span class="text-sm">thẻ</span></p>
+                                    <p id="spinUnlockStatusBadge" class="text-[10px] font-bold text-amber-200 mt-1">🔒 Cần đổi đủ 6/6 món trước</p>
+                                </div>
+                            </div>
+
+                            <!-- Hàng nút đổi thẻ 10,000 PTS -->
+                            <div class="bg-white/10 border border-white/15 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="space-y-0.5 text-xs">
+                                    <p class="font-black text-amber-300 text-sm">🎟️ Quy Đổi Thẻ Quay Trúng Thưởng (10.000 PTS / Thẻ)</p>
+                                    <p id="spinTicketExchangeHint" class="text-emerald-100/90">Hoàn thành đủ 6/6 vật phẩm Noel để mở khóa đổi mỗi 10.000 PTS dư = 1 Thẻ Quay!</p>
+                                </div>
+                                <button type="button" id="btnBuySpinTicket" onclick="buySpinTicket()" class="px-5 py-3 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-400 to-yellow-300 text-red-950 shadow-lg hover:brightness-105 transition whitespace-nowrap shrink-0 cursor-pointer">
+                                    🎟️ Đổi 1 Thẻ Quay (-10.000 PTS)
+                                </button>
+                            </div>
+
+                            <!-- Lưới Vòng Quay & Bảng Tỷ Lệ -->
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                                <div class="lg:col-span-6 flex flex-col items-center space-y-4">
+                                    <div class="lucky-wheel-stage">
+                                        <div class="lucky-wheel-pointer">
+                                            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                                                <path d="M18 34L4 6H32L18 34Z" fill="#fde047" stroke="#991b1b" stroke-width="3" stroke-linejoin="round"/>
+                                                <circle cx="18" cy="10" r="4" fill="#dc2626"/>
+                                            </svg>
+                                        </div>
+                                        <div id="luckyWheelRotor" class="lucky-wheel-rotor">
+                                            <svg id="luckyWheelSvg" viewBox="0 0 360 360" class="w-full h-full"></svg>
+                                        </div>
+                                        <button type="button" id="btnCenterSpinWheel" onclick="spinLuckyWheel()" class="lucky-wheel-center-btn" title="Bấm để quay trúng thưởng">
+                                            <span class="text-lg leading-none">🎡</span>
+                                            <span>QUAY</span>
+                                        </button>
+                                    </div>
+                                    <button type="button" id="btnSpinLuckyWheel" onclick="spinLuckyWheel()" class="w-full max-w-xs py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 hover:brightness-105 text-slate-950 font-black text-sm shadow-2xl transition flex items-center justify-center gap-2 cursor-pointer">
+                                        <span>🎡</span> <span>Quay Trúng Thưởng Ngay (Dùng 1 Thẻ)</span>
+                                    </button>
+                                </div>
+
+                                <div class="lg:col-span-6 space-y-3">
+                                    <div class="bg-black/35 border border-white/15 rounded-2xl p-3.5 space-y-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <p class="text-xs font-black text-amber-300 uppercase tracking-wider">🎁 Kho Quà Vòng Quay &amp; Số Lượng Còn Lại</p>
+                                            <span class="text-[10px] text-emerald-200 font-bold">8 Món Quà Random</span>
+                                        </div>
+                                        <div id="wheelOddsTableBody" class="space-y-1.5 text-xs"></div>
+                                    </div>
+
+                                    <div class="bg-black/35 border border-emerald-400/35 rounded-2xl p-3.5 space-y-2">
+                                        <p class="text-xs font-black text-emerald-300 flex items-center gap-1.5">
+                                            <span>🎁</span> <span>Quà Vòng Quay Bạn Đã Trúng (Lưu Để BTC Trao Hôm Đi Chơi):</span>
+                                        </p>
+                                        <div id="mySpinWinsHistoryList" class="space-y-1.5 text-xs max-h-48 overflow-y-auto custom-scroll pr-1">
+                                            <p class="text-gray-300/80 italic">Bạn chưa quay trúng phần quà nào. Đổi thẻ quay và thử vận may ngay nhé!</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -2400,6 +2608,9 @@
                     <h2 class="text-xl sm:text-2xl font-extrabold text-gray-800">📋 Quản Lý Thành Viên, Check-in Quà & Kiểm Duyệt Bảng Tin</h2>
                 </div>
                 <div class="grid grid-cols-2 sm:flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openAdminPlayerView()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-2 rounded-xl shadow text-xs transition flex items-center justify-center gap-1 whitespace-nowrap" title="Mở giao diện người chơi để Admin theo dõi trực tiếp mà không cần tạo tài khoản">
+                        <span>👁️</span> Trang Người Chơi
+                    </button>
                     <button onclick="fetchAdminData()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3.5 py-2 rounded-xl shadow text-xs transition flex items-center justify-center gap-1 whitespace-nowrap">
                         <span>🔄</span> Làm mới
                     </button>
@@ -2556,6 +2767,41 @@
                             </tr>
                         </tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- ===================================================================== -->
+            <!-- KHU VỰC QUẢN LÝ NGƯỜI TRÚNG QUÀ VÒNG QUAY (TRAO QUÀ HÔM ĐI CHƠI)    -->
+            <!-- ===================================================================== -->
+            <div id="adminSpinWinnersPanel" class="bg-gradient-to-r from-emerald-50 via-teal-50 to-amber-50 rounded-2xl border-2 border-emerald-400 p-4 sm:p-5 shadow-md space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-3">
+                    <div>
+                        <span class="inline-block bg-emerald-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase mb-1">
+                            🎡 Lưu Trữ Kết Quả Vòng Quay Random • Trao Quà Hôm Đi Chơi
+                        </span>
+                        <h3 class="text-base sm:text-lg font-black text-emerald-900 flex items-center gap-1.5">
+                            <span>🎁 Danh Sách Ai Trúng Quà Gì Từ Vòng Quay</span>
+                        </h3>
+                        <p class="text-xs text-gray-600">Theo dõi chi tiết từng người quay trúng quà gì để hôm đi chơi đối chiếu và bấm <strong>"✅ Đã trao quà"</strong>!</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="adminSpinWinCountBadge" class="text-xs bg-emerald-700 text-white font-extrabold px-3 py-1 rounded-full shadow-sm">0 lượt trúng</span>
+                        <button type="button" onclick="exportSpinWinnersCSV()" class="bg-amber-400 hover:bg-amber-300 text-red-950 font-black text-xs px-3 py-1.5 rounded-xl shadow-sm transition cursor-pointer">
+                            📥 Xuất CSV Quà Quay
+                        </button>
+                    </div>
+                </div>
+                <div id="adminSpinStockSummary" class="flex flex-wrap gap-2 text-xs"></div>
+                <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center justify-between">
+                    <input type="text" id="adminSpinSearchInput" oninput="renderAdminModerationPanels()" placeholder="Tìm người trúng theo Tên, MSSV, Tên quà hoặc Mã QUAY204..." class="flex-1 px-3.5 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-semibold focus:outline-none focus:border-emerald-600">
+                    <select id="adminSpinStatusFilter" onchange="renderAdminModerationPanels()" class="px-3 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-bold focus:outline-none focus:border-emerald-600">
+                        <option value="ALL">Tất cả trạng thái</option>
+                        <option value="PENDING_GIFT">⏳ Chờ trao quà</option>
+                        <option value="GIVEN">✅ Đã trao quà</option>
+                    </select>
+                </div>
+                <div id="adminSpinWinnersList" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto custom-scroll pr-1">
+                    <p class="text-xs text-gray-400 text-center py-6 md:col-span-2">Chưa có thành viên nào quay trúng quà.</p>
                 </div>
             </div>
 
@@ -3191,11 +3437,13 @@
         let broadcastMessagesList = []; // Lưu danh sách Thông Báo Toàn Sự Kiện từ Ban Tổ Chức (Admin Broadcast)
         let publicFeedPosts = [];       // Lưu danh sách bài đăng trên Bảng Tin Giáng Sinh
         let publicChatMessages = [];    // Lưu danh sách tin nhắn Kênh Chat Chung
+        let spinWinsList = [];          // Lưu toàn bộ kết quả quay thưởng vòng quay BTC (SPIN_WIN | ...)
         let adminAllRecords = [];
         let currentSantaPairs = [];
         let activeImageTarget = 'reg';
         let _pendingOptimisticChats = [];
         let _pendingOptimisticPosts = [];
+        let _pendingOptimisticSpinWins = [];
         let _eventConfigRawHotens = [];
         let _eventConfigRowCount = 0;
         let _lastSavedScheduleConfig = null;
@@ -3207,6 +3455,7 @@
         let _lastBroadcastSig = '';
         let _lastCfgSig = '';
         let _lastTreeWishSig = '';
+        let _lastSpinWinsSig = '';
 
         const DEFAULT_EVENT_SCHEDULE = {
             parts: {
@@ -3728,6 +3977,110 @@
         // =========================================================================
         // 3. ĐIỀU HƯỚNG GIỮA TRANG ĐĂNG NHẬP, TRANG PART 1-4 VÀ TRANG ADMIN
         // =========================================================================
+        window._isAdminSessionAuthenticated = false;
+        window._isAdminSpectatorMode = false;
+        window._adminPreviewAllParts = false;
+
+        function isAdminSpectatorMode() {
+            return Boolean(window._isAdminSpectatorMode || (currentStudentRecord && currentStudentRecord._isAdminSpectator));
+        }
+
+        function createAdminSpectatorRecord() {
+            return {
+                mssv: 'ADMIN_BTC',
+                hoten: '🛡️ Ban Tổ Chức (Admin)',
+                email: 'btc@204.local',
+                phongban: '',
+                wishlist: '(Chế độ theo dõi Admin — không tham gia BXH/Ghép cặp)',
+                blacklist: '',
+                diem: 0,
+                diem_tich_luoi: 0,
+                totalEarnedScore: 0,
+                _hasTotalEarnedField: true,
+                _totalEarnedAdjusted: true,
+                vat_pham_so_huu: ['noel_badge'],
+                equipped_items: ['noel_badge'],
+                lich_su_doi_qua: [],
+                spinTickets: 0,
+                wishId: 'W01',
+                _isAdminSpectator: true
+            };
+        }
+
+        function syncAdminSpectatorBannerUI() {
+            const isSpec = isAdminSpectatorMode();
+            const banner = document.getElementById('adminSpectatorBanner');
+            const backBtn = document.getElementById('btnHeaderBackToAdmin');
+            if (banner) {
+                banner.classList.toggle('hidden', !isSpec);
+                banner.classList.toggle('flex', isSpec);
+            }
+            if (backBtn) {
+                backBtn.classList.toggle('hidden', !isSpec);
+            }
+            const prevBtn = document.getElementById('btnAdminPreviewLockedParts');
+            const prevIcon = document.getElementById('adminPreviewLockedPartsIcon');
+            const prevText = document.getElementById('adminPreviewLockedPartsText');
+            if (prevBtn && prevIcon && prevText) {
+                if (window._adminPreviewAllParts) {
+                    prevBtn.className = 'bg-amber-400 text-slate-950 border border-amber-200 font-black px-3 py-2 rounded-xl text-[11px] sm:text-xs transition flex items-center gap-1 whitespace-nowrap shadow';
+                    prevIcon.textContent = '🔓';
+                    prevText.textContent = 'Đang mở xem trước Part 2–4';
+                } else {
+                    prevBtn.className = 'bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 border border-amber-300/60 font-extrabold px-3 py-2 rounded-xl text-[11px] sm:text-xs transition flex items-center gap-1 whitespace-nowrap';
+                    prevIcon.textContent = '🔒';
+                    prevText.textContent = 'Xem đúng trạng thái khóa';
+                }
+            }
+        }
+
+        function toggleAdminPreviewAllParts() {
+            if (!isAdminSpectatorMode()) return;
+            window._adminPreviewAllParts = !window._adminPreviewAllParts;
+            syncAdminSpectatorBannerUI();
+            applyEventScheduleUI();
+            showToast(
+                window._adminPreviewAllParts
+                    ? '🔓 Đã bật xem trước toàn bộ Part 1–4 (chỉ hiển thị cho Admin, người chơi vẫn thấy lịch khóa thật).'
+                    : '🔒 Đã chuyển về xem đúng trạng thái khóa/mở thực tế của người chơi.',
+                window._adminPreviewAllParts ? '🔓' : '🔒'
+            );
+        }
+
+        function openAdminPlayerView() {
+            if (!window._isAdminSessionAuthenticated) {
+                showPage('pageAuth');
+                switchAuthTab('admin');
+                showToast('Vui lòng đăng nhập mật khẩu Admin trước!', '🛡️');
+                return;
+            }
+            window._isAdminSpectatorMode = true;
+            currentStudentRecord = createAdminSpectatorRecord();
+            const preloaded = (Array.isArray(adminAllRecords) && adminAllRecords.length > 0)
+                ? adminAllRecords
+                : (Array.isArray(allSheetRecordsCache) && allSheetRecordsCache.length > 0 ? allSheetRecordsCache : null);
+            enterPart1Screen(currentStudentRecord, preloaded);
+            if (preloaded) {
+                loadLeaderboardData(false, { fast: true });
+            }
+            showToast('👁️ Đang xem Trang Người Chơi ở Chế độ Theo Dõi Admin (không cần tạo tài khoản)!', '🛡️');
+        }
+
+        function returnToAdminFromPlayerView() {
+            if (!window._isAdminSessionAuthenticated) {
+                logoutUser();
+                return;
+            }
+            window._isAdminSpectatorMode = false;
+            window._adminPreviewAllParts = false;
+            currentStudentRecord = null;
+            syncAdminSpectatorBannerUI();
+            showPage('pageAdmin');
+            renderAdminScheduleControls();
+            fetchAdminData();
+            showToast('🛡️ Đã quay lại Bảng Điều Khiển Admin!', '✅');
+        }
+
         function showPage(pageId) {
             ['pageAuth', 'pageEvent', 'pageAdmin'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
@@ -4016,13 +4369,21 @@
                 || DEFAULT_EVENT_SCHEDULE.parts[partNum];
             const openTs = parsePartOpenTimestamp(cfg.openAt);
             const now = Date.now();
+            const forceAdminPreview = isAdminSpectatorMode() && window._adminPreviewAllParts;
 
             if (cfg.mode === 'open') {
                 return { unlocked: true, mode: 'open', openAt: cfg.openAt, openTs, remainingMs: 0, title: cfg.title, note: cfg.note };
             }
             if (cfg.mode === 'auto' && openTs > 0) {
                 const remaining = Math.max(0, openTs - now);
-                return { unlocked: now >= openTs, mode: 'auto', openAt: cfg.openAt, openTs, remainingMs: remaining, title: cfg.title, note: cfg.note };
+                const realUnlocked = now >= openTs;
+                if (forceAdminPreview && !realUnlocked) {
+                    return { unlocked: true, mode: 'auto', openAt: cfg.openAt, openTs, remainingMs: remaining, title: cfg.title, note: cfg.note, _adminPreviewForced: true };
+                }
+                return { unlocked: realUnlocked, mode: 'auto', openAt: cfg.openAt, openTs, remainingMs: remaining, title: cfg.title, note: cfg.note };
+            }
+            if (forceAdminPreview) {
+                return { unlocked: true, mode: cfg.mode || 'locked', openAt: cfg.openAt, openTs, remainingMs: 0, title: cfg.title, note: cfg.note, _adminPreviewForced: true };
             }
             return { unlocked: false, mode: cfg.mode || 'locked', openAt: cfg.openAt, openTs, remainingMs: 0, title: cfg.title, note: cfg.note };
         }
@@ -4067,7 +4428,10 @@
                 }
 
                 if (statusBadge) {
-                    if (st.unlocked) {
+                    if (st._adminPreviewForced) {
+                        statusBadge.textContent = '👁️ Admin đang xem trước (Đang khóa với người chơi)';
+                        statusBadge.className = 'inline-block bg-amber-100 text-amber-900 border border-amber-400 text-xs font-extrabold px-3.5 py-1 rounded-full uppercase';
+                    } else if (st.unlocked) {
                         statusBadge.textContent = '🟢 Đang Mở Khóa Sự Kiện';
                         statusBadge.className = 'inline-block bg-emerald-100 text-emerald-800 border border-emerald-400 text-xs font-extrabold px-3.5 py-1 rounded-full uppercase';
                     } else if (st.mode === 'auto' && st.openTs > 0) {
@@ -4286,6 +4650,7 @@
         const DAILY_CHECKIN_MIN = 50;
         const DAILY_CHECKIN_MAX = 120;
         const DONATE_BONUS_PTS = 150;
+        const SPIN_TICKET_COST_PTS = 10000;
 
         // 6 Nhiệm vụ hằng ngày giúp mở khóa thêm lượt chơi Minigame (ngoài 3 lượt miễn phí/ngày, tổng 8 lượt miễn phí hoặc 13 lượt khi Donate BTC)
         const DAILY_PLAY_QUESTS = [
@@ -4787,9 +5152,11 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${shopItemsHtml}</div>
                         <div class="bg-slate-900 text-white rounded-xl p-3.5 text-xs sm:text-sm space-y-1.5 leading-relaxed">
                             <p>• <strong class="text-amber-300">Đội lên Avatar:</strong> Bất kỳ vật phẩm nào đã đổi đều có thể bật/tắt để <strong>đội trực tiếp lên Avatar</strong> của bạn trên Header, Bảng Xếp Hạng, Bảng Tin &amp; Kênh Chat.</p>
-                            <p>• <strong class="text-emerald-300">Đổi đủ bộ nhận Vé Xác Nhận:</strong> Khi sở hữu đủ cả <strong>${NOEL_REWARD_SHOP_ITEMS.length}/${NOEL_REWARD_SHOP_ITEMS.length} vật phẩm</strong>, bạn bấm nhận <strong>Vé Xác Nhận Đã Đổi Đủ Bộ (<code>VE204-...</code>)</strong> — huy hiệu <strong>🏷️ Icon 204</strong> vẫn được giữ lại vĩnh viễn, 5 món còn lại quy đổi thành Vé.</p>
-                            <p>• <strong class="text-rose-300">BTC tự chọn &amp; trao quà trực tiếp:</strong> Đưa Vé Xác Nhận cho BTC tại sự kiện để nhận quà thực tế (không cố định trước). Danh sách quà BTC dự kiến hiện tại gồm:</p>
-                            <div class="flex flex-wrap gap-1.5 pt-1">${btcGiftTags || '<span class="text-amber-200">Áo đấu Fpoly, Kem đánh răng, Mặt nạ, Kẹo mút, Mũ Liên quân 10 Fest</span>'}</div>
+                            <p>• <strong class="text-emerald-300">Đổi đủ bộ nhận Vé / Lượt Quay Quà:</strong> Khi sở hữu đủ cả <strong>${NOEL_REWARD_SHOP_ITEMS.length}/${NOEL_REWARD_SHOP_ITEMS.length} vật phẩm</strong>, bạn nhận <strong>Vé Xác Nhận Đủ Bộ (<code>VE204-...</code>)</strong> — huy hiệu <strong>🏷️ Icon 204</strong> vẫn được giữ lại vĩnh viễn, và vé này (kể cả vé đang chờ từ trước) sẽ được quy đổi thành <strong>Lượt Quay Vòng Quay May Mắn</strong>!</p>
+                            <p>• <strong class="text-sky-300">Đổi Thẻ Quay Trúng Thưởng (10.000 PTS/thẻ):</strong> Sau khi đã đổi đủ bộ vật phẩm, cứ mỗi khi tích lũy thêm <strong>10.000 PTS</strong> trong ví, bạn có thể đổi thành <strong>1 Thẻ Quay Vòng Quay May Mắn</strong> để quay random nhận các phần quà thật từ BTC (kết quả được lưu lại cho BTC trao trực tiếp hôm đi chơi).</p>
+                            <p>• <strong class="text-teal-300">Giải Đua Top 3 (tính đến hết 24/12):</strong> 3 thành viên dẫn đầu Bảng Xếp Hạng Đua Top Cày Điểm đến hết ngày 24/12 nhận mỗi người <strong>1 Bình nước</strong> (chỉ có 3 bình duy nhất!).</p>
+                            <p>• <strong class="text-rose-300">Kho quà thực tế BTC hiện có:</strong></p>
+                            <div class="flex flex-wrap gap-1.5 pt-1">${btcGiftTags || '<span class="text-amber-200">3 Bình nước Top 3, Áo đấu Fpoly, Kem đánh răng, Mặt nạ, Kẹo mút, Mũ Liên quân 10 Fest, Bút khổng lồ, Túi thơm, Đồ chơi cho chó</span>'}</div>
                         </div>
                     </div>
                 </div>
@@ -4942,6 +5309,11 @@
         async function submitBtcDonateBill(e) {
             if (e && typeof e.preventDefault === 'function') e.preventDefault();
             if (_isSubmittingDonateBill) return;
+            if (isAdminSpectatorMode()) {
+                closeBtcDonateModal();
+                showToast('🛡️ Chế độ theo dõi Admin chỉ xem giao diện Donate, không gửi Bill cá nhân lên hệ thống.', '🛡️');
+                return;
+            }
             if (!currentStudentRecord || !currentStudentRecord.mssv) {
                 closeBtcDonateModal();
                 showToast('🔑 Vui lòng đăng nhập MSSV trước, sau đó mở lại mục Donate để gửi ảnh Bill cho BTC duyệt nhé!', 'ℹ️');
@@ -5010,7 +5382,7 @@
         const confirmBtcDonateQuest = submitBtcDonateBill;
 
         async function markPlayQuestCompleted(questId, showCelebration = true) {
-            if (!currentStudentRecord || !currentStudentRecord.mssv) return false;
+            if (!currentStudentRecord || !currentStudentRecord.mssv || isAdminSpectatorMode()) return false;
             const quest = DAILY_PLAY_QUESTS.find(q => q.id === questId);
             if (!quest) return false;
 
@@ -5136,6 +5508,13 @@
         // LUỒNG A: NHẬN ĐIỂM THƯỞNG HẰNG NGÀY (DAILY CHECK-IN 50 - 120 PTS + MỞ KHÓA +1 LƯỢT CHƠI)
         async function checkAndTriggerDailyCheckin(manualClick = false) {
             if (!currentStudentRecord || !currentStudentRecord.mssv) return;
+            if (isAdminSpectatorMode()) {
+                if (manualClick) {
+                    showToast('🛡️ Chế độ theo dõi Admin không điểm danh cộng điểm cá nhân.', '🛡️');
+                }
+                renderRewardShopAndInventory();
+                return;
+            }
             const mssvVal = normalizeMssv(currentStudentRecord.mssv);
             const todayStr = getVietnamTodayDateStr();
             const localKey = `ss26_daily_checkin_${mssvVal}`;
@@ -5494,13 +5873,20 @@
             const histEl = document.getElementById('btcGiftHistoryList');
             if (histEl) {
                 if (historyList.length === 0) {
-                    histEl.innerHTML = `<p class="text-indigo-300/75 italic">Bạn chưa có Vé Xác Nhận nào. Hãy sưu tập đủ ${totalItems} vật phẩm Noel để nhận Vé Xác Nhận từ BTC nhé!</p>`;
+                    histEl.innerHTML = `<p class="text-indigo-300/75 italic">Bạn chưa có Vé Xác Nhận nào. Hãy sưu tập đủ ${totalItems} vật phẩm Noel để nhận Vé Xác Nhận &amp; Lượt Quay từ BTC nhé!</p>`;
                 } else {
                     histEl.innerHTML = historyList.map((g, i) => {
                         const isGiven = g && g.status === 'GIVEN';
+                        const isConverted = g && g.status === 'CONVERTED_SPIN';
+                        const canConvert = isUnconvertedCollectionTicket(g);
                         const statusPill = isGiven
                             ? `<span class="bg-emerald-500/25 border border-emerald-300/60 text-emerald-200 font-extrabold text-[10px] px-2 py-0.5 rounded-full">✅ BTC đã trao quà</span>`
-                            : `<span class="bg-amber-400/20 border border-amber-300/50 text-amber-200 font-extrabold text-[10px] px-2 py-0.5 rounded-full">⏳ Chờ BTC trao quà</span>`;
+                            : (isConverted
+                                ? `<span class="bg-sky-500/25 border border-sky-300/60 text-sky-200 font-extrabold text-[10px] px-2 py-0.5 rounded-full">🎡 Đã đổi thành +1 Lượt Quay</span>`
+                                : `<span class="bg-emerald-400/25 border border-emerald-300/60 text-emerald-200 font-extrabold text-[10px] px-2 py-0.5 rounded-full">🎡 Dùng được +1 Lượt Quay</span>`);
+                        const convertBtn = canConvert
+                            ? `<button type="button" onclick="convertCollectionTicketToSpin(${i})" class="bg-gradient-to-r from-emerald-400 to-teal-300 hover:brightness-105 text-slate-950 font-black text-[11px] px-2.5 py-1 rounded-lg shadow transition cursor-pointer">🎡 Đổi Sang Lượt Quay</button>`
+                            : '';
                         return `
                             <div class="bg-white/10 border border-amber-300/40 rounded-xl p-3 flex items-center justify-between gap-3 flex-wrap">
                                 <div class="flex items-center gap-2.5 min-w-0">
@@ -5510,13 +5896,14 @@
                                             <p class="font-black text-amber-300 text-xs sm:text-sm truncate">#${i + 1} • ${escapeHtml((g && g.name) || BTC_TICKET_TEMPLATE.name)}</p>
                                             ${statusPill}
                                         </div>
-                                        <p class="text-[11px] text-indigo-200">${escapeHtml((g && g.time) || '')}${isGiven && g.givenAt ? ` • Trao lúc ${escapeHtml(g.givenAt)}` : ''}</p>
+                                        <p class="text-[11px] text-indigo-200">${escapeHtml((g && g.time) || '')}${isGiven && g.givenAt ? ` • Trao lúc ${escapeHtml(g.givenAt)}` : ''}${isConverted && g.convertedAt ? ` • Quy đổi lúc ${escapeHtml(g.convertedAt)}` : ''}</p>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-2 shrink-0">
+                                <div class="flex items-center gap-2 flex-wrap shrink-0">
                                     <span class="bg-emerald-400/20 border border-emerald-300/50 text-emerald-200 font-mono font-black text-xs px-3 py-1 rounded-lg">
                                         Mã vé: ${escapeHtml((g && g.code) || 'VE204')}
                                     </span>
+                                    ${convertBtn}
                                     <button type="button" onclick="viewMyBtcTicket(${i})" class="bg-amber-400 hover:brightness-105 text-red-950 font-black text-[11px] px-2.5 py-1 rounded-lg shadow transition">
                                         🎫 Xem Vé
                                     </button>
@@ -5526,10 +5913,16 @@
                     }).join('');
                 }
             }
+
+            renderLuckyWheelSection();
         }
 
         async function redeemNoelItem(itemId) {
             if (!currentStudentRecord || !currentStudentRecord.mssv) return;
+            if (isAdminSpectatorMode()) {
+                showToast('🛡️ Chế độ theo dõi Admin chỉ xem Cửa hàng & túi đồ, không thực hiện đổi vật phẩm thật.', '🛡️');
+                return;
+            }
             const item = NOEL_REWARD_SHOP_ITEMS.find(it => it.id === itemId);
             if (!item) return;
 
@@ -5620,9 +6013,12 @@
             const timeEl = document.getElementById('mysteryModalGiftTime');
 
             const isGiven = entry.status === 'GIVEN';
+            const isConverted = entry.status === 'CONVERTED_SPIN';
             const displayOwner = ownerName || entry.ownerName || (currentStudentRecord && currentStudentRecord.hoten) || 'Thành viên';
             const displayMssv = ownerMssv || entry.mssv || (currentStudentRecord && normalizeMssv(currentStudentRecord.mssv)) || '';
-            const statusText = isGiven ? '✅ BTC đã trao quà' : '⏳ Hợp lệ • Chờ BTC trao quà';
+            const statusText = isGiven
+                ? '✅ BTC đã trao quà'
+                : (isConverted ? '🎡 Đã quy đổi thành +1 Lượt Quay Quà' : '🎡 Dùng để quay +1 Lượt Vòng Quay May Mắn');
 
             if (iconEl) iconEl.textContent = entry.icon || '🎫';
             if (nameEl) nameEl.textContent = entry.name || BTC_TICKET_TEMPLATE.name;
@@ -5649,6 +6045,10 @@
 
         async function claimBtcMysteryBox() {
             if (!currentStudentRecord || !currentStudentRecord.mssv) return;
+            if (isAdminSpectatorMode()) {
+                showToast('🛡️ Chế độ theo dõi Admin chỉ xem trạng thái đổi vé, không phát hành vé thật.', '🛡️');
+                return;
+            }
             const ownedList = Array.isArray(currentStudentRecord.vat_pham_so_huu)
                 ? [...currentStudentRecord.vat_pham_so_huu]
                 : [];
@@ -5660,12 +6060,12 @@
             }
 
             if (_isRedeemingShopItem) return;
-            if (!confirm(`Bạn đã sưu tập đủ ${totalItems}/${totalItems} Vật Phẩm Noel!\n\nBấm OK để quy đổi 5 vật phẩm ghép vé (vẫn giữ huy hiệu 🏷️ Icon 204) thành 1 Vé Xác Nhận Đủ Bộ gửi Ban Tổ Chức trực tiếp tặng quà nhé?`)) {
+            if (!confirm(`Bạn đã sưu tập đủ ${totalItems}/${totalItems} Vật Phẩm Noel!\n\nBấm OK để quy đổi 5 vật phẩm ghép vé (vẫn giữ huy hiệu 🏷️ Icon 204) thành Vé Xác Nhận & nhận ngay +1 Lượt Quay Vòng Quay May Mắn nhé?`)) {
                 return;
             }
 
             _isRedeemingShopItem = true;
-            showToast('🎫 Đang phát hành Vé Xác Nhận Đổi Đủ Bộ từ BTC...', '🎫');
+            showToast('🎫 Đang phát hành Vé Xác Nhận & +1 Lượt Quay...', '🎡');
 
             try {
                 const randSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -5682,7 +6082,8 @@
                     id: BTC_TICKET_TEMPLATE.id,
                     name: BTC_TICKET_TEMPLATE.name,
                     icon: BTC_TICKET_TEMPLATE.icon,
-                    status: 'PENDING_GIFT',
+                    status: 'CONVERTED_SPIN',
+                    convertedAt: nowStr,
                     ownerName: currentStudentRecord.hoten || '',
                     mssv: mssvVal,
                     itemsCount: totalItems,
@@ -5690,9 +6091,10 @@
                 };
                 prevHistory.unshift(newEntry);
 
-                // Giữ lại huy hiệu Icon 204 cho thành viên sau khi nhận Vé Xác Nhận, chỉ tiêu hao 5 vật phẩm ghép vé
+                // Giữ lại huy hiệu Icon 204 cho thành viên, tiêu hao 5 vật phẩm ghép vé và cộng ngay +1 Lượt Quay Vòng Quay
                 const currentPts = getScoreFromRow(currentStudentRecord);
                 const keptTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord);
+                const nextSpinTickets = getStoredSpinTicketsCount(currentStudentRecord) + 1;
                 const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
                 const nextMeta = {
                     ...currentStudentRecord,
@@ -5700,7 +6102,9 @@
                     _hasTotalEarnedField: true,
                     _totalEarnedAdjusted: true,
                     vat_pham_so_huu: ownedList.includes('icon_204') ? ['icon_204'] : [],
-                    lich_su_doi_qua: prevHistory
+                    lich_su_doi_qua: prevHistory,
+                    spinTickets: nextSpinTickets,
+                    _hasSpinTicketField: true
                 };
 
                 const payload = {
@@ -5734,6 +6138,640 @@
         function closeMysteryBoxResultModal() {
             const modal = document.getElementById('mysteryBoxResultModal');
             if (modal) modal.classList.add('hidden');
+        }
+
+        function closeSpinWheelResultModal() {
+            const modal = document.getElementById('spinWheelResultModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function hasCompletedFullCollection(record) {
+            if (!record) return false;
+            const owned = Array.isArray(record.vat_pham_so_huu) ? record.vat_pham_so_huu : [];
+            if (NOEL_REWARD_SHOP_ITEMS.every(it => owned.includes(it.id))) return true;
+            const hist = Array.isArray(record.lich_su_doi_qua) ? record.lich_su_doi_qua : [];
+            return hist.some(h => h && (!h.type || h.type === 'COLLECTION_TICKET' || h.id === 'btc_full_collection_ticket'));
+        }
+
+        function isUnconvertedCollectionTicket(entry) {
+            if (!entry || typeof entry !== 'object') return false;
+            const isColl = !entry.type || entry.type === 'COLLECTION_TICKET' || entry.id === 'btc_full_collection_ticket';
+            if (!isColl) return false;
+            const st = String(entry.status || 'PENDING_GIFT').toUpperCase();
+            return st !== 'GIVEN' && st !== 'CONVERTED_SPIN';
+        }
+
+        function getConvertibleTicketsCount(record) {
+            if (!record || !Array.isArray(record.lich_su_doi_qua)) return 0;
+            return record.lich_su_doi_qua.filter(isUnconvertedCollectionTicket).length;
+        }
+
+        function getStoredSpinTicketsCount(record) {
+            if (!record) return 0;
+            return Math.max(0, parseInt(record.spinTickets, 10) || 0);
+        }
+
+        function getSpinTicketsCount(record) {
+            if (!record) return 0;
+            return getStoredSpinTicketsCount(record) + getConvertibleTicketsCount(record);
+        }
+
+        async function convertCollectionTicketToSpin(ticketIdx) {
+            if (!currentStudentRecord || !currentStudentRecord.mssv) return;
+            if (isAdminSpectatorMode()) {
+                showToast('🛡️ Chế độ theo dõi Admin không quy đổi vé cá nhân.', '🛡️');
+                return;
+            }
+            const hist = Array.isArray(currentStudentRecord.lich_su_doi_qua)
+                ? currentStudentRecord.lich_su_doi_qua.map(x => ({ ...x }))
+                : [];
+            const target = hist[ticketIdx];
+            if (!isUnconvertedCollectionTicket(target)) {
+                showToast('Vé này đã được xử lý hoặc quy đổi trước đó rồi!', 'ℹ️');
+                return;
+            }
+            if (_isBuyingSpinTicket || _isSpinningWheel) return;
+            _isBuyingSpinTicket = true;
+            showToast(`⏳ Đang quy đổi Vé ${target.code || ''} thành +1 Lượt Quay...`, '🎡');
+            try {
+                const nowStr = getFormattedNowStr();
+                target.status = 'CONVERTED_SPIN';
+                target.convertedAt = nowStr;
+                const currentPts = getScoreFromRow(currentStudentRecord);
+                const keptTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord);
+                const nextTickets = getStoredSpinTicketsCount(currentStudentRecord) + 1;
+                const mssvVal = normalizeMssv(currentStudentRecord.mssv);
+                const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
+                const nextMeta = {
+                    ...currentStudentRecord,
+                    totalEarnedScore: keptTotalEarned,
+                    _hasTotalEarnedField: true,
+                    _totalEarnedAdjusted: true,
+                    lich_su_doi_qua: hist,
+                    spinTickets: nextTickets,
+                    _hasSpinTicketField: true
+                };
+                const payload = {
+                    mssv: mssvVal,
+                    hoten: formatHotenForSheet(mssvVal, currentStudentRecord.hoten),
+                    thoigian: formatTimeForSheet(mssvVal, wishData.wishId, currentPts, nextMeta),
+                    phongban: currentStudentRecord.phongban || '',
+                    wishlist: currentStudentRecord.wishlist || '',
+                    blacklist: currentStudentRecord.blacklist || ''
+                };
+                const updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                currentStudentRecord = updated;
+                renderPart1UserInfo(updated, allSheetRecordsCache);
+                applyEventScheduleUI();
+                showToast(`🎉 Đã đổi Vé ${target.code || ''} thành +1 Lượt Quay! Tổng bạn có ${getSpinTicketsCount(updated)} lượt quay.`, '🎡');
+                loadLeaderboardData(false, { fast: _hasFullFetchedOnce });
+            } catch (err) {
+                console.error('Lỗi quy đổi vé:', err);
+                showToast('⚠️ Không thể quy đổi vé lúc này. Vui lòng thử lại!', '⚠️');
+            } finally {
+                _isBuyingSpinTicket = false;
+            }
+        }
+
+        function getWheelBasePrizes() {
+            const raw = (window.AvatarGifts204 && Array.isArray(window.AvatarGifts204.WHEEL_PRIZES_LIST))
+                ? window.AvatarGifts204.WHEEL_PRIZES_LIST
+                : [];
+            if (raw.length > 0) return raw;
+            return [
+                { id: 'keo_mut', name: 'Kẹo mút', emoji: '🍭', wheelWeight: 70, maxStock: null, wheelColor: '#dc2626', shortDesc: 'Kẹo mút ngọt ngào' },
+                { id: 'kem_danh_rang', name: 'Kem đánh răng', emoji: '🪥', wheelWeight: 28.5 / 5, maxStock: null, wheelColor: '#0284c7', shortDesc: 'Kem đánh răng thiết thực' },
+                { id: 'ao_dau_fpoly', name: 'Áo đấu Fpoly', emoji: '👕', wheelWeight: 0.5, maxStock: 1, wheelColor: '#ea580c', shortDesc: 'Áo đấu Fpoly duy nhất 1 cái' },
+                { id: 'mat_na', name: 'Mặt nạ', emoji: '🎭', wheelWeight: 28.5 / 5, maxStock: null, wheelColor: '#db2777', shortDesc: 'Mặt nạ thư giãn' },
+                { id: 'but_khong_lo', name: 'Bút khổng lồ', emoji: '🖊️', wheelWeight: 28.5 / 5, maxStock: 1, wheelColor: '#d97706', shortDesc: 'Bút khổng lồ duy nhất 1 cái' },
+                { id: 'mu_lien_quan_10_fest', name: 'Mũ Liên quân 10 Fest', emoji: '🧢', wheelWeight: 1.0, maxStock: 1, wheelColor: '#4f46e5', shortDesc: 'Mũ Liên quân 10 Fest duy nhất 1 cái' },
+                { id: 'tui_thom', name: 'Túi thơm', emoji: '🌸', wheelWeight: 28.5 / 5, maxStock: 1, wheelColor: '#9333ea', shortDesc: 'Túi thơm duy nhất 1 cái' },
+                { id: 'do_choi_cho_cho', name: 'Đồ chơi cho chó', emoji: '🦴', wheelWeight: 28.5 / 5, maxStock: 1, wheelColor: '#16a34a', shortDesc: 'Đồ chơi cho chó duy nhất 1 cái' }
+            ];
+        }
+
+        function computeWheelPrizeStockAndOdds() {
+            // Sắp xếp xen kẽ Kẹo mút và các món để vòng quay đều màu & dễ nhìn
+            const orderIds = ['keo_mut', 'kem_danh_rang', 'but_khong_lo', 'ao_dau_fpoly', 'mat_na', 'tui_thom', 'mu_lien_quan_10_fest', 'do_choi_cho_cho'];
+            const baseMap = new Map(getWheelBasePrizes().map(p => [p.id, p]));
+            const ordered = [];
+            orderIds.forEach(id => { if (baseMap.has(id)) ordered.push(baseMap.get(id)); });
+            getWheelBasePrizes().forEach(p => { if (!orderIds.includes(p.id)) ordered.push(p); });
+
+            const claimedCounts = new Map();
+            (spinWinsList || []).forEach(w => {
+                if (!w || !w.prizeId) return;
+                claimedCounts.set(w.prizeId, (claimedCounts.get(w.prizeId) || 0) + 1);
+            });
+
+            let overflowToLollipop = 0;
+            const entries = ordered.map(p => {
+                const maxStock = (p.maxStock !== null && p.maxStock !== undefined) ? Number(p.maxStock) : null;
+                const claimed = claimedCounts.get(p.id) || 0;
+                const remaining = (maxStock === null) ? Infinity : Math.max(0, maxStock - claimed);
+                const soldOut = (maxStock !== null && remaining <= 0);
+                const baseWeight = Number(p.wheelWeight) || 0;
+                if (soldOut && p.id !== 'keo_mut') {
+                    overflowToLollipop += baseWeight;
+                }
+                return {
+                    ...p,
+                    maxStock,
+                    claimed,
+                    remaining,
+                    soldOut,
+                    baseWeight,
+                    effectiveWeight: soldOut ? 0 : baseWeight
+                };
+            });
+
+            const candy = entries.find(e => e.id === 'keo_mut');
+            if (candy && !candy.soldOut) {
+                candy.effectiveWeight += overflowToLollipop;
+            }
+            const totalEff = entries.reduce((acc, e) => acc + e.effectiveWeight, 0);
+            if (totalEff > 0) {
+                entries.forEach(e => {
+                    e.effectivePct = (e.effectiveWeight / totalEff) * 100;
+                });
+            } else {
+                entries.forEach(e => { e.effectivePct = 0; });
+            }
+            return entries;
+        }
+
+        let _isSpinningWheel = false;
+        let _isBuyingSpinTicket = false;
+        let _wheelRotationDeg = 0;
+
+        function renderLuckyWheelSvg(entries) {
+            const svg = document.getElementById('luckyWheelSvg');
+            if (!svg) return;
+            const count = entries.length;
+            if (count === 0) return;
+            const sliceDeg = 360 / count;
+            const cx = 180;
+            const cy = 180;
+            const r = 174;
+
+            const polarToCartesian = (centerX, centerY, radius, angleInDegrees) => {
+                const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+                return {
+                    x: centerX + (radius * Math.cos(angleInRadians)),
+                    y: centerY + (radius * Math.sin(angleInRadians))
+                };
+            };
+
+            const parts = entries.map((p, idx) => {
+                const startAngle = idx * sliceDeg;
+                const endAngle = startAngle + sliceDeg;
+                const startPt = polarToCartesian(cx, cy, r, endAngle);
+                const endPt = polarToCartesian(cx, cy, r, startAngle);
+                const largeArcFlag = sliceDeg <= 180 ? '0' : '1';
+                const d = [
+                    'M', cx, cy,
+                    'L', startPt.x.toFixed(2), startPt.y.toFixed(2),
+                    'A', r, r, 0, largeArcFlag, 0, endPt.x.toFixed(2), endPt.y.toFixed(2),
+                    'Z'
+                ].join(' ');
+
+                const midAngle = startAngle + sliceDeg / 2;
+                const fillColor = p.soldOut ? '#334155' : (p.wheelColor || (idx % 2 === 0 ? '#dc2626' : '#059669'));
+                const labelText = p.name.length > 14 ? (p.name.slice(0, 13) + '…') : p.name;
+                const subTag = p.soldOut ? 'HẾT QUÀ' : (p.maxStock === 1 ? 'Duy nhất 1 cái' : 'Quà Noel');
+
+                return `
+                    <g opacity="${p.soldOut ? '0.62' : '1'}">
+                        <path d="${d}" fill="${fillColor}" stroke="#fef08a" stroke-width="2"></path>
+                        <g transform="translate(${cx},${cy}) rotate(${midAngle})">
+                            <text x="0" y="-134" text-anchor="middle" font-size="22">${p.emoji || '🎁'}</text>
+                            <text x="0" y="-108" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="900" font-family="sans-serif">${escapeHtml(labelText)}</text>
+                            <text x="0" y="-92" text-anchor="middle" fill="#fde047" font-size="8.5" font-weight="800" font-family="sans-serif">${subTag}</text>
+                        </g>
+                    </g>
+                `;
+            });
+
+            svg.innerHTML = `
+                <circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="#1e293b" stroke="#fbbf24" stroke-width="4"></circle>
+                ${parts.join('')}
+                <circle cx="${cx}" cy="${cy}" r="34" fill="#0f172a" stroke="#fde047" stroke-width="3"></circle>
+            `;
+        }
+
+        function renderLuckyWheelSection() {
+            const rec = currentStudentRecord;
+            const myScore = rec ? getScoreFromRow(rec) : 0;
+            const unlocked = hasCompletedFullCollection(rec);
+            const tickets = getSpinTicketsCount(rec);
+
+            const ticketEl = document.getElementById('mySpinTicketCountText');
+            const statusEl = document.getElementById('spinUnlockStatusBadge');
+            const hintEl = document.getElementById('spinTicketExchangeHint');
+            const buyBtn = document.getElementById('btnBuySpinTicket');
+            const spinBtn = document.getElementById('btnSpinLuckyWheel');
+            const centerBtn = document.getElementById('btnCenterSpinWheel');
+            const oddsBody = document.getElementById('wheelOddsTableBody');
+            const myWinsEl = document.getElementById('mySpinWinsHistoryList');
+
+            if (ticketEl) ticketEl.textContent = String(tickets);
+            if (statusEl) {
+                if (unlocked) {
+                    statusEl.textContent = '🟢 Đã mở khóa đổi thẻ 10K PTS';
+                    statusEl.className = 'text-[10px] font-black text-emerald-300 mt-1';
+                } else {
+                    statusEl.textContent = '🔒 Cần đổi đủ 6/6 vật phẩm trước';
+                    statusEl.className = 'text-[10px] font-bold text-amber-200 mt-1';
+                }
+            }
+            if (hintEl) {
+                const convertibleCnt = getConvertibleTicketsCount(rec);
+                if (!unlocked) {
+                    hintEl.innerHTML = 'Hãy sưu tập đủ <strong>6/6 Vật Phẩm Noel</strong> ở trên (và nhận Vé Xác Nhận), sau đó cứ mỗi <strong>+10.000 PTS</strong> dư ra sẽ đổi được 1 Thẻ Quay!';
+                } else if (convertibleCnt > 0) {
+                    hintEl.innerHTML = `🎫 Bạn đang có <strong>${convertibleCnt} Vé Đổi Đủ Bộ</strong> được quy đổi thẳng thành <strong>+${convertibleCnt} Lượt Quay Quà</strong> (bấm Quay Ngay hoặc đổi thêm mỗi 10.000 PTS = 1 thẻ)!`;
+                } else if (myScore >= SPIN_TICKET_COST_PTS) {
+                    const maxExchange = Math.floor(myScore / SPIN_TICKET_COST_PTS);
+                    hintEl.innerHTML = `✅ Bạn đã đủ điều kiện! Ví hiện có <strong>${myScore.toLocaleString('vi-VN')} PTS</strong> (đổi được tối đa <strong>${maxExchange} thẻ</strong>, điểm Đua Top không bị trừ).`;
+                } else {
+                    const missing = SPIN_TICKET_COST_PTS - myScore;
+                    hintEl.innerHTML = `✅ Đã mở khóa! Bạn cần tích thêm <strong>${missing.toLocaleString('vi-VN')} PTS</strong> nữa trong ví để đủ <strong>10.000 PTS</strong> đổi 1 Thẻ Quay.`;
+                }
+            }
+            if (buyBtn) {
+                if (!unlocked) {
+                    buyBtn.className = 'px-5 py-3 rounded-xl font-black text-xs sm:text-sm bg-slate-700 text-slate-300 border border-slate-500 cursor-pointer whitespace-nowrap shrink-0';
+                    buyBtn.textContent = '🔒 Cần Đủ 6/6 Vật Phẩm Mới Đổi Được';
+                } else if (myScore < SPIN_TICKET_COST_PTS) {
+                    const missing = SPIN_TICKET_COST_PTS - myScore;
+                    buyBtn.className = 'px-5 py-3 rounded-xl font-black text-xs sm:text-sm bg-white/15 text-amber-200 border border-amber-300/40 cursor-pointer whitespace-nowrap shrink-0';
+                    buyBtn.textContent = `🔒 Thiếu ${missing.toLocaleString('vi-VN')} PTS (10.000 PTS/Thẻ)`;
+                } else {
+                    buyBtn.className = 'px-5 py-3 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-400 to-yellow-300 text-red-950 shadow-lg hover:brightness-105 transition whitespace-nowrap shrink-0 cursor-pointer';
+                    buyBtn.textContent = '🎟️ Đổi 1 Thẻ Quay (-10.000 PTS)';
+                }
+            }
+            if (spinBtn) {
+                if (_isSpinningWheel) {
+                    spinBtn.disabled = true;
+                    spinBtn.innerHTML = '<span>⏳</span> <span>Đang quay vòng quay...</span>';
+                } else if (tickets > 0) {
+                    spinBtn.disabled = false;
+                    spinBtn.className = 'w-full max-w-xs py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 hover:brightness-105 text-slate-950 font-black text-sm shadow-2xl transition flex items-center justify-center gap-2 cursor-pointer animate-pulse';
+                    spinBtn.innerHTML = `<span>🎡</span> <span>Quay Trúng Thưởng Ngay (${tickets} thẻ)</span>`;
+                } else {
+                    spinBtn.disabled = false;
+                    spinBtn.className = 'w-full max-w-xs py-3.5 px-6 rounded-2xl bg-slate-700 hover:bg-slate-600 text-amber-200 border border-amber-300/40 font-black text-sm shadow-lg transition flex items-center justify-center gap-2 cursor-pointer';
+                    spinBtn.innerHTML = '<span>🎟️</span> <span>Cần Có Thẻ Quay Để Quay (0 thẻ)</span>';
+                }
+            }
+            if (centerBtn) centerBtn.disabled = _isSpinningWheel;
+
+            const entries = computeWheelPrizeStockAndOdds();
+            if (!_isSpinningWheel) {
+                renderLuckyWheelSvg(entries);
+            }
+
+            if (oddsBody) {
+                oddsBody.innerHTML = entries.map(e => {
+                    const stockBadge = e.maxStock === null
+                        ? `<span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">Còn quà</span>`
+                        : (e.soldOut
+                            ? `<span class="text-[10px] font-black bg-rose-500/30 text-rose-200 border border-rose-400/40 px-2.5 py-0.5 rounded-full">Đã có người trúng (${e.claimed}/${e.maxStock})</span>`
+                            : `<span class="text-[10px] font-black bg-amber-400/25 text-amber-200 border border-amber-300/40 px-2.5 py-0.5 rounded-full">Duy nhất ${e.maxStock} cái • Còn ${e.remaining}/${e.maxStock}</span>`);
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-white/10 rounded-xl px-3 py-2 ${e.soldOut ? 'opacity-55' : ''}">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(e.wheelColor || '#fbbf24')}"></span>
+                                <span class="text-base shrink-0">${escapeHtml(e.emoji)}</span>
+                                <span class="font-bold text-white truncate">${escapeHtml(e.name)}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${stockBadge}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (myWinsEl) {
+                const myMssv = rec && rec.mssv ? normalizeMssv(rec.mssv) : '';
+                const myWins = myMssv ? (spinWinsList || []).filter(w => normalizeMssv(w.mssv) === myMssv) : [];
+                if (myWins.length === 0) {
+                    myWinsEl.innerHTML = `<p class="text-gray-300/80 italic">Bạn chưa quay trúng phần quà nào. Đổi thẻ quay và thử vận may ngay nhé!</p>`;
+                } else {
+                    myWinsEl.innerHTML = myWins.map((w, idx) => {
+                        const isGiven = w.status === 'GIVEN';
+                        return `
+                            <div class="flex items-center justify-between gap-2 bg-white/10 border border-emerald-400/30 rounded-xl px-3 py-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="text-xl shrink-0">${escapeHtml(w.prizeIcon || '🎁')}</span>
+                                    <div class="min-w-0">
+                                        <p class="font-black text-amber-200 truncate">#${idx + 1} • ${escapeHtml(w.prizeName)}</p>
+                                        <p class="text-[10px] text-gray-300 font-mono">${escapeHtml(w.code)} • ${escapeHtml(w.time)}</p>
+                                    </div>
+                                </div>
+                                <span class="shrink-0 text-[10px] font-black px-2 py-0.5 rounded-full ${isGiven ? 'bg-emerald-500 text-slate-950' : 'bg-amber-400/25 text-amber-200 border border-amber-300/40'}">
+                                    ${isGiven ? '✅ BTC đã trao' : '⏳ Chờ trao hôm đi chơi'}
+                                </span>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        async function buySpinTicket() {
+            if (!currentStudentRecord || !currentStudentRecord.mssv) {
+                showToast('Vui lòng đăng nhập để đổi thẻ quay!', '🔒');
+                return;
+            }
+            if (isAdminSpectatorMode()) {
+                showToast('🛡️ Chế độ theo dõi Admin chỉ xem số lượng thẻ & quà, không mua thẻ quay.', '🛡️');
+                return;
+            }
+            if (!hasCompletedFullCollection(currentStudentRecord)) {
+                showToast('🔒 Bạn cần đổi đủ 6/6 Vật Phẩm Noel (và nhận Vé Xác Nhận BTC) trước mới mở khóa đổi Thẻ Quay 10.000 PTS!', '🎫');
+                return;
+            }
+            const currentPts = getScoreFromRow(currentStudentRecord);
+            if (currentPts < SPIN_TICKET_COST_PTS) {
+                const missing = SPIN_TICKET_COST_PTS - currentPts;
+                showToast(`🔒 Bạn còn thiếu ${missing.toLocaleString('vi-VN')} PTS để đủ 10.000 PTS đổi 1 Thẻ Quay!`, '💡');
+                return;
+            }
+            if (_isBuyingSpinTicket || _isSpinningWheel) return;
+            if (!confirm(`Bạn muốn dùng 10.000 PTS trong Ví điểm để đổi 1 Thẻ Quay Vòng Quay Trúng Thưởng?\n(Tổng điểm Đua Top của bạn vẫn được giữ nguyên!)`)) {
+                return;
+            }
+
+            _isBuyingSpinTicket = true;
+            showToast('⏳ Đang đổi Thẻ Quay Vòng Quay May Mắn...', '🎟️');
+            try {
+                const newScore = currentPts - SPIN_TICKET_COST_PTS;
+                const keptTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord);
+                const nextTickets = getStoredSpinTicketsCount(currentStudentRecord) + 1;
+                const mssvVal = normalizeMssv(currentStudentRecord.mssv);
+                const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
+
+                const nextMeta = {
+                    ...currentStudentRecord,
+                    diem: newScore,
+                    diem_tich_luoi: newScore,
+                    totalEarnedScore: keptTotalEarned,
+                    _hasTotalEarnedField: true,
+                    _totalEarnedAdjusted: true,
+                    spinTickets: nextTickets,
+                    _hasSpinTicketField: true
+                };
+
+                const payload = {
+                    "mssv": mssvVal,
+                    "hoten": formatHotenForSheet(mssvVal, currentStudentRecord.hoten),
+                    "thoigian": formatTimeForSheet(mssvVal, wishData.wishId, newScore, nextMeta),
+                    "phongban": currentStudentRecord.phongban || '',
+                    "wishlist": currentStudentRecord.wishlist || '',
+                    "blacklist": currentStudentRecord.blacklist || ''
+                };
+
+                const updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                currentStudentRecord = updated;
+                renderPart1UserInfo(updated, allSheetRecordsCache);
+                applyEventScheduleUI();
+                showToast(`🎉 Đổi thành công +1 Thẻ Quay! Bạn hiện có ${getSpinTicketsCount(updated)} thẻ — bấm Quay Ngay thôi!`, '🎡');
+                if (window._spawnCanvasBurst) {
+                    window._spawnCanvasBurst(window.innerWidth / 2, window.innerHeight / 2, 36);
+                }
+                loadLeaderboardData(false, { fast: _hasFullFetchedOnce });
+            } catch (err) {
+                console.error('Lỗi đổi thẻ quay:', err);
+                showToast('⚠️ Không thể đổi thẻ quay lúc này. Vui lòng thử lại!', '⚠️');
+            } finally {
+                _isBuyingSpinTicket = false;
+            }
+        }
+
+        function pickWeightedWheelPrize(entries) {
+            const available = (entries || []).filter(e => !e.soldOut && e.effectiveWeight > 0);
+            if (available.length === 0) return null;
+            const total = available.reduce((acc, e) => acc + e.effectiveWeight, 0);
+            let r = Math.random() * total;
+            for (let i = 0; i < available.length; i++) {
+                r -= available[i].effectiveWeight;
+                if (r <= 0) return available[i];
+            }
+            return available[available.length - 1];
+        }
+
+        function playSpinResultSound(isRare) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const notes = isRare ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = freq;
+                    const t = ctx.currentTime + i * 0.11;
+                    gain.gain.setValueAtTime(0.001, t);
+                    gain.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.32);
+                });
+            } catch (e) {}
+        }
+
+        async function spinLuckyWheel() {
+            if (!currentStudentRecord || !currentStudentRecord.mssv) {
+                showToast('Vui lòng đăng nhập để quay trúng thưởng!', '🔒');
+                return;
+            }
+            if (isAdminSpectatorMode()) {
+                showToast('🛡️ Chế độ theo dõi Admin chỉ xem Vòng Quay & tồn kho, không quay trừ phần quà thật của người chơi.', '🛡️');
+                return;
+            }
+            if (_isSpinningWheel || _isBuyingSpinTicket) return;
+            if (!hasCompletedFullCollection(currentStudentRecord)) {
+                showToast('🔒 Bạn cần đổi đủ 6/6 Vật Phẩm Noel trước mới có thể đổi thẻ & quay Vòng Quay May Mắn!', '🎫');
+                return;
+            }
+            const tickets = getSpinTicketsCount(currentStudentRecord);
+            if (tickets <= 0) {
+                showToast('🎟️ Bạn đang có 0 thẻ quay! Tích thêm 10.000 PTS và bấm "Đổi 1 Thẻ Quay" ở trên nhé.', '💡');
+                return;
+            }
+
+            _isSpinningWheel = true;
+            renderLuckyWheelSection();
+
+            try {
+                // Đồng bộ nhanh dữ liệu tồn kho mới nhất trước khi chọn quà giới hạn (1 cái)
+                try {
+                    const freshRows = await dbFetchRows({ fast: true });
+                    if (Array.isArray(freshRows) && freshRows.length > 0) {
+                        deduplicateRecords(freshRows);
+                        const freshMe = allSheetRecordsCache.find(r => normalizeMssv(r.mssv) === normalizeMssv(currentStudentRecord.mssv));
+                        if (freshMe) {
+                            currentStudentRecord = freshMe;
+                        }
+                    }
+                } catch (syncErr) {}
+
+                const latestTickets = getSpinTicketsCount(currentStudentRecord);
+                if (latestTickets <= 0) {
+                    _isSpinningWheel = false;
+                    renderLuckyWheelSection();
+                    showToast('🎟️ Bạn đã hết thẻ quay rồi!', '💡');
+                    return;
+                }
+
+                const entries = computeWheelPrizeStockAndOdds();
+                const picked = pickWeightedWheelPrize(entries);
+                if (!picked) {
+                    _isSpinningWheel = false;
+                    renderLuckyWheelSection();
+                    showToast('🎁 Hiện tất cả phần quà giới hạn đều đã được trao hết!', 'ℹ️');
+                    return;
+                }
+
+                const pickedIndex = entries.findIndex(e => e.id === picked.id);
+                const sliceDeg = 360 / entries.length;
+                const sliceCenterDeg = pickedIndex * sliceDeg + (sliceDeg / 2);
+                const jitterDeg = (Math.random() - 0.5) * (sliceDeg * 0.55);
+                const desiredMod = ((360 - (sliceCenterDeg + jitterDeg)) % 360 + 360) % 360;
+                const curMod = ((_wheelRotationDeg % 360) + 360) % 360;
+                const deltaMod = ((desiredMod - curMod) % 360 + 360) % 360;
+                const nextDeg = _wheelRotationDeg + (360 * 6) + deltaMod;
+
+                // Lưu kết quả trúng thưởng + trừ 1 thẻ quay trước khi dừng vòng quay để chắc chắn không mất dữ liệu
+                const mssvVal = normalizeMssv(currentStudentRecord.mssv);
+                const winId = 'SW_' + Date.now() + '_' + Math.floor(Math.random() * 900 + 100);
+                const winCode = `QUAY204-${mssvVal.slice(-4)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+                const nowStr = getFormattedNowStr();
+
+                const winObj = {
+                    winId,
+                    mssv: mssvVal,
+                    hoten: currentStudentRecord.hoten || mssvVal,
+                    prizeId: picked.id,
+                    prizeName: picked.name,
+                    prizeIcon: picked.emoji || '🎁',
+                    code: winCode,
+                    time: nowStr,
+                    status: 'PENDING_GIFT',
+                    _rawHoten: `SPIN_WIN | ${winId} | ${mssvVal} | ${currentStudentRecord.hoten || ''}`,
+                    _expiresAt: Date.now() + 45000
+                };
+
+                const spinPayload = {
+                    hoten: winObj._rawHoten,
+                    thoigian: `${nowStr} | ${mssvVal} | ${picked.id}`,
+                    phongban: picked.id,
+                    wishlist: JSON.stringify({
+                        winId,
+                        mssv: mssvVal,
+                        hoten: winObj.hoten,
+                        prizeId: picked.id,
+                        prizeName: picked.name,
+                        prizeIcon: winObj.prizeIcon,
+                        code: winCode,
+                        time: nowStr,
+                        status: 'PENDING_GIFT'
+                    }),
+                    blacklist: 'PENDING_GIFT'
+                };
+
+                const currentPts = getScoreFromRow(currentStudentRecord);
+                const keptTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord);
+                const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
+                let nextStoredTickets = getStoredSpinTicketsCount(currentStudentRecord);
+                let nextHist = Array.isArray(currentStudentRecord.lich_su_doi_qua)
+                    ? currentStudentRecord.lich_su_doi_qua.map(x => ({ ...x }))
+                    : [];
+                if (nextStoredTickets > 0) {
+                    nextStoredTickets -= 1;
+                } else {
+                    const convIdx = nextHist.findIndex(isUnconvertedCollectionTicket);
+                    if (convIdx >= 0) {
+                        nextHist[convIdx].status = 'CONVERTED_SPIN';
+                        nextHist[convIdx].convertedAt = nowStr;
+                    }
+                }
+                const nextMeta = {
+                    ...currentStudentRecord,
+                    diem: currentPts,
+                    diem_tich_luoi: currentPts,
+                    totalEarnedScore: keptTotalEarned,
+                    _hasTotalEarnedField: true,
+                    _totalEarnedAdjusted: true,
+                    lich_su_doi_qua: nextHist,
+                    spinTickets: nextStoredTickets,
+                    _hasSpinTicketField: true
+                };
+                const userPayload = {
+                    mssv: mssvVal,
+                    hoten: formatHotenForSheet(mssvVal, currentStudentRecord.hoten),
+                    thoigian: formatTimeForSheet(mssvVal, wishData.wishId, currentPts, nextMeta),
+                    phongban: currentStudentRecord.phongban || '',
+                    wishlist: currentStudentRecord.wishlist || '',
+                    blacklist: currentStudentRecord.blacklist || ''
+                };
+
+                // Chạy hiệu ứng quay đồng thời lưu xuống DB
+                renderLuckyWheelSvg(entries);
+                const rotorEl = document.getElementById('luckyWheelRotor');
+                if (rotorEl) {
+                    void rotorEl.offsetWidth;
+                    _wheelRotationDeg = nextDeg;
+                    rotorEl.style.transform = `rotate(${nextDeg.toFixed(2)}deg)`;
+                }
+
+                await dbInsertRow(spinPayload);
+                _pendingOptimisticSpinWins.unshift(winObj);
+                spinWinsList = [winObj, ...(spinWinsList || []).filter(x => x.winId !== winId)];
+
+                const updatedUser = await saveOrUpdateStudentToSheet(userPayload, currentStudentRecord);
+                currentStudentRecord = updatedUser;
+
+                // Đợi quay đủ 4.35s để khớp animation CSS
+                await new Promise(resolve => setTimeout(resolve, 4350));
+
+                playSpinResultSound(picked.maxStock === 1);
+                if (window._spawnCanvasBurst) {
+                    window._spawnCanvasBurst(window.innerWidth / 2, window.innerHeight / 3, picked.maxStock === 1 ? 85 : 48);
+                }
+
+                const iconEl = document.getElementById('spinResultIcon');
+                const nameEl = document.getElementById('spinResultPrizeName');
+                const descEl = document.getElementById('spinResultPrizeDesc');
+                const codeEl = document.getElementById('spinResultCode');
+                const ownerEl = document.getElementById('spinResultOwnerText');
+                const timeEl = document.getElementById('spinResultTimeText');
+                if (iconEl) iconEl.textContent = winObj.prizeIcon;
+                if (nameEl) nameEl.textContent = `🎉 Bạn đã quay trúng: ${picked.name}!`;
+                if (descEl) descEl.textContent = `${picked.shortDesc || ''} Kết quả đã được lưu vào danh sách của Ban Tổ Chức để trao trực tiếp cho bạn hôm đi chơi!`;
+                if (codeEl) codeEl.textContent = winCode;
+                if (ownerEl) ownerEl.textContent = `👤 ${winObj.hoten} (${mssvVal}) • ⏳ Chờ BTC trao hôm đi chơi`;
+                if (timeEl) timeEl.textContent = `Quay lúc: ${nowStr}`;
+
+                const resModal = document.getElementById('spinWheelResultModal');
+                if (resModal) resModal.classList.remove('hidden');
+
+                renderPart1UserInfo(updatedUser, allSheetRecordsCache);
+                applyEventScheduleUI();
+                loadLeaderboardData(false, { fast: _hasFullFetchedOnce });
+            } catch (err) {
+                console.error('Lỗi quay Vòng Quay May Mắn:', err);
+                showToast('⚠️ Có lỗi xảy ra khi lưu kết quả quay thưởng. Vui lòng thử lại!', '⚠️');
+            } finally {
+                _isSpinningWheel = false;
+                renderLuckyWheelSection();
+            }
         }
 
         function openPart2GameModal() {
@@ -6881,6 +7919,10 @@
                 p4w: parseInt(existing.part4Wins, 10) || 0,
                 p4b: parseInt(existing.part4Best, 10) || 0
             };
+            const hasSt = Boolean(existing._hasSpinTicketField) || (existing.spinTickets !== undefined && Number(existing.spinTickets) > 0);
+            if (hasSt) {
+                stateObj.st = Math.max(0, parseInt(existing.spinTickets, 10) || 0);
+            }
             if (hasEq) {
                 stateObj.eq = existing.equipped_items;
             }
@@ -6902,7 +7944,7 @@
             if (existing.donateBonusPlaysToday !== undefined && Number(existing.donateBonusPlaysToday) > 0) {
                 stateObj.dnp = parseInt(existing.donateBonusPlaysToday, 10) || 0;
             }
-            if (!stateObj.d && !stateObj.gd && !stateObj.qd && !stateObj.em && !stateObj.eb && !stateObj.p3w && !stateObj.p4w && !stateObj.p4b && !hasEq && !hasPw && !hasTe && !stateObj.dn1 && !stateObj.dnd && !stateObj.dnp && twcArr.length === 0 && stateObj.inv.length === 0 && stateObj.hist.length === 0) return '';
+            if (!stateObj.d && !stateObj.gd && !stateObj.qd && !stateObj.em && !stateObj.eb && !stateObj.p3w && !stateObj.p4w && !stateObj.p4b && !hasSt && !hasEq && !hasPw && !hasTe && !stateObj.dn1 && !stateObj.dnd && !stateObj.dnp && twcArr.length === 0 && stateObj.inv.length === 0 && stateObj.hist.length === 0) return '';
             try {
                 return 'RW:' + encodeURIComponent(JSON.stringify(stateObj));
             } catch (e) {
@@ -6925,15 +7967,22 @@
             if (existing) {
                 const targetMssvForWish = mssv || existing.mssv;
                 const info = getEligibleTreeWishInfoForSender(targetMssvForWish);
-                const eligibleIds = (info && Array.isArray(info.wishIds)) ? info.wishIds : [];
+                const eligibleEntries = (info && Array.isArray(info.entries)) ? info.entries : [];
                 const prevCredited = Array.isArray(existing.creditedTreeWishIds) ? existing.creditedTreeWishIds : [];
                 const prevSet = new Set(prevCredited);
                 let absorbedCount = 0;
-                eligibleIds.forEach(id => {
-                    if (!prevSet.has(id)) absorbedCount++;
+                const addedTokens = [];
+                eligibleEntries.forEach(entry => {
+                    const targetToken = entry.targetMssv ? ('T:' + entry.targetMssv) : '';
+                    const alreadyCredited = prevSet.has(entry.wishId) || (targetToken && prevSet.has(targetToken));
+                    if (!alreadyCredited) {
+                        absorbedCount++;
+                    }
+                    if (entry.wishId && !prevSet.has(entry.wishId)) addedTokens.push(entry.wishId);
+                    if (targetToken && !prevSet.has(targetToken)) addedTokens.push(targetToken);
                 });
-                const nextCredited = eligibleIds.length > 0
-                    ? Array.from(new Set([...prevCredited, ...eligibleIds]))
+                const nextCredited = addedTokens.length > 0
+                    ? Array.from(new Set([...prevCredited, ...addedTokens]))
                     : prevCredited;
 
                 metaForSerialize = {
@@ -7012,6 +8061,10 @@
             let extractedDonateBonusPlaysToday = (rawRow.donateBonusPlaysToday !== undefined && rawRow.donateBonusPlaysToday !== '')
                 ? Math.max(0, parseInt(rawRow.donateBonusPlaysToday, 10) || 0)
                 : undefined;
+            let extractedSpinTickets = (rawRow.spinTickets !== undefined && rawRow.spinTickets !== '' && !isNaN(Number(rawRow.spinTickets)))
+                ? Math.max(0, parseInt(rawRow.spinTickets, 10) || 0)
+                : 0;
+            let hasSpinTicketField = Boolean(rawRow._hasSpinTicketField);
 
             const bracketMatch = rawHoten.match(/^\[([^\]]+)\]\s*(.*)$/);
             if (bracketMatch) {
@@ -7070,6 +8123,10 @@
                                 if (rwObj.dn1 !== undefined) extractedHasFirstDonatePts = Boolean(rwObj.dn1);
                                 if (rwObj.dnd !== undefined) extractedLastDonateDate = String(rwObj.dnd || '');
                                 if (rwObj.dnp !== undefined) extractedDonateBonusPlaysToday = Math.max(0, parseInt(rwObj.dnp, 10) || 0);
+                                if (rwObj.st !== undefined && !isNaN(Number(rwObj.st))) {
+                                    hasSpinTicketField = true;
+                                    extractedSpinTickets = Math.max(0, parseInt(rwObj.st, 10) || 0);
+                                }
                             }
                         } catch (e) {}
                     } else if (/^[A-Z0-9]{3,15}$/.test(seg) && !extractedMssv) {
@@ -7115,6 +8172,8 @@
                 hasFirstDonatePts: extractedHasFirstDonatePts,
                 ngay_donate_cuoi: extractedLastDonateDate,
                 donateBonusPlaysToday: extractedDonateBonusPlaysToday,
+                spinTickets: extractedSpinTickets,
+                _hasSpinTicketField: hasSpinTicketField,
                 _rawHoten: rawRow.hoten || '',
                 _rawThoigian: rawThoigian,
                 phongban: rawRow.phongban || rawRow.selfie || '',
@@ -7149,13 +8208,19 @@
 
         function getEligibleTreeWishInfoForSender(mssv) {
             const sMssv = normalizeMssv(mssv);
-            if (!sMssv) return { wishIds: [], totalPts: 0, rewardedTargets: new Set() };
+            if (!sMssv) return { wishIds: [], entries: [], totalPts: 0, rewardedTargets: new Set() };
             if (window.DecorTree204 && typeof window.DecorTree204.getEligibleRewardedWishIdsBySender === 'function') {
-                return window.DecorTree204.getEligibleRewardedWishIdsBySender(sMssv) || { wishIds: [], totalPts: 0, rewardedTargets: new Set() };
+                const res = window.DecorTree204.getEligibleRewardedWishIdsBySender(sMssv) || { wishIds: [], entries: [], totalPts: 0, rewardedTargets: new Set() };
+                if (!Array.isArray(res.entries) && Array.isArray(res.wishIds)) {
+                    const byWish = new Map((window._parsedTreeWishList || []).map(x => [x.wishId, x.targetMssv]));
+                    res.entries = res.wishIds.map(id => ({ wishId: id, targetMssv: normalizeMssv(byWish.get(id) || '') }));
+                }
+                return res;
             }
             const list = Array.isArray(window._parsedTreeWishList) ? window._parsedTreeWishList : [];
             const rewardedTargets = new Set();
             const wishIds = [];
+            const entries = [];
             list.forEach(w => {
                 if (!w || !w.wishId) return;
                 const wSender = normalizeMssv(w.senderMssv);
@@ -7164,20 +8229,24 @@
                 if (rewardedTargets.has(wTarget)) return;
                 rewardedTargets.add(wTarget);
                 wishIds.push(w.wishId);
+                entries.push({ wishId: w.wishId, targetMssv: wTarget });
             });
             const ptsPerWish = (window.DecorTree204 && Number(window.DecorTree204.TREE_WISH_REWARD_PTS)) || 200;
-            return { wishIds, totalPts: wishIds.length * ptsPerWish, rewardedTargets };
+            return { wishIds, entries, totalPts: wishIds.length * ptsPerWish, rewardedTargets };
         }
 
         function getPendingTreeWishBonusPts(row) {
             if (!row || !row.mssv) return 0;
             const info = getEligibleTreeWishInfoForSender(row.mssv);
-            const eligibleIds = (info && Array.isArray(info.wishIds)) ? info.wishIds : [];
-            if (eligibleIds.length === 0) return 0;
+            const eligibleEntries = (info && Array.isArray(info.entries)) ? info.entries : [];
+            if (eligibleEntries.length === 0) return 0;
             const creditedSet = new Set(Array.isArray(row.creditedTreeWishIds) ? row.creditedTreeWishIds : []);
             let uncreditedCount = 0;
-            eligibleIds.forEach(id => {
-                if (!creditedSet.has(id)) uncreditedCount++;
+            eligibleEntries.forEach(entry => {
+                const targetToken = entry.targetMssv ? ('T:' + entry.targetMssv) : '';
+                if (!creditedSet.has(entry.wishId) && !(targetToken && creditedSet.has(targetToken))) {
+                    uncreditedCount++;
+                }
             });
             const ptsPerWish = (window.DecorTree204 && Number(window.DecorTree204.TREE_WISH_REWARD_PTS)) || 200;
             return uncreditedCount * ptsPerWish;
@@ -7193,13 +8262,45 @@
             return parseBaseTotalEarnedFromRow(row) + getPendingTreeWishBonusPts(row);
         }
 
-        window.onTreeWishUpdated = function () {
+        let _isPersistingTreeWishReward = false;
+        window.onTreeWishUpdated = async function (info) {
             if (currentStudentRecord) {
                 renderPart1UserInfo(currentStudentRecord, allSheetRecordsCache);
                 renderRewardShopAndInventory();
             }
             if (Array.isArray(allSheetRecordsCache) && allSheetRecordsCache.length > 0) {
                 renderLeaderboard(allSheetRecordsCache);
+            }
+            if (info && info.persist && info.willAward200 && currentStudentRecord && currentStudentRecord.mssv && !isAdminSpectatorMode() && !_isPersistingTreeWishReward) {
+                const sMssv = normalizeMssv(currentStudentRecord.mssv);
+                if (info.senderMssv && normalizeMssv(info.senderMssv) !== sMssv) return;
+                _isPersistingTreeWishReward = true;
+                try {
+                    const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
+                    const newScore = getScoreFromRow(currentStudentRecord);
+                    const nextMeta = { ...currentStudentRecord, _totalEarnedAdjusted: false };
+                    const payload = {
+                        mssv: sMssv,
+                        hoten: formatHotenForSheet(sMssv, currentStudentRecord.hoten),
+                        thoigian: formatTimeForSheet(sMssv, wishData.wishId, newScore, nextMeta),
+                        phongban: currentStudentRecord.phongban || '',
+                        wishlist: currentStudentRecord.wishlist || '',
+                        blacklist: currentStudentRecord.blacklist || ''
+                    };
+                    const updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                    if (updated) {
+                        currentStudentRecord = updated;
+                        const idx = allSheetRecordsCache.findIndex(r => r && normalizeMssv(r.mssv) === sMssv);
+                        if (idx >= 0) allSheetRecordsCache[idx] = updated;
+                        renderPart1UserInfo(updated, allSheetRecordsCache);
+                        renderRewardShopAndInventory();
+                        renderLeaderboard(allSheetRecordsCache);
+                    }
+                } catch (e) {
+                    console.warn('Đồng bộ điểm gửi lời chúc:', e);
+                } finally {
+                    _isPersistingTreeWishReward = false;
+                }
             }
         };
 
@@ -7218,6 +8319,7 @@
             const feedTempList = [];
             const chatTempList = [];
             const treeWishRawRows = [];
+            const spinWinByIdTempMap = new Map();
             let latestConfigJson = '';
             let latestConfigTs = -1;
             const configHotens = [];
@@ -7372,6 +8474,37 @@
                     });
                 } else if (h.startsWith('TREE_WISH |')) {
                     treeWishRawRows.push(raw);
+                } else if (h.startsWith('SPIN_WIN |')) {
+                    const parts = h.split('|').map(s => s.trim());
+                    const winId = parts[1] || '';
+                    const mssv = normalizeMssv(parts[2] || '');
+                    const authorName = parts.slice(3).join(' | ').trim() || mssv;
+                    let parsed = null;
+                    try {
+                        const rawW = String(raw.wishlist || '').trim();
+                        if (rawW.startsWith('{')) parsed = JSON.parse(rawW);
+                    } catch (e) {}
+                    const timeParts = t.split('|').map(s => s.trim());
+                    const prizeId = String((parsed && parsed.prizeId) || raw.phongban || timeParts[2] || '').trim();
+                    const basePrize = getWheelBasePrizes().find(p => p.id === prizeId);
+                    const statusRaw = String(raw.blacklist || (parsed && parsed.status) || 'PENDING_GIFT').trim().toUpperCase();
+                    const status = statusRaw.includes('GIVEN') ? 'GIVEN' : 'PENDING_GIFT';
+                    if (winId) {
+                        spinWinByIdTempMap.set(winId, {
+                            winId,
+                            mssv: normalizeMssv((parsed && parsed.mssv) || mssv),
+                            hoten: (parsed && parsed.hoten) || authorName || mssv,
+                            prizeId,
+                            prizeName: (parsed && parsed.prizeName) || (basePrize && basePrize.name) || prizeId,
+                            prizeIcon: (parsed && parsed.prizeIcon) || (basePrize && basePrize.emoji) || '🎁',
+                            code: (parsed && parsed.code) || winId,
+                            time: (parsed && parsed.time) || timeParts[0] || t,
+                            givenAt: (parsed && parsed.givenAt) || '',
+                            status,
+                            _rawHoten: h,
+                            _rawThoigian: t
+                        });
+                    }
                 } else {
                     normalRows.push(raw);
                 }
@@ -7422,6 +8555,10 @@
 
             const confirmedChatIds = new Set(chatTempList.map(m => m.msgId));
             _pendingOptimisticChats = _pendingOptimisticChats.filter(m => !confirmedChatIds.has(m.msgId) && nowMs < (m._expiresAt || 0));
+
+            _pendingOptimisticSpinWins = _pendingOptimisticSpinWins.filter(w => !spinWinByIdTempMap.has(w.winId) && nowMs < (w._expiresAt || 0));
+            const serverSpinWinsNewestFirst = Array.from(spinWinByIdTempMap.values()).reverse();
+            spinWinsList = [..._pendingOptimisticSpinWins, ...serverSpinWinsNewestFirst];
 
             const donateBillsNewestFirst = Array.from(donateByIdTempMap.values()).reverse();
             const donateTempMap = new Map();
@@ -7512,6 +8649,8 @@
                         part3Wins: Math.max(prev.part3Wins || 0, parsed.part3Wins || 0),
                         part4Wins: Math.max(prev.part4Wins || 0, parsed.part4Wins || 0),
                         part4Best: Math.max(prev.part4Best || 0, parsed.part4Best || 0),
+                        spinTickets: parsed._hasSpinTicketField ? parsed.spinTickets : (prev.spinTickets || 0),
+                        _hasSpinTicketField: Boolean(prev._hasSpinTicketField || parsed._hasSpinTicketField),
                         passwordHash: parsed._hasPasswordField ? (parsed.passwordHash || '') : (prev.passwordHash || ''),
                         _hasPasswordField: Boolean(parsed._hasPasswordField || prev._hasPasswordField),
                         creditedTreeWishIds: Array.from(new Set([...(prev.creditedTreeWishIds || []), ...(parsed.creditedTreeWishIds || [])])),
@@ -7538,6 +8677,9 @@
 
         async function saveOrUpdateStudentToSheet(payload, existingRecord = null) {
             const mergedPreview = parseSheetRow({ ...(existingRecord || {}), ...payload });
+            if ((existingRecord && existingRecord._isAdminSpectator) || (isAdminSpectatorMode() && (!existingRecord || normalizeMssv(payload && payload.mssv) === 'ADMIN_BTC'))) {
+                return { ...(mergedPreview || existingRecord || {}), _isAdminSpectator: true };
+            }
             if (mergedPreview) {
                 payload.mssv = mergedPreview.mssv || payload.mssv || '';
                 payload.email = String(mergedPreview.email || '');
@@ -8214,6 +9356,10 @@
         async function handleGiftCheckinSubmit(e) {
             e.preventDefault();
             if (!currentStudentRecord) return;
+            if (isAdminSpectatorMode()) {
+                showToast('🛡️ Chế độ theo dõi Admin không gửi Check-in Quà cá nhân lên hệ thống.', '🛡️');
+                return;
+            }
 
             const giftB64 = document.getElementById('checkinGiftBase64').value;
             const noteVal = document.getElementById('checkinGiftNote').value.trim();
@@ -8362,11 +9508,16 @@
 
             box.innerHTML = publicChatMessages.map((msg, idx) => {
                 const normMsgMssv = normalizeMssv(msg.mssv);
+                const isAdminSender = normMsgMssv === 'ADMIN_BTC';
                 const isMe = currentStudentRecord && normalizeMssv(currentStudentRecord.mssv) === normMsgMssv;
+                const canDeleteMsg = !msg._optimistic && (isMe || isAdminSpectatorMode());
                 const senderRec = recordByMssv.get(normMsgMssv) || null;
                 const avatar = avatarByMssv.get(normMsgMssv)
                     || ('https://placehold.co/64x64/b91c1c/ffffff?text=' + encodeURIComponent(msg.mssv || 'U'));
                 const sendingTag = msg._optimistic ? '<span class="text-[9px] text-amber-600 font-bold">⏳ Đang gửi...</span>' : '';
+                const badgeAdmin = isAdminSender
+                    ? '<span class="text-[9px] bg-emerald-600 text-white font-black px-1.5 py-0.2 rounded-full border border-emerald-400">🛡️ BTC</span>'
+                    : '';
                 const badge204 = hasUserIcon204(msg.mssv)
                     ? '<span class="text-[9px] bg-gradient-to-r from-amber-400 to-yellow-300 text-red-950 font-black px-1.5 py-0.2 rounded-full border border-amber-500">🏷️ 204</span>'
                     : '';
@@ -8377,11 +9528,12 @@
                             <div class="flex items-center gap-1.5 mb-0.5">
                                 ${sendingTag}
                                 <span class="text-[10px] text-gray-400">${escapeHtml(msg.thoigian)}</span>
+                                ${badgeAdmin}
                                 ${badge204}
-                                <span class="text-[10px] font-bold text-red-700">Bạn (${escapeHtml(msg.mssv)})</span>
-                                ${msg._optimistic ? '' : `<button onclick="deleteChatMessageByIndex(${idx})" class="text-[10px] text-gray-400 hover:text-red-600" title="Xóa tin nhắn">✕</button>`}
+                                <span class="text-[10px] font-bold text-red-700">${isAdminSender ? 'Ban Tổ Chức (Bạn)' : `Bạn (${escapeHtml(msg.mssv)})`}</span>
+                                ${canDeleteMsg ? `<button onclick="deleteChatMessageByIndex(${idx})" class="text-[10px] text-gray-400 hover:text-red-600" title="Xóa tin nhắn">✕</button>` : ''}
                             </div>
-                            <div class="bg-red-600 text-white text-xs sm:text-sm px-3.5 py-2 rounded-2xl rounded-tr-xs max-w-[85%] shadow-sm break-words">
+                            <div class="${isAdminSender ? 'bg-emerald-700' : 'bg-red-600'} text-white text-xs sm:text-sm px-3.5 py-2 rounded-2xl rounded-tr-xs max-w-[85%] shadow-sm break-words">
                                 ${escapeHtml(msg.message)}
                             </div>
                         </div>
@@ -8402,9 +9554,11 @@
                             <div class="flex flex-col items-start max-w-[82%]">
                                 <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
                                     <span class="text-[11px] font-extrabold text-gray-800">${escapeHtml(msg.authorName)}</span>
+                                    ${badgeAdmin}
                                     ${badge204}
                                     <span class="text-[9px] bg-red-100 text-red-700 font-bold px-1.5 py-0.2 rounded-full">${escapeHtml(msg.mssv)}</span>
                                     <span class="text-[9px] text-gray-400">${escapeHtml(msg.thoigian)}</span>
+                                    ${canDeleteMsg ? `<button onclick="deleteChatMessageByIndex(${idx})" class="text-[10px] text-gray-400 hover:text-red-600" title="Xóa tin nhắn">✕</button>` : ''}
                                 </div>
                                 <div class="${myMentionTag && String(msg.message || '').toLowerCase().includes(myMentionTag) ? 'bg-amber-50 border-2 border-amber-400' : 'bg-white border border-gray-200'} text-gray-800 text-xs sm:text-sm px-3.5 py-2 rounded-2xl rounded-tl-xs shadow-sm break-words">
                                     ${escapeHtml(msg.message)}
@@ -8578,7 +9732,9 @@
                     })
                     : `<img src="${authorAvatar}" decoding="async" class="w-10 h-10 rounded-full object-cover border-2 border-red-500 shrink-0">`;
                 const hasPostImg = post.image && post.image.startsWith('data:image');
+                const isAdminPost = normPostMssv === 'ADMIN_BTC';
                 const isMyPost = myMssv && myMssv === normPostMssv;
+                const canDeletePost = !post._optimistic && (isMyPost || isAdminSpectatorMode());
                 const likers = Array.isArray(post.likedBy) ? post.likedBy : [];
                 const iLiked = Boolean(myMssv && likers.some(u => normalizeMssv(u.m) === myMssv));
                 const totalLikes = post.likes || 0;
@@ -8600,14 +9756,15 @@
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-1.5 flex-wrap">
                                         <span class="font-extrabold text-gray-800 text-xs sm:text-sm truncate">${escapeHtml(post.authorName)}</span>
+                                        ${isAdminPost ? '<span class="bg-emerald-600 text-white border border-emerald-500 text-[10px] font-black px-2 py-0.5 rounded-full">🛡️ BTC</span>' : ''}
                                         ${hasUserIcon204(post.mssv) ? '<span class="bg-gradient-to-r from-amber-400 to-yellow-300 text-red-950 border border-amber-500 text-[10px] font-black px-2 py-0.5 rounded-full">🏷️ ICON 204</span>' : ''}
                                         <span class="bg-red-50 text-red-700 border border-red-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full">${escapeHtml(post.mssv || '')}</span>
-                                        ${normPostMssv ? `<button type="button" onclick="openMemberPersonalTree('${escapeHtml(normPostMssv)}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full transition" title="Xem &amp; treo lời chúc lên cây của ${escapeHtml(post.authorName)}">🎄 Xem cây</button>` : ''}
+                                        ${normPostMssv && !isAdminPost ? `<button type="button" onclick="openMemberPersonalTree('${escapeHtml(normPostMssv)}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full transition" title="Xem &amp; treo lời chúc lên cây của ${escapeHtml(post.authorName)}">🎄 Xem cây</button>` : ''}
                                     </div>
                                     <p class="text-[10px] text-gray-400">${post._optimistic ? '⏳ Đang đồng bộ...' : escapeHtml(post.thoigian)}</p>
                                 </div>
                             </div>
-                            ${isMyPost && !post._optimistic ? `<button onclick="deleteFeedPostByIndex(${idx})" class="text-xs bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold px-2.5 py-1 rounded-lg transition" title="Xóa bài viết">🗑️ Xóa</button>` : ''}
+                            ${canDeletePost ? `<button onclick="deleteFeedPostByIndex(${idx})" class="text-xs bg-red-50 hover:bg-red-600 text-red-600 hover:text-white font-bold px-2.5 py-1 rounded-lg transition" title="Xóa bài viết">🗑️ Xóa</button>` : ''}
                         </div>
                         <div class="p-3.5">
                             <p class="text-xs sm:text-sm text-gray-800 whitespace-pre-line leading-relaxed">${escapeHtml(post.caption)}</p>
@@ -8961,6 +10118,7 @@
         function enterPart1Screen(record, preloadedList = null) {
             const initialList = preloadedList || (allSheetRecordsCache.length > 0 ? allSheetRecordsCache : null);
             renderPart1UserInfo(record, initialList || allSheetRecordsCache);
+            syncAdminSpectatorBannerUI();
             showPage('pageEvent');
             applyEventScheduleUI();
             ensureScheduleTicker();
@@ -8982,7 +10140,9 @@
                 _lastChatSig = sigs.chatSig;
                 _lastCfgSig = sigs.cfgSig;
                 _lastTreeWishSig = sigs.treeWishSig;
-                setTimeout(() => checkAndTriggerDailyCheckin(false), 650);
+                if (!isAdminSpectatorMode()) {
+                    setTimeout(() => checkAndTriggerDailyCheckin(false), 650);
+                }
             } else {
                 loadLeaderboardData(true);
             }
@@ -9039,6 +10199,10 @@
         async function handleUpdatePart1Profile(e) {
             e.preventDefault();
             if (!currentStudentRecord) return;
+            if (isAdminSpectatorMode()) {
+                showToast('🛡️ Chế độ theo dõi Admin không lưu hồ sơ cá nhân lên hệ thống.', '🛡️');
+                return;
+            }
 
             const mssvVal = normalizeMssv(document.getElementById('p1MssvInput').value);
             const nameVal = document.getElementById('p1NameInput').value.trim();
@@ -9102,7 +10266,10 @@
         }
 
         function logoutUser() {
+            window._isAdminSpectatorMode = false;
+            window._adminPreviewAllParts = false;
             currentStudentRecord = null;
+            syncAdminSpectatorBannerUI();
             try { localStorage.removeItem(STORAGE_KEY_USER); } catch (e) {}
             document.getElementById('loginMssvInput').value = '';
             if (document.getElementById('loginPasswordInput')) document.getElementById('loginPasswordInput').value = '';
@@ -9210,7 +10377,8 @@
                     return (r.mssv || '') + ':' + ws.map(w => w.wishId + ':' + (w._optimistic ? 1 : 0)).join(',');
                 }).join(';')
                 : '');
-            return { usersSig, checkinSig, donateSig, broadcastSig, feedSig, chatSig, cfgSig, treeWishSig };
+            const spinWinsSig = (spinWinsList || []).map(w => [w.winId, w.prizeId, w.status, w.givenAt || ''].join('|')).join(';');
+            return { usersSig, checkinSig, donateSig, broadcastSig, feedSig, chatSig, cfgSig, treeWishSig, spinWinsSig };
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -9277,21 +10445,26 @@
                 const chatChanged = sigs.chatSig !== _lastChatSig;
                 const cfgChanged = sigs.cfgSig !== _lastCfgSig;
                 const treeWishChanged = sigs.treeWishSig !== _lastTreeWishSig;
+                const spinWinsChanged = sigs.spinWinsSig !== _lastSpinWinsSig;
 
                 if (currentStudentRecord && currentStudentRecord.mssv) {
-                    const freshMe = uniqueList.find(r => normalizeMssv(r.mssv) === normalizeMssv(currentStudentRecord.mssv));
-                    if (freshMe) {
-                        // Nếu tài khoản vừa được khóa mật khẩu mới ở thiết bị khác mà phiên cũ chưa có mật khẩu khớp -> yêu cầu đăng nhập lại
-                        if (freshMe.passwordHash && currentStudentRecord.passwordHash !== freshMe.passwordHash && !currentStudentRecord.passwordHash) {
-                            logoutUser();
-                            showToast('🔐 Tài khoản này đã được khóa bằng mật khẩu. Vui lòng đăng nhập lại!', '🔐');
-                            return;
+                    if (isAdminSpectatorMode()) {
+                        renderPart1UserInfo(currentStudentRecord, uniqueList);
+                    } else {
+                        const freshMe = uniqueList.find(r => normalizeMssv(r.mssv) === normalizeMssv(currentStudentRecord.mssv));
+                        if (freshMe) {
+                            // Nếu tài khoản vừa được khóa mật khẩu mới ở thiết bị khác mà phiên cũ chưa có mật khẩu khớp -> yêu cầu đăng nhập lại
+                            if (freshMe.passwordHash && currentStudentRecord.passwordHash !== freshMe.passwordHash && !currentStudentRecord.passwordHash) {
+                                logoutUser();
+                                showToast('🔐 Tài khoản này đã được khóa bằng mật khẩu. Vui lòng đăng nhập lại!', '🔐');
+                                return;
+                            }
+                            const meChanged = usersChanged || donateChanged || treeWishChanged || checkinChanged || JSON.stringify(freshMe) !== JSON.stringify(currentStudentRecord);
+                            currentStudentRecord = freshMe;
+                            try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(freshMe)); } catch (e) {}
+                            if (meChanged) renderPart1UserInfo(freshMe, uniqueList);
+                            checkAndTriggerDailyCheckin(false);
                         }
-                        const meChanged = usersChanged || donateChanged || treeWishChanged || checkinChanged || JSON.stringify(freshMe) !== JSON.stringify(currentStudentRecord);
-                        currentStudentRecord = freshMe;
-                        try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(freshMe)); } catch (e) {}
-                        if (meChanged) renderPart1UserInfo(freshMe, uniqueList);
-                        checkAndTriggerDailyCheckin(false);
                     }
                 }
                 if (cfgChanged || usersChanged || donateChanged) {
@@ -9313,6 +10486,9 @@
                 if (donateChanged || usersChanged) {
                     renderUserDonateState();
                 }
+                if (spinWinsChanged || usersChanged) {
+                    renderLuckyWheelSection();
+                }
                 if (feedChanged) {
                     renderPublicFeed();
                 }
@@ -9328,6 +10504,7 @@
                 _lastChatSig = sigs.chatSig;
                 _lastCfgSig = sigs.cfgSig;
                 _lastTreeWishSig = sigs.treeWishSig;
+                _lastSpinWinsSig = sigs.spinWinsSig;
             } catch (err) {
                 console.warn('Lỗi đồng bộ dữ liệu:', err.message);
                 const cached = getLocalCachedRows();
@@ -9424,6 +10601,7 @@
                         <div class="w-full mt-1.5 rounded-t-xl ${bgClass} ${heightClass} flex flex-col items-center justify-center p-1.5 shadow-inner border-t-2 border-white/60">
                             <span class="text-[11px] sm:text-sm font-extrabold whitespace-nowrap">${primaryLabel}</span>
                             <span class="text-[9px] font-bold opacity-80 whitespace-nowrap">${secondaryLabel}</span>
+                            ${mode === 'earned' && rank <= 3 ? '<span class="text-[8.5px] bg-teal-700 text-white font-black px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">🥤 Bình nước Top 3 (đến 24/12)</span>' : ''}
                             ${isMe ? '<span class="text-[9px] bg-red-600 text-white px-1.5 rounded-full mt-0.5">Bạn</span>' : ''}
                         </div>
                     </div>
@@ -9592,24 +10770,37 @@
         // =========================================================================
         // 13. KHU VỰC ADMIN DASHBOARD (THÀNH VIÊN, DUYỆT QUÀ & KIỂM DUYỆT BẢNG TIN/CHAT)
         // =========================================================================
-        function handleAdminLogin(e) {
-            e.preventDefault();
+        function handleAdminLogin(e, openPlayerViewDirectly = false) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
             const pass = document.getElementById('adminPassInput').value.trim();
             const errEl = document.getElementById('adminLoginError');
 
             if (pass === ADMIN_PASSWORD_DEFAULT) {
                 errEl.classList.add('hidden');
                 document.getElementById('adminPassInput').value = '';
-                showPage('pageAdmin');
-                renderAdminScheduleControls();
-                showToast('Đã mở khóa Bảng Điều Khiển Ban Tổ Chức!', '🛡️');
-                fetchAdminData();
+                window._isAdminSessionAuthenticated = true;
+                if (openPlayerViewDirectly) {
+                    openAdminPlayerView();
+                } else {
+                    window._isAdminSpectatorMode = false;
+                    window._adminPreviewAllParts = false;
+                    syncAdminSpectatorBannerUI();
+                    showPage('pageAdmin');
+                    renderAdminScheduleControls();
+                    showToast('Đã mở khóa Bảng Điều Khiển Ban Tổ Chức!', '🛡️');
+                    fetchAdminData();
+                }
             } else {
                 errEl.classList.remove('hidden');
             }
         }
 
         function logoutAdmin() {
+            window._isAdminSessionAuthenticated = false;
+            window._isAdminSpectatorMode = false;
+            window._adminPreviewAllParts = false;
+            currentStudentRecord = null;
+            syncAdminSpectatorBannerUI();
             adminAllRecords = [];
             showPage('pageAuth');
             switchAuthTab('login');
@@ -9678,6 +10869,69 @@
             const feedCountEl = document.getElementById('adminFeedCountBadge');
             const chatListEl = document.getElementById('adminChatModerationList');
             const chatCountEl = document.getElementById('adminChatCountBadge');
+            const spinWinCountEl = document.getElementById('adminSpinWinCountBadge');
+            const spinStockSummaryEl = document.getElementById('adminSpinStockSummary');
+            const spinWinListEl = document.getElementById('adminSpinWinnersList');
+
+            if (spinWinCountEl) {
+                const pendingSpins = (spinWinsList || []).filter(w => w.status !== 'GIVEN').length;
+                spinWinCountEl.textContent = `${(spinWinsList || []).length} lượt trúng (${pendingSpins} chờ trao)`;
+            }
+            if (spinStockSummaryEl) {
+                const entries = computeWheelPrizeStockAndOdds();
+                const stockPills = entries.map(e => {
+                    const pctStr = e.soldOut ? '0%' : `${Number(e.effectivePct.toFixed(1))}%`;
+                    const countText = e.maxStock === null
+                        ? `${e.claimed} đã quay (${pctStr})`
+                        : `Còn ${e.remaining}/${e.maxStock} (${pctStr})`;
+                    const pillCls = e.soldOut
+                        ? 'bg-rose-100 text-rose-800 border-rose-300'
+                        : (e.maxStock === 1 ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-white text-emerald-900 border-emerald-200');
+                    return `<span class="inline-flex items-center gap-1 font-extrabold px-2.5 py-1 rounded-full border ${pillCls}">${escapeHtml(e.emoji)} ${escapeHtml(e.name)}: <strong>${countText}</strong></span>`;
+                }).join('');
+                spinStockSummaryEl.innerHTML = `<span class="inline-flex items-center gap-1 font-extrabold px-2.5 py-1 rounded-full border bg-teal-100 text-teal-900 border-teal-300">🥤 Bình nước Top 3 (đến 24/12): <strong>3 chiếc</strong></span>` + stockPills;
+            }
+            if (spinWinListEl) {
+                const qSpin = (document.getElementById('adminSpinSearchInput')?.value || '').trim().toLowerCase();
+                const stSpin = (document.getElementById('adminSpinStatusFilter')?.value || 'ALL').trim();
+                const filteredSpins = (spinWinsList || []).filter(w => {
+                    if (stSpin === 'PENDING_GIFT' && w.status === 'GIVEN') return false;
+                    if (stSpin === 'GIVEN' && w.status !== 'GIVEN') return false;
+                    if (!qSpin) return true;
+                    const hay = [w.mssv, w.hoten, w.prizeName, w.code].join(' ').toLowerCase();
+                    return hay.includes(qSpin);
+                });
+                if (filteredSpins.length === 0) {
+                    spinWinListEl.innerHTML = `<p class="text-xs text-gray-400 text-center py-6 md:col-span-2">Chưa có lượt trúng quà vòng quay nào khớp bộ lọc.</p>`;
+                } else {
+                    spinWinListEl.innerHTML = filteredSpins.map(w => {
+                        const isGiven = w.status === 'GIVEN';
+                        return `
+                            <div class="flex items-start justify-between gap-3 p-3.5 rounded-2xl border-2 ${isGiven ? 'border-emerald-300 bg-emerald-50/70' : 'border-amber-300 bg-white shadow-sm'} transition">
+                                <div class="flex items-start gap-2.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-2xl shrink-0">${escapeHtml(w.prizeIcon || '🎁')}</div>
+                                    <div class="min-w-0 space-y-0.5">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="font-black text-xs sm:text-sm text-gray-900">${escapeHtml(w.hoten || w.mssv)}</span>
+                                            <span class="bg-red-100 text-red-700 font-extrabold text-[10px] px-2 py-0.5 rounded-full">${escapeHtml(w.mssv)}</span>
+                                        </div>
+                                        <p class="text-xs font-black text-emerald-800">🎁 Trúng: ${escapeHtml(w.prizeName)}</p>
+                                        <p class="text-[10px] text-gray-500 font-mono">${escapeHtml(w.code)} • ${escapeHtml(w.time)}${isGiven && w.givenAt ? ` • Đã trao ${escapeHtml(w.givenAt)}` : ''}</p>
+                                        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                            <button type="button" onclick="toggleSpinWinStatusById('${escapeHtml(w.winId)}')" class="text-[10px] font-black px-2.5 py-1 rounded-lg shadow-xs transition cursor-pointer ${isGiven ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-amber-400 hover:bg-emerald-600 hover:text-white text-red-950'}">
+                                                ${isGiven ? '✅ Đã Trao Quà (Bấm hoàn tác)' : '✅ Đánh Dấu Đã Trao Quà'}
+                                            </button>
+                                            <button type="button" onclick="deleteSpinWinById('${escapeHtml(w.winId)}')" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-red-100 hover:bg-red-600 text-red-700 hover:text-white transition cursor-pointer">
+                                                🗑️ Xóa
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
 
             if (broadcastCountEl) broadcastCountEl.textContent = `${broadcastMessagesList.length} thông báo`;
             if (broadcastListEl) {
@@ -10387,10 +11641,93 @@
             if (hist.length > 0) {
                 const latest = hist[0] || {};
                 const isGiven = latest.status === 'GIVEN';
-                const tooltip = hist.map(h => `${h.code || ''}: ${h.name || ''} (${h.status === 'GIVEN' ? 'Đã trao quà' : 'Chờ BTC trao'})`).join(' | ');
-                sub += `<div class="mt-1"><button type="button" onclick="toggleLatestBtcTicketByIndex(${index})" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border transition ${isGiven ? 'text-emerald-800 bg-emerald-100 border-emerald-300 hover:bg-emerald-200' : 'text-purple-800 bg-purple-100 border-purple-300 hover:bg-purple-200'}" title="${escapeHtml(tooltip)} — Bấm để đổi trạng thái Đã Trao Quà">${isGiven ? '✅' : '🎫'} Vé ${escapeHtml(latest.code || 'VE204')}: ${isGiven ? 'BTC đã trao quà' : 'Chờ BTC tặng quà'}</button></div>`;
+                const isConv = latest.status === 'CONVERTED_SPIN';
+                const tooltip = hist.map(h => `${h.code || ''}: ${h.name || ''} (${h.status === 'GIVEN' ? 'Đã trao quà' : (h.status === 'CONVERTED_SPIN' ? 'Đã đổi lượt quay' : 'Đổi được lượt quay')})`).join(' | ');
+                const badgeCls = isGiven
+                    ? 'text-emerald-800 bg-emerald-100 border-emerald-300 hover:bg-emerald-200'
+                    : (isConv ? 'text-sky-800 bg-sky-100 border-sky-300 hover:bg-sky-200' : 'text-purple-800 bg-purple-100 border-purple-300 hover:bg-purple-200');
+                const badgeText = isGiven ? 'BTC đã trao quà' : (isConv ? 'Đã đổi lượt quay' : 'Đổi được 1 lượt quay');
+                sub += `<div class="mt-1"><button type="button" onclick="toggleLatestBtcTicketByIndex(${index})" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border transition ${badgeCls}" title="${escapeHtml(tooltip)} — Bấm để đổi trạng thái">${isGiven ? '✅' : (isConv ? '🎡' : '🎫')} Vé ${escapeHtml(latest.code || 'VE204')}: ${badgeText}</button></div>`;
+            }
+            const userMssv = normalizeMssv(row && row.mssv);
+            const userWins = userMssv ? (spinWinsList || []).filter(w => normalizeMssv(w.mssv) === userMssv) : [];
+            const stCount = getSpinTicketsCount(row);
+            if (stCount > 0 || userWins.length > 0) {
+                const winText = userWins.map(w => `${w.prizeIcon}${w.prizeName}`).join(', ');
+                sub += `<div class="text-[10px] font-bold text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-2 py-0.5 mt-1" title="${escapeHtml(winText)}">🎡 Thẻ quay: ${stCount}${userWins.length > 0 ? ` • Trúng: ${escapeHtml(winText)}` : ''}</div>`;
             }
             return sub;
+        }
+
+        async function toggleSpinWinStatusById(winId) {
+            const target = (spinWinsList || []).find(w => w.winId === winId);
+            if (!target) return;
+            const willMarkGiven = target.status !== 'GIVEN';
+            const nextStatus = willMarkGiven ? 'GIVEN' : 'PENDING_GIFT';
+            const nextGivenAt = willMarkGiven ? getFormattedNowStr() : '';
+            const payload = {
+                hoten: target._rawHoten,
+                thoigian: target._rawThoigian,
+                phongban: target.prizeId,
+                wishlist: JSON.stringify({
+                    winId: target.winId,
+                    mssv: target.mssv,
+                    hoten: target.hoten,
+                    prizeId: target.prizeId,
+                    prizeName: target.prizeName,
+                    prizeIcon: target.prizeIcon,
+                    code: target.code,
+                    time: target.time,
+                    status: nextStatus,
+                    ...(nextGivenAt ? { givenAt: nextGivenAt } : {})
+                }),
+                blacklist: nextStatus
+            };
+            showToast(`⏳ Đang cập nhật trạng thái trao quà "${target.prizeName}"...`, '🎡');
+            try {
+                await dbPatchRow('hoten', target._rawHoten, payload);
+                target.status = nextStatus;
+                target.givenAt = nextGivenAt;
+                renderAdminModerationPanels();
+                renderLuckyWheelSection();
+                showToast(willMarkGiven ? `✅ Đã đánh dấu đã trao "${target.prizeName}" cho ${target.hoten}!` : `🔄 Đã chuyển "${target.prizeName}" về Chờ trao quà.`, '🎁');
+                await fetchAdminData();
+            } catch (err) {
+                alert('Không thể cập nhật trạng thái quà vòng quay lúc này!');
+            }
+        }
+
+        async function deleteSpinWinById(winId) {
+            const target = (spinWinsList || []).find(w => w.winId === winId);
+            if (!target) return;
+            if (!confirm(`Xóa bản ghi trúng thưởng "${target.prizeName}" của ${target.hoten} (${target.mssv})?\n(Nếu là quà giới hạn 1 cái, số lượng sẽ tự hoàn về kho.)`)) return;
+            try {
+                await dbDeleteRow('hoten', target._rawHoten);
+                showToast(`🗑️ Đã xóa kết quả quay "${target.prizeName}" của ${target.hoten}.`, '✅');
+                await fetchAdminData();
+                renderLuckyWheelSection();
+            } catch (err) {
+                alert('Không thể xóa kết quả quay lúc này!');
+            }
+        }
+
+        function exportSpinWinnersCSV() {
+            if (!spinWinsList || spinWinsList.length === 0) {
+                alert('Chưa có ai quay trúng quà vòng quay để xuất CSV!');
+                return;
+            }
+            const headers = ['STT', 'Ma Ve Quay', 'MSSV', 'Ho va Ten', 'Phan Qua Trung', 'Thoi Gian Quay', 'Trang Thai Trao Qua', 'Thoi Gian Da Trao'];
+            const rows = spinWinsList.map((w, i) => [
+                i + 1,
+                w.code || w.winId,
+                w.mssv || '',
+                w.hoten || '',
+                w.prizeName || w.prizeId,
+                w.time || '',
+                w.status === 'GIVEN' ? 'BTC Da Trao Qua' : 'Cho Trao Hom Di Choi',
+                w.givenAt || ''
+            ]);
+            downloadCSVFile('Danh_Sach_Trung_Thuong_Vong_Quay_204.csv', headers, rows);
         }
 
         async function resetStudentPasswordByIndex(idx) {
