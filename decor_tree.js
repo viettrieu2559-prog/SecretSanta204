@@ -448,10 +448,18 @@
     function mergeTreeWishesFromRows(rawRows) {
         const rows = Array.isArray(rawRows) ? rawRows : [];
         const deduped = new Map();
+        const seenSenderTarget = new Set();
 
         rows.forEach((r) => {
             const w = (r && r.wishId && r.targetMssv !== undefined && !r._rawHoten) ? r : parseTreeWishRow(r);
             if (!w) return;
+            const sMssv = normMssv(w.senderMssv);
+            const tMssv = normMssv(w.targetMssv);
+            if (sMssv && tMssv && sMssv !== tMssv) {
+                const pairKey = `${sMssv}=>${tMssv}`;
+                if (seenSenderTarget.has(pairKey)) return;
+                seenSenderTarget.add(pairKey);
+            }
             const key = w.wishId || `${w.targetMssv}|${w.senderName}|${w.createdAt}`;
             deduped.set(key, w);
         });
@@ -459,6 +467,10 @@
         const nowMs = Date.now();
         state.optimisticWishes = state.optimisticWishes.filter((ow) => {
             const key = ow.wishId;
+            const owPair = (ow.senderMssv && ow.targetMssv && normMssv(ow.senderMssv) !== normMssv(ow.targetMssv))
+                ? `${normMssv(ow.senderMssv)}=>${normMssv(ow.targetMssv)}`
+                : '';
+            if (owPair && seenSenderTarget.has(owPair)) return false;
             return !deduped.has(key) && nowMs < (ow._expiresAt || 0);
         });
 
@@ -475,6 +487,14 @@
         state.allWishes = combined;
         state.wishesByTarget = byTarget;
         return combined;
+    }
+
+    function hasSentWishToTarget(senderMssv, targetMssv) {
+        const s = normMssv(senderMssv);
+        const t = normMssv(targetMssv);
+        if (!s || !t) return false;
+        const pool = [...(state.allWishes || []), ...(state.optimisticWishes || [])];
+        return pool.some(w => w && normMssv(w.senderMssv) === s && normMssv(w.targetMssv) === t);
     }
 
     function getWishesForMssv(mssv) {
@@ -505,6 +525,7 @@
         }
         const rewardedTargets = new Set();
         const wishIds = [];
+        const entries = [];
 
         (state.allWishes || []).forEach((w) => {
             if (!w || !w.wishId) return;
@@ -515,10 +536,12 @@
             if (rewardedTargets.has(tMssv)) return;
             rewardedTargets.add(tMssv);
             wishIds.push(w.wishId);
+            entries.push({ wishId: w.wishId, targetMssv: tMssv });
         });
 
         return {
             wishIds,
+            entries,
             totalPts: wishIds.length * TREE_WISH_REWARD_PTS,
             rewardedTargets
         };
@@ -1881,9 +1904,9 @@
                             </div>
                         </div>
                         <button type="button"
-                                class="dt-action-btn dt-btn-crimson px-4 py-2.5 text-xs sm:text-sm"
+                                class="dt-action-btn ${(!isMyTree && myMssv && hasSentWishToTarget(myMssv, targetMssv)) ? 'dt-btn-glass opacity-90' : 'dt-btn-crimson'} px-4 py-2.5 text-xs sm:text-sm"
                                 onclick="DecorTree204.openComposeWishModal('${esc(targetMssv)}')">
-                            ✨ Treo Lời Chúc Lên Cây
+                            ${(!isMyTree && myMssv && hasSentWishToTarget(myMssv, targetMssv)) ? '✅ Đã Gửi Lời Chúc (1/1)' : '✨ Treo Lời Chúc Lên Cây'}
                         </button>
                     </div>
 
@@ -2118,20 +2141,30 @@
 
         state.composeTargetMssv = normMssv(target.mssv || target.hoten);
         const me = getCurrentUser();
+        if (me && me._isAdminSpectator) {
+            toast('🛡️ Chế độ theo dõi Admin chỉ xem cây & trạng thái — không gửi lời chúc từ tài khoản ảo.', '🛡️');
+            return;
+        }
         const senderMssv = me && me.mssv ? normMssv(me.mssv) : '';
         const defaultSender = me && me.hoten ? String(me.hoten).trim() : '';
         const rewardInfo = getEligibleRewardedWishIdsBySender(senderMssv);
         const isSelfTree = Boolean(senderMssv && senderMssv === state.composeTargetMssv);
         const alreadyRewarded = Boolean(senderMssv && rewardInfo.rewardedTargets.has(state.composeTargetMssv));
+        const alreadySentThisTarget = Boolean(!isSelfTree && senderMssv && hasSentWishToTarget(senderMssv, state.composeTargetMssv));
+        if (alreadySentThisTarget) {
+            toast(`💌 Bạn đã gửi lời chúc lên cây của ${target.hoten || state.composeTargetMssv} rồi! Mỗi người chỉ được gửi 1 lần cho mỗi bạn (+${TREE_WISH_REWARD_PTS} PTS/người).`, '🔒');
+            closeComposeModal();
+            return;
+        }
         let rewardNoticeHtml = '';
         if (!senderMssv) {
             rewardNoticeHtml = '⚠️ Bạn cần đăng nhập bằng MSSV để gửi thư &amp; nhận ngay <strong>+200 PTS</strong> cho bản thân.';
         } else if (isSelfTree) {
             rewardNoticeHtml = '💡 Tự treo lên cây của mình không được cộng <strong>+200 PTS</strong> (chỉ gửi cho người khác mới cộng cho bạn).';
         } else if (alreadyRewarded) {
-            rewardNoticeHtml = `✅ Bạn đã nhận <strong>+${TREE_WISH_REWARD_PTS} PTS</strong> khi gửi cho bạn này trước đó — lời chúc mới vẫn sẽ treo lên cây!`;
+            rewardNoticeHtml = `✅ Bạn đã nhận <strong>+${TREE_WISH_REWARD_PTS} PTS</strong> cho bạn này rồi.`;
         } else {
-            rewardNoticeHtml = `🎁 Gửi lời chúc cho bạn này sẽ cộng ngay <strong>+${TREE_WISH_REWARD_PTS} PTS</strong> cho BẠN (người viết)!`;
+            rewardNoticeHtml = `🎁 Gửi lời chúc cho bạn này sẽ cộng ngay <strong>+${TREE_WISH_REWARD_PTS} PTS</strong> cho BẠN (người viết) — tối đa 1 lần/người!`;
         }
 
         const modal = document.getElementById('decorTreeComposeModal');
@@ -2266,9 +2299,19 @@
         const target = members.find(m => normMssv(m.mssv || m.hoten) === targetMssv);
         const targetName = target ? String(target.hoten || targetMssv) : targetMssv;
         const me = getCurrentUser();
+        if (me && me._isAdminSpectator) {
+            toast('🛡️ Chế độ theo dõi Admin không gửi lời chúc từ tài khoản ảo.', '🛡️');
+            return;
+        }
         const senderMssv = me && me.mssv ? normMssv(me.mssv) : '';
         if (!senderMssv) {
             toast('Vui lòng đăng nhập tài khoản trước khi gửi lời chúc lên cây thông!', '⚠️');
+            return;
+        }
+        const isSelfTree = Boolean(senderMssv && targetMssv && senderMssv === targetMssv);
+        if (!isSelfTree && hasSentWishToTarget(senderMssv, targetMssv)) {
+            toast(`🔒 Mỗi người chỉ được gửi tối đa 1 lời chúc cho mỗi bạn (${targetName}) và nhận +${TREE_WISH_REWARD_PTS} PTS 1 lần!`, '⚠️');
+            closeComposeModal();
             return;
         }
         const rewardBefore = getEligibleRewardedWishIdsBySender(senderMssv);
@@ -2357,6 +2400,10 @@
                     markPlayQuestCompleted('gift_or_wish', true);
                 }
             } catch (e) {}
+
+            if (typeof global.onTreeWishUpdated === 'function') {
+                try { global.onTreeWishUpdated({ targetMssv, senderMssv, wishObj, willAward200, persist: true }); } catch (e) {}
+            }
 
             renderTreePanel(getMembersList(), true);
         } catch (err) {
