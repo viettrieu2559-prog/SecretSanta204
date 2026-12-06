@@ -3,7 +3,7 @@
  * Standalone module for Secret Santa 204 (2026)
  * Exposes window.AvatarGifts204:
  *   1. Avatar Item Overlays & Equip System (6 Noel Shop Items)
- *   2. BTC Real Gifts Showcase (5 BTC Gifts + Modal & Embedded Renderer)
+ *   2. BTC Real Gifts Showcase (Top 3 Water Bottles until 24/12 + 8 Lucky Wheel Prizes)
  */
 (function (global) {
     'use strict';
@@ -27,18 +27,46 @@
 
     const BTC_REAL_GIFTS_LIST = [
         {
+            id: 'binh_nuoc_top3',
+            name: 'Bình nước (Top 3 Đua Top)',
+            emoji: '🥤',
+            category: 'Giải Đua Top • Giới Hạn 3 Bình',
+            highlight: 'Top 3 BXH đến 24/12',
+            giftType: 'TOP3',
+            maxStock: 3,
+            wheelWeight: 0,
+            accentColor: '#0d9488',
+            bgGradient: 'linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%)',
+            borderColor: '#5eead4',
+            badgeBg: '#ccfbf1',
+            badgeText: '#115e59',
+            shortDesc: '3 bình nước dành cho 3 người duy nhất dẫn đầu Đua Top tính đến hết 24/12',
+            detailDesc: 'Phần thưởng đặc biệt dành riêng cho Top 3 thành viên có Tổng Điểm Đua Top cao nhất tính đến hết ngày 24/12/2026 (tổng cộng chỉ có 3 bình duy nhất!).',
+            svgBadge: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true">
+                <circle cx="32" cy="32" r="30" fill="#ccfbf1" stroke="#14b8a6" stroke-width="2.5"/>
+                <rect x="25" y="12" width="14" height="6" rx="2" fill="#0f766e" stroke="#134e4a" stroke-width="1.6"/>
+                <rect x="22" y="18" width="20" height="32" rx="6" fill="#2dd4bf" stroke="#0f766e" stroke-width="2"/>
+                <path d="M22 29H42" stroke="#ffffff" stroke-width="2.5" opacity="0.7"/>
+                <text x="32" y="40" text-anchor="middle" font-size="6.5" font-weight="900" fill="#134e4a" font-family="sans-serif">TOP 3</text>
+            </svg>`
+        },
+        {
             id: 'ao_dau_fpoly',
             name: 'Áo đấu Fpoly',
             emoji: '👕',
-            category: 'Thời Trang Sưu Tầm',
-            highlight: 'Cực Chất • Bản Giới Hạn',
+            category: 'Quà Random • Cực Hiếm',
+            highlight: 'Chỉ có 1 cái duy nhất',
+            giftType: 'WHEEL',
+            maxStock: 1,
+            wheelWeight: 0.5,
+            wheelColor: '#ea580c',
             accentColor: '#ea580c',
             bgGradient: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)',
             borderColor: '#fdba74',
             badgeBg: '#ffedd5',
             badgeText: '#9a3412',
-            shortDesc: 'Áo đấu thể thao FPoly năng động, bản sưu tầm cực chất',
-            detailDesc: 'Thiết kế form thể thao năng động, thoáng mát, mang dấu ấn sinh viên FPoly để bạn tự tin diện đi học, đi sự kiện hay giữ làm kỷ niệm.',
+            shortDesc: 'Áo đấu thể thao FPoly bản sưu tầm (chỉ có 1 cái duy nhất)',
+            detailDesc: 'Thiết kế form thể thao năng động, thoáng mát, mang dấu ấn sinh viên FPoly. Số lượng toàn sự kiện chỉ có đúng 1 chiếc duy nhất trên Vòng Quay May Mắn!',
             svgBadge: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true">
                 <circle cx="32" cy="32" r="30" fill="#ffedd5" stroke="#fb923c" stroke-width="2.5"/>
                 <path d="M21 17L12 24L17 31L22 28V48H42V28L47 31L52 24L43 17L37 20C34.5 21.5 29.5 21.5 27 20L21 17Z" fill="#ea580c" stroke="#9a3412" stroke-width="2" stroke-linejoin="round"/>
@@ -51,8 +79,12 @@
             id: 'kem_danh_rang',
             name: 'Kem đánh răng',
             emoji: '🪥',
-            category: 'Siêu Thiết Thực',
+            category: 'Quà Random • Siêu Thiết Thực',
             highlight: 'Bất Ngờ • Vui Nhộn',
+            giftType: 'WHEEL',
+            maxStock: null,
+            wheelWeight: 28.5 / 5,
+            wheelColor: '#0284c7',
             accentColor: '#0284c7',
             bgGradient: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
             borderColor: '#7dd3fc',
@@ -73,8 +105,12 @@
             id: 'mat_na',
             name: 'Mặt nạ',
             emoji: '🎭',
-            category: 'Chăm Sóc & Check-in',
+            category: 'Quà Random • Chăm Sóc',
             highlight: 'Thư Giãn • Xinh Xắn',
+            giftType: 'WHEEL',
+            maxStock: null,
+            wheelWeight: 28.5 / 5,
+            wheelColor: '#db2777',
             accentColor: '#db2777',
             bgGradient: 'linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%)',
             borderColor: '#f9a8d4',
@@ -95,15 +131,19 @@
             id: 'keo_mut',
             name: 'Kẹo mút',
             emoji: '🍭',
-            category: 'Ngọt Ngào Noel',
+            category: 'Quà Random • Ngọt Ngào',
             highlight: 'Hương Vị Giáng Sinh',
+            giftType: 'WHEEL',
+            maxStock: null,
+            wheelWeight: 70,
+            wheelColor: '#dc2626',
             accentColor: '#dc2626',
             bgGradient: 'linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)',
             borderColor: '#fca5a5',
             badgeBg: '#fee2e2',
             badgeText: '#991b1b',
             shortDesc: 'Kẹo mút ngọt ngào mang hương vị Giáng Sinh ấm áp',
-            detailDesc: 'Vị ngọt dịu đầy sắc màu lễ hội giúp buổi gặp mặt Secret Santa thêm rộn ràng, vui tươi và tràn đầy năng lượng tích cực.',
+            detailDesc: 'Vị ngọt dịu đầy sắc màu lễ hội giúp buổi gặp mặt Secret Santa thêm rộn ràng, vui tươi và tràn đầy năng lượng tích cực!',
             svgBadge: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true">
                 <circle cx="32" cy="32" r="30" fill="#fee2e2" stroke="#f87171" stroke-width="2.5"/>
                 <line x1="32" y1="35" x2="32" y2="52" stroke="#cbd5e1" stroke-width="3.6" stroke-linecap="round"/>
@@ -116,15 +156,19 @@
             id: 'mu_lien_quan_10_fest',
             name: 'Mũ Liên quân 10 Fest',
             emoji: '🧢',
-            category: 'Phiên Bản Kỷ Niệm',
-            highlight: 'Độc Đáo • 10 Fest',
+            category: 'Quà Random • Hiếm (1 Cái)',
+            highlight: 'Chỉ có 1 cái duy nhất',
+            giftType: 'WHEEL',
+            maxStock: 1,
+            wheelWeight: 1.0,
+            wheelColor: '#4f46e5',
             accentColor: '#4f46e5',
             bgGradient: 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%)',
             borderColor: '#a5b4fc',
             badgeBg: '#e0e7ff',
             badgeText: '#3730a3',
-            shortDesc: 'Chiếc mũ kỷ niệm Liên Quân 10 Fest cực ngầu',
-            detailDesc: 'Mũ lưỡi trai kỷ niệm Liên Quân 10 Fest cực ngầu dành cho các kiện tướng 204 — đội vào là bật mood chiến game và tỏa sáng!',
+            shortDesc: 'Chiếc mũ kỷ niệm Liên Quân 10 Fest cực ngầu (chỉ có 1 cái duy nhất)',
+            detailDesc: 'Mũ lưỡi trai kỷ niệm Liên Quân 10 Fest bản giới hạn duy nhất 1 chiếc dành cho kiện tướng 204 may mắn nhất trên Vòng Quay!',
             svgBadge: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true">
                 <circle cx="32" cy="32" r="30" fill="#e0e7ff" stroke="#818cf8" stroke-width="2.5"/>
                 <path d="M16 35C16 24 23 18 32 18C41 18 48 24 48 35H16Z" fill="#4338ca" stroke="#1e1b4b" stroke-width="2"/>
@@ -132,8 +176,80 @@
                 <circle cx="32" cy="17" r="2.5" fill="#fbbf24" stroke="#78350f" stroke-width="1.4"/>
                 <polygon points="32,22 34,26 38,26.5 35,29 35.8,33 32,31 28.2,33 29,29 26,26.5 30,26" fill="#fde047"/>
             </svg>`
+        },
+        {
+            id: 'but_khong_lo',
+            name: 'Bút khổng lồ',
+            emoji: '🖊️',
+            category: 'Quà Random • Độc Lạ (1 Cái)',
+            highlight: 'Chỉ có 1 cái duy nhất',
+            giftType: 'WHEEL',
+            maxStock: 1,
+            wheelWeight: 28.5 / 5,
+            wheelColor: '#d97706',
+            accentColor: '#d97706',
+            bgGradient: 'linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%)',
+            borderColor: '#fcd34d',
+            badgeBg: '#fef3c7',
+            badgeText: '#92400e',
+            shortDesc: 'Chiếc bút khổng lồ siêu hài hước — độc nhất 1 chiếc làm quà random!',
+            detailDesc: 'Cầm lên viết là cả phòng ngoái nhìn! Một chiếc bút size khổng lồ vừa viết được vừa làm đạo cụ chụp ảnh cực mặn cho thành viên may mắn nhất.',
+            svgBadge: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true">
+                <circle cx="32" cy="32" r="30" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+                <rect x="26" y="14" width="12" height="30" rx="3" transform="rotate(24 32 32)" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+                <polygon points="21,46 29,49 21,54" fill="#fde68a" stroke="#78350f" stroke-width="1.6"/>
+            </svg>`
+        },
+        {
+            id: 'tui_thom',
+            name: 'Túi thơm',
+            emoji: '🌸',
+            category: 'Quà Random • Thư Giãn (1 Cái)',
+            highlight: 'Chỉ có 1 cái duy nhất',
+            giftType: 'WHEEL',
+            maxStock: 1,
+            wheelWeight: 28.5 / 5,
+            wheelColor: '#9333ea',
+            accentColor: '#9333ea',
+            bgGradient: 'linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%)',
+            borderColor: '#d8b4fe',
+            badgeBg: '#f3e8ff',
+            badgeText: '#6b21a8',
+            shortDesc: '1 túi thơm dịu nhẹ treo tủ đồ, bàn làm việc hoặc phòng ngủ',
+            detailDesc: 'Hương thơm dễ chịu, nhỏ gọn và tinh tế giúp góc làm việc hay tủ quần áo của bạn lúc nào cũng thoang thoảng mùi lễ hội.',
+            svgBadge: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true">
+                <circle cx="32" cy="32" r="30" fill="#f3e8ff" stroke="#c084fc" stroke-width="2.5"/>
+                <path d="M24 22L21 15H43L40 22H24Z" fill="#a855f7" stroke="#581c87" stroke-width="1.8"/>
+                <rect x="20" y="23" width="24" height="25" rx="6" fill="#c084fc" stroke="#581c87" stroke-width="2"/>
+                <path d="M22 23H42" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="32" cy="35" r="4.5" fill="#fdf4ff"/>
+            </svg>`
+        },
+        {
+            id: 'do_choi_cho_cho',
+            name: 'Đồ chơi cho chó',
+            emoji: '🦴',
+            category: 'Quà Random • Cực Lầy (1 Cái)',
+            highlight: 'Chỉ có 1 cái duy nhất',
+            giftType: 'WHEEL',
+            maxStock: 1,
+            wheelWeight: 28.5 / 5,
+            wheelColor: '#16a34a',
+            accentColor: '#16a34a',
+            bgGradient: 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)',
+            borderColor: '#86efac',
+            badgeBg: '#dcfce7',
+            badgeText: '#166534',
+            shortDesc: '1 món đồ chơi cho cún cưng (hoặc tặng boss Goldy Phòng 204!)',
+            detailDesc: 'Món quà troll siêu dễ thương dành cho hội yêu thú cưng — ai quay trúng nhớ đem khoe ngay hôm đi chơi hoặc tặng cho bé Poodle Goldy nhé!',
+            svgBadge: `<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true">
+                <circle cx="32" cy="32" r="30" fill="#dcfce7" stroke="#4ade80" stroke-width="2.5"/>
+                <path d="M21 26C17 26 15 29 17 32C15 35 17 38 21 38C23 38 24 36.5 25 35H39C40 36.5 41 38 43 38C47 38 49 35 47 32C49 29 47 26 43 26C41 26 40 27.5 39 29H25C24 27.5 23 26 21 26Z" fill="#fde047" stroke="#166534" stroke-width="2" stroke-linejoin="round"/>
+            </svg>`
         }
     ];
+
+    const WHEEL_PRIZES_LIST = BTC_REAL_GIFTS_LIST.filter(g => g.giftType === 'WHEEL');
 
     let _isSavingEquip = false;
     let _pendingEquipSync = false;
@@ -990,6 +1106,20 @@
         } catch (e) {}
     }
 
+    function navigateToWheel() {
+        closeBtcGiftsShowcaseModal();
+        try {
+            if (typeof global.switchEventPart === 'function') global.switchEventPart(1);
+            if (typeof global.switchHubTab === 'function') global.switchHubTab('shop');
+            setTimeout(function () {
+                const target = document.getElementById('luckyWheelSectionCard') || document.getElementById('btcCollectionProgressText');
+                if (target && typeof target.scrollIntoView === 'function') {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }, 140);
+        } catch (e) {}
+    }
+
     function buildBtcGiftsShowcaseHtml() {
         const rec = getCurrentStudentRecord();
         const ownedCount = (rec && Array.isArray(rec.vat_pham_so_huu))
@@ -1028,18 +1158,18 @@
                     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
                         <div>
                             <span style="display:inline-block;background:#fde047;color:#450a0a;font-size:10px;font-weight:900;padding:3px 10px;border-radius:9999px;text-transform:uppercase;letter-spacing:0.05em;">
-                                🎄 Secret Santa 204 • Quà Thật Từ BTC
+                                🎄 Secret Santa 204 • Kho Quà Thật Từ BTC
                             </span>
                             <h3 style="margin:6px 0 0;font-size:20px;font-weight:900;color:#ffffff;line-height:1.25;">
-                                🎁 Thông Tin Các Món Quà Thực Tế Từ BTC
+                                🎁 Thông Tin Các Phần Quà Thực Tế Từ BTC (${BTC_REAL_GIFTS_LIST.length} Loại Quà)
                             </h3>
                         </div>
                         <span style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.3);color:#fef08a;font-size:11px;font-weight:800;padding:5px 12px;border-radius:9999px;white-space:nowrap;">
-                            ✨ Hiện có ${BTC_REAL_GIFTS_LIST.length} món quà đã hé lộ
+                            ✨ Top 3 Đua Top + ${WHEEL_PRIZES_LIST.length} Quà Vòng Quay
                         </span>
                     </div>
                     <div class="ss26-btc-note-pill">
-                        🎁 Danh sách quà tặng thực tế từ BTC (Tạm thời 5 món trên — Ban Tổ Chức có thể cập nhật thêm nhiều phần quà bí mật khác!)
+                        🥤 <strong>3 Bình nước</strong> tặng 3 người dẫn đầu BXH Đua Top đến hết <strong>24/12</strong> • 🎡 <strong>8 món quà Random</strong> trên Vòng Quay May Mắn (đổi 10.000 PTS/thẻ sau khi sưu tập đủ 6/6 vật phẩm)!
                     </div>
                 </div>
 
@@ -1050,16 +1180,22 @@
                 <div class="ss26-btc-footer-bar">
                     <div style="min-width:200px;flex:1;">
                         <p style="margin:0;font-size:13px;font-weight:900;color:#fde047;">
-                            🎫 Cách nhận quà BTC: Đổi đủ 6/6 Vật Phẩm Noel để nhận Vé Xác Nhận!
+                            🎫 Đổi đủ 6/6 Vật Phẩm Noel → Nhận Vé &amp; Mở Khóa Đổi Thẻ Quay (10.000 PTS/thẻ)!
                         </p>
                         <p style="margin:4px 0 0;font-size:11.5px;color:#cbd5e1;line-height:1.45;">
-                            Khi sở hữu đủ trọn bộ 6 món tại Cửa Hàng Noel${rec && rec.mssv ? ` (bạn đang có <strong style="color:#6ee7b7;">${ownedCount}/6 món</strong>)` : ''}, bạn sẽ mở khóa <strong>Vé Xác Nhận Đủ Bộ</strong> để BTC trực tiếp trao quà tại đêm hội.
+                            Khi sở hữu đủ trọn bộ 6 món tại Cửa Hàng Noel${rec && rec.mssv ? ` (bạn đang có <strong style="color:#6ee7b7;">${ownedCount}/6 món</strong>)` : ''}, bạn nhận <strong>Vé Xác Nhận Đủ Bộ</strong> và cứ mỗi <strong>+10.000 PTS</strong> dư ra sẽ đổi được <strong>1 Thẻ Quay Random Quà BTC</strong> (lưu lại để trao trực tiếp hôm đi chơi!).
                         </p>
                     </div>
-                    <button type="button" onclick="window.AvatarGifts204.navigateToRewardShopAndTickets()" class="ss26-btc-action-btn">
-                        <span>🛍️</span>
-                        <span>Tới Cửa Hàng &amp; Vé Đổi Quà (6/6)</span>
-                    </button>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <button type="button" onclick="window.AvatarGifts204.navigateToRewardShopAndTickets()" class="ss26-btc-action-btn">
+                            <span>🛍️</span>
+                            <span>Cửa Hàng (6/6)</span>
+                        </button>
+                        <button type="button" onclick="window.AvatarGifts204.navigateToWheel()" class="ss26-btc-action-btn" style="background:linear-gradient(135deg,#34d399,#10b981);color:#052e16;">
+                            <span>🎡</span>
+                            <span>Vòng Quay Quà</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         `;
@@ -1152,6 +1288,7 @@
         SHOP_ITEM_META: SHOP_ITEM_META,
         SHOP_ITEM_IDS: SHOP_ITEM_IDS,
         BTC_REAL_GIFTS_LIST: BTC_REAL_GIFTS_LIST,
+        WHEEL_PRIZES_LIST: WHEEL_PRIZES_LIST,
         getEquippedItems: getEquippedItems,
         getItemSvgOverlayHtml: getItemSvgOverlayHtml,
         buildOverlaysInnerHtml: buildOverlaysInnerHtml,
@@ -1162,6 +1299,7 @@
         renderBtcGiftsShowcase: renderBtcGiftsShowcase,
         openBtcGiftsShowcaseModal: openBtcGiftsShowcaseModal,
         closeBtcGiftsShowcaseModal: closeBtcGiftsShowcaseModal,
-        navigateToRewardShopAndTickets: navigateToRewardShopAndTickets
+        navigateToRewardShopAndTickets: navigateToRewardShopAndTickets,
+        navigateToWheel: navigateToWheel
     };
 })(window);
