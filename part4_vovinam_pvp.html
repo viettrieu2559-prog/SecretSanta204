@@ -119,6 +119,64 @@
         .lobby-avatar-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
         .touch-pad-btn { touch-action: none; user-select: none; -webkit-user-select: none; }
         .touch-pad-btn:active, .touch-pad-btn.is-down { transform: scale(0.91); filter: brightness(1.25); }
+
+        /* NÚT ĐIỀU KHIỂN KIỂU LIÊN QUÂN MOBILE (JOYSTICK TRÁI + VÒNG CUNG CHIÊU PHẢI) */
+        .lq-left-cluster { display: flex; align-items: flex-end; gap: 8px; pointer-events: auto; touch-action: none; }
+        #lqJoystickZone {
+            position: relative; width: 120px; height: 120px; border-radius: 9999px;
+            background: radial-gradient(circle, rgba(15,23,42,0.52) 0%, rgba(2,6,23,0.78) 72%, rgba(56,189,248,0.28) 100%);
+            border: 2px solid rgba(56, 189, 248, 0.55);
+            box-shadow: 0 4px 22px rgba(0, 0, 0, 0.55), inset 0 0 18px rgba(56, 189, 248, 0.16);
+            touch-action: none; flex-shrink: 0;
+        }
+        #lqJoystickKnob {
+            position: absolute; left: 50%; top: 50%; width: 48px; height: 48px;
+            margin-left: -24px; margin-top: -24px; border-radius: 9999px;
+            background: radial-gradient(circle at 35% 30%, #e0f2fe, #0284c7 65%, #1e3a8a 100%);
+            border: 2px solid #fde047; box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+            pointer-events: none; transition: transform 0.05s linear;
+        }
+        #lqSkillCluster {
+            position: relative; width: 236px; height: 184px; flex-shrink: 0;
+            pointer-events: auto; touch-action: none;
+        }
+        .lq-orb {
+            position: absolute; border-radius: 9999px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; text-align: center;
+            color: #fff; font-weight: 900; line-height: 1.05; cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.65), inset 0 2px 6px rgba(255,255,255,0.28);
+            touch-action: none; transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+        }
+        .lq-orb:active, .lq-orb.is-down { transform: scale(0.90); filter: brightness(1.3); }
+        .lq-orb.lq-not-ready { opacity: 0.48; filter: grayscale(0.35); }
+        .lq-orb.lq-ready { opacity: 1; box-shadow: 0 0 16px rgba(251, 191, 36, 0.55), 0 4px 16px rgba(0,0,0,0.65); }
+        .lq-btn-main  { right: 4px;   bottom: 4px;   width: 78px; height: 78px; background: radial-gradient(circle at 30% 25%, #fb7185, #be123c 72%, #881337); border: 3px solid #fde047; font-size: 12px; }
+        .lq-skill-1   { right: 94px;  bottom: 8px;   width: 58px; height: 58px; background: radial-gradient(circle at 30% 25%, #38bdf8, #0369a1 75%); border: 2.5px solid #bae6fd; font-size: 11px; }
+        .lq-skill-2   { right: 80px;  bottom: 72px;  width: 58px; height: 58px; background: radial-gradient(circle at 30% 25%, #c084fc, #6d28d9 75%); border: 2.5px solid #e9d5ff; font-size: 11px; }
+        .lq-skill-3   { right: 12px;  bottom: 94px;  width: 64px; height: 64px; background: radial-gradient(circle at 30% 25%, #fde047, #d97706 60%, #7e22ce 100%); color: #0f172a; border: 3px solid #fef08a; font-size: 11px; }
+        .lq-spell-1   { right: 162px; bottom: 10px;  width: 48px; height: 48px; background: radial-gradient(circle at 30% 25%, #22d3ee, #0e7490 78%); border: 2px solid #a5f3fc; font-size: 10px; }
+        .lq-spell-2   { right: 148px; bottom: 66px;  width: 48px; height: 48px; background: radial-gradient(circle at 30% 25%, #2dd4bf, #0f766e 78%); border: 2px solid #99f6e4; font-size: 10px; }
+        .lq-spell-3   { right: 102px; bottom: 132px; width: 48px; height: 48px; background: radial-gradient(circle at 30% 25%, #fbbf24, #b45309 78%); border: 2px solid #fde68a; font-size: 10px; }
+        #portraitRotateOverlay {
+            position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.94);
+            backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
+            padding: 20px; text-align: center;
+        }
+        @media (max-height: 520px) {
+            #battleHud { padding: 4px 10px; }
+            #p1HudAvatarImg, #p2HudAvatarImg { width: 32px; height: 32px; border-radius: 8px; }
+            #battleControlsBar { padding: 4px 10px; }
+            #lqJoystickZone { width: 104px; height: 104px; }
+            #lqJoystickKnob { width: 42px; height: 42px; margin-left: -21px; margin-top: -21px; }
+            #lqSkillCluster { transform: scale(0.88); transform-origin: bottom right; }
+            #lobbyOverlay { padding: 6px; }
+            #lobbyOverlay > div { padding: 10px 12px; border-radius: 16px; }
+            #weaponPickerGrid { max-height: 112px !important; }
+        }
+        @media (max-width: 640px) {
+            #lqJoystickZone { width: 96px; height: 96px; }
+            #lqSkillCluster { transform: scale(0.80); transform-origin: bottom right; }
+        }
         .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 6px; }
         .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 6px; }
@@ -276,56 +334,76 @@
         </div>
     </div>
 
-    <!-- NÚT ĐIỀU KHIỂN -->
+    <!-- NÚT ĐIỀU KHIỂN KIỂU LIÊN QUÂN MOBILE (JOYSTICK TRÁI + VÒNG CUNG CHIÊU PHẢI) -->
     <div id="battleControlsBar" class="hidden">
         <div id="battleControlsWrap">
-            <div class="pointer-events-auto flex flex-col items-center gap-1 bg-slate-950/75 backdrop-blur-md border border-white/20 rounded-2xl p-2 shadow-xl">
-                <button type="button" data-act="jump" class="touch-pad-btn w-12 h-10 rounded-xl bg-sky-600/90 hover:bg-sky-500 text-white font-black text-[11px] border border-sky-300/60 flex flex-col items-center justify-center">
-                    <span>⬆️ Nhảy</span><span class="text-[8px] opacity-85">W / K</span>
-                </button>
-                <div class="flex items-center gap-1">
-                    <button type="button" data-act="left" class="touch-pad-btn w-12 h-11 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-white font-black text-xs border border-white/25 flex flex-col items-center justify-center">
-                        <span>⬅️</span><span class="text-[8px]">A</span>
+            <div class="lq-left-cluster">
+                <div id="lqJoystickZone" aria-label="Cần điều khiển di chuyển">
+                    <span style="position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:10px;opacity:0.75;pointer-events:none;">⬆️</span>
+                    <span style="position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:10px;opacity:0.75;pointer-events:none;">🛡️</span>
+                    <span style="position:absolute;left:7px;top:50%;transform:translateY(-50%);font-size:10px;opacity:0.75;pointer-events:none;">⬅️</span>
+                    <span style="position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:10px;opacity:0.75;pointer-events:none;">➡️</span>
+                    <div id="lqJoystickKnob"></div>
+                </div>
+                <div class="flex flex-col gap-1.5 pb-1">
+                    <button type="button" data-act="jump" class="touch-pad-btn w-12 h-11 rounded-full bg-sky-600/85 hover:bg-sky-500 text-white font-black text-[10px] border-2 border-sky-300/70 flex flex-col items-center justify-center shadow-lg">
+                        <span>⬆️</span><span class="text-[8px]">Nhảy</span>
                     </button>
-                    <button type="button" data-act="crouch" class="touch-pad-btn w-12 h-11 rounded-xl bg-emerald-700/90 hover:bg-emerald-600 text-white font-black text-[10px] border border-emerald-300/50 flex flex-col items-center justify-center" title="Bấm đúng lúc để PHẢN ĐÒN (Parry)!">
-                        <span>🛡️ Thủ</span><span class="text-[8px]">S (Parry)</span>
-                    </button>
-                    <button type="button" data-act="right" class="touch-pad-btn w-12 h-11 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-white font-black text-xs border border-white/25 flex flex-col items-center justify-center">
-                        <span>➡️</span><span class="text-[8px]">D</span>
+                    <button type="button" data-act="crouch" class="touch-pad-btn w-12 h-11 rounded-full bg-emerald-600/85 hover:bg-emerald-500 text-white font-black text-[10px] border-2 border-emerald-300/70 flex flex-col items-center justify-center shadow-lg" title="Bấm đúng lúc để PHẢN ĐÒN (Parry)!">
+                        <span>🛡️</span><span class="text-[8px]">Thủ</span>
                     </button>
                 </div>
             </div>
 
-            <div class="hidden lg:flex flex-col items-center bg-slate-950/80 backdrop-blur-md border border-purple-400/40 rounded-2xl px-4 py-2 text-[10px] text-amber-100 shadow-lg">
+            <div class="hidden lg:flex flex-col items-center bg-slate-950/75 backdrop-blur-md border border-purple-400/35 rounded-2xl px-3.5 py-1.5 text-[10px] text-amber-100 shadow-lg mb-1">
                 <div id="controlsHintDesktop" class="font-bold">
-                    <strong class="text-sky-300">A/D</strong>: Chạy / Lăn Dậy • <strong class="text-sky-300">W/K</strong>: Nhảy (+J Phá Thủ) • <strong class="text-emerald-300">S</strong>: Thủ (0.24s = PARRY) • <strong class="text-amber-300">H</strong>: Giải Vây (1 Ki)
+                    <strong class="text-sky-300">A/D</strong>: Chạy • <strong class="text-sky-300">W/K</strong>: Nhảy • <strong class="text-emerald-300">S</strong>: Thủ/Parry • <strong class="text-amber-300">H</strong>: Giải Vây
                 </div>
                 <div class="text-slate-300 mt-0.5">
-                    <strong class="text-rose-300">J</strong>: Combo (Nối thẳng <strong>➔ U/I/O</strong> khi trúng!) • <strong class="text-cyan-300">L</strong>: Thuấn Thân • <strong class="text-yellow-300">O</strong>: Tuyệt Kỹ (1.5 Ki)
+                    <strong class="text-rose-300">J</strong>: Combo (Nối ➔ <strong>U/I/O</strong>) • <strong class="text-cyan-300">L</strong>: Biến • Mobile: Kéo Joystick + Bấm Vòng Cung Chiêu Liên Quân!
                 </div>
             </div>
 
-            <div class="pointer-events-auto grid grid-cols-4 gap-1 bg-slate-950/75 backdrop-blur-md border border-white/20 rounded-2xl p-2 shadow-xl">
-                <button type="button" data-act="atkCombo" class="touch-pad-btn px-2 py-2 rounded-xl bg-rose-600/95 hover:bg-rose-500 text-white font-black text-[11px] border border-rose-300/60 flex flex-col items-center justify-center min-w-[56px]">
-                    <span>👊 Đánh</span><span class="text-[8px]">J (Combo)</span>
+            <div id="lqSkillCluster" aria-label="Bảng chiêu thức kiểu Liên Quân">
+                <button type="button" data-act="dodge" id="lqBtnDodge" class="lq-orb lq-spell-1" title="Thuấn Thân (L)">
+                    <span>💨</span><span class="text-[8px]" id="lqDodgeSub">Biến</span>
                 </button>
-                <button type="button" data-act="skillU" class="touch-pad-btn px-2 py-2 rounded-xl bg-sky-600/95 hover:bg-sky-500 text-white font-black text-[11px] border border-sky-300/60 flex flex-col items-center justify-center min-w-[56px]">
-                    <span>🌀 Chiêu U</span><span class="text-[8px]">0.5 Ki</span>
+                <button type="button" data-act="burst" id="lqBtnBurst" class="lq-orb lq-spell-2" title="Giải Vây thoát choáng (H • 1 Ki)">
+                    <span>💥</span><span class="text-[8px]" id="lqBurstSub">Giải Vây</span>
                 </button>
-                <button type="button" data-act="dodge" class="touch-pad-btn px-2 py-2 rounded-xl bg-cyan-600/95 hover:bg-cyan-500 text-white font-black text-[11px] border border-cyan-300/60 flex flex-col items-center justify-center min-w-[56px]">
-                    <span>💨 Biến</span><span class="text-[8px]">L / Shift</span>
+                <button type="button" data-act="atkSweep" id="lqBtnSweep" class="lq-orb lq-spell-3" title="Quét Chân Đánh Ngã (S + J)">
+                    <span>🦶</span><span class="text-[8px]">Quét</span>
                 </button>
-                <button type="button" data-act="burst" class="touch-pad-btn px-2 py-2 rounded-xl bg-teal-600/95 hover:bg-teal-500 text-white font-black text-[11px] border border-teal-300/60 flex flex-col items-center justify-center min-w-[56px]" title="Bùng nổ kình lực thoát choáng (tốn 1.0 Ki)">
-                    <span>💥 Giải Vây</span><span class="text-[8px]">H (1 Ki)</span>
+                <button type="button" data-act="skillU" id="lqBtnSkillU" class="lq-orb lq-skill-1" title="Chiêu 1 (U • 0.5 Ki)">
+                    <span class="text-sm">🌀</span><span class="text-[9px]">Chiêu U</span><span class="text-[7px] opacity-90" id="lqUSub">0.5 Ki</span>
                 </button>
-                <button type="button" data-act="atkSweep" class="touch-pad-btn px-2 py-2 rounded-xl bg-amber-600/95 hover:bg-amber-500 text-white font-black text-[11px] border border-amber-300/60 flex flex-col items-center justify-center min-w-[56px]">
-                    <span>🦶 Quét</span><span class="text-[8px]">S + J</span>
+                <button type="button" data-act="skillI" id="lqBtnSkillI" class="lq-orb lq-skill-2" title="Chiêu 2 (I • 1.0 Ki)">
+                    <span class="text-sm">🌌</span><span class="text-[9px]">Chiêu I</span><span class="text-[7px] opacity-90" id="lqISub">1.0 Ki</span>
                 </button>
-                <button type="button" data-act="skillI" class="touch-pad-btn px-2 py-2 rounded-xl bg-purple-600/95 hover:bg-purple-500 text-white font-black text-[11px] border border-purple-300/60 flex flex-col items-center justify-center min-w-[56px]">
-                    <span>🌌 Chiêu I</span><span class="text-[8px]">1.0 Ki</span>
+                <button type="button" data-act="skillO" id="lqBtnSkillO" class="lq-orb lq-skill-3" title="Tuyệt Kỹ Vũ Trụ (O • 1.5 Ki)">
+                    <span class="text-base">☄️</span><span class="text-[9px] font-black">VŨ TRỤ</span><span class="text-[7px] font-black" id="lqOSub">1.5 Ki</span>
                 </button>
-                <button type="button" data-act="skillO" class="col-span-2 touch-pad-btn px-2 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-fuchsia-400 text-slate-950 font-black text-[11px] border border-yellow-100 flex flex-col items-center justify-center shadow">
-                    <span>☄️ Tuyệt Kỹ Vũ Trụ</span><span class="text-[8px] font-black">O (1.5 Ki)</span>
+                <button type="button" data-act="atkCombo" id="lqBtnAttack" class="lq-orb lq-btn-main" title="Đánh Thường Combo (J)">
+                    <span class="text-xl">👊</span><span class="text-[10px] font-black">ĐÁNH</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- THÔNG BÁO XOAY NGANG CHO ĐIỆN THOẠI KHI ĐANG ĐỂ MÀN HÌNH DỌC -->
+    <div id="portraitRotateOverlay" class="hidden">
+        <div class="max-w-sm w-full bg-slate-950 border-2 border-cyan-400 rounded-3xl p-5 space-y-3 shadow-2xl">
+            <div class="text-4xl animate-bounce">📱🔄</div>
+            <h3 class="font-display text-lg font-black text-amber-300">XOAY NGANG ĐIỆN THOẠI ĐỂ ĐẤU VOVINAM!</h3>
+            <p class="text-xs text-sky-100 leading-relaxed">
+                Giao diện nút chiêu kiểu <strong>Liên Quân Mobile</strong> (Joystick trái + Vòng cung chiêu phải) chơi mượt và rộng nhất khi xoay ngang màn hình!
+            </p>
+            <div class="flex flex-col gap-2 pt-1">
+                <button type="button" onclick="tryEnterLandscapeFullscreen()" class="w-full bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-black py-2.5 px-4 rounded-xl text-xs shadow cursor-pointer">
+                    ⛶ Bật Toàn Màn Hình &amp; Xoay Ngang
+                </button>
+                <button type="button" onclick="dismissPortraitRotateNotice()" class="w-full bg-white/10 hover:bg-white/20 text-slate-200 font-bold py-2 px-4 rounded-xl text-[11px] cursor-pointer">
+                    Vẫn chơi thử ở màn hình dọc
                 </button>
             </div>
         </div>
@@ -2567,6 +2645,26 @@
                 c2El.classList.remove('hidden');
             } else c2El.classList.add('hidden');
         }
+
+        // Cập nhật trạng thái sáng/hồi chiêu trên vòng cung nút Liên Quân Mobile
+        const meF = game.fighters[game.mySide];
+        if (meF) {
+            const toggleReady = (id, isReady) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.toggle('lq-ready', Boolean(isReady));
+                el.classList.toggle('lq-not-ready', !isReady);
+            };
+            toggleReady('lqBtnSkillU', meF.ki >= 50);
+            toggleReady('lqBtnSkillI', meF.ki >= 100);
+            toggleReady('lqBtnSkillO', meF.ki >= 150);
+            toggleReady('lqBtnDodge', meF.dodgeCd <= 0 && meF.exhaustTimer <= 0);
+            toggleReady('lqBtnBurst', meF.ki >= 100 && meF.stunTimer > 0);
+            const dSub = document.getElementById('lqDodgeSub');
+            if (dSub) dSub.textContent = meF.dodgeCd > 0 ? `${meF.dodgeCd.toFixed(1)}s` : 'Biến';
+            const bSub = document.getElementById('lqBurstSub');
+            if (bSub) bSub.textContent = (meF.stunTimer > 0 && meF.ki >= 100) ? 'BẤM NGAY!' : 'Giải Vây';
+        }
     }
 
     // =========================================================================
@@ -3033,6 +3131,88 @@
         btn.addEventListener('pointerdown', press); btn.addEventListener('pointerup', release);
         btn.addEventListener('pointercancel', release); btn.addEventListener('pointerleave', release);
     });
+
+    // Joystick Ảo Liên Quân Mobile (hỗ trợ kéo trái/phải, vuốt lên nhảy, kéo xuống cúi thủ/Parry, đa chạm!)
+    (function initLienQuanJoystick() {
+        const zone = document.getElementById('lqJoystickZone');
+        const knob = document.getElementById('lqJoystickKnob');
+        if (!zone || !knob) return;
+        let activePtr = null;
+        let jumpLatch = false;
+        const maxR = 36;
+
+        const updateFromPoint = (clientX, clientY) => {
+            const rect = zone.getBoundingClientRect();
+            const cx = rect.left + rect.width * 0.5;
+            const cy = rect.top + rect.height * 0.5;
+            let dx = clientX - cx;
+            let dy = clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+            knob.style.transform = `translate(${dx}px, ${dy}px)`;
+
+            touchState.left = dx < -13;
+            touchState.right = dx > 13;
+            touchState.crouch = dy > 20;
+            if (dy < -24) {
+                if (!jumpLatch && game.active) { jumpLatch = true; triggerJump(game.mySide); }
+            } else if (dy > -12) {
+                jumpLatch = false;
+            }
+        };
+
+        const resetStick = () => {
+            activePtr = null;
+            jumpLatch = false;
+            touchState.left = false;
+            touchState.right = false;
+            touchState.crouch = false;
+            knob.style.transform = 'translate(0px, 0px)';
+        };
+
+        zone.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            activePtr = e.pointerId;
+            try { zone.setPointerCapture(e.pointerId); } catch (err) {}
+            updateFromPoint(e.clientX, e.clientY);
+        });
+        zone.addEventListener('pointermove', (e) => {
+            if (activePtr !== e.pointerId) return;
+            e.preventDefault();
+            updateFromPoint(e.clientX, e.clientY);
+        });
+        zone.addEventListener('pointerup', (e) => { if (activePtr === e.pointerId) { e.preventDefault(); resetStick(); } });
+        zone.addEventListener('pointercancel', (e) => { if (activePtr === e.pointerId) resetStick(); });
+    })();
+
+    let _portraitNoticeDismissed = false;
+    window.dismissPortraitRotateNotice = function () {
+        _portraitNoticeDismissed = true;
+        document.getElementById('portraitRotateOverlay')?.classList.add('hidden');
+    };
+    window.tryEnterLandscapeFullscreen = function () {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+            el.requestFullscreen().then(() => {
+                if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+            }).catch(() => {});
+        } else if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+        }
+    };
+    function updateOrientationNotice() {
+        const ov = document.getElementById('portraitRotateOverlay');
+        if (!ov) return;
+        const isPortraitPhone = window.innerHeight > window.innerWidth && window.innerWidth <= 900;
+        if (!isPortraitPhone) {
+            ov.classList.add('hidden');
+            return;
+        }
+        ov.classList.toggle('hidden', _portraitNoticeDismissed);
+    }
+    window.addEventListener('resize', updateOrientationNotice);
+    window.addEventListener('orientationchange', updateOrientationNotice);
+    updateOrientationNotice();
 
     let lastTs = performance.now();
     function tick(now) {
