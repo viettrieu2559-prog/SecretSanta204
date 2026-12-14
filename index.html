@@ -864,25 +864,25 @@
         <iframe id="part3GameFrame" src="" title="Mini-Game Undertale 204: Boss Cún Bông" class="flex-1 w-full h-full border-0 bg-black" allow="autoplay"></iframe>
     </div>
 
-    <!-- MODAL CHƠI MINI-GAME PART 4: PHI VỤ GOLDY & XE TRƯỢT TUYẾT 204 -->
+    <!-- MODAL CHƠI MINI-GAME PART 4: VOVINAM ĐỐI KHÁNG PVP 204 -->
     <div id="part4GameModal" class="hidden fixed inset-0 bg-black z-[196] flex flex-col">
-        <div class="bg-gradient-to-r from-slate-950 via-sky-950 to-emerald-950 border-b border-amber-400/40 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 text-white shrink-0">
+        <div class="bg-gradient-to-r from-slate-950 via-sky-950 to-indigo-950 border-b border-amber-400/40 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 text-white shrink-0">
             <div class="flex items-center gap-2 min-w-0">
-                <span class="text-xl sm:text-2xl">🛷</span>
+                <span class="text-xl sm:text-2xl">🥋</span>
                 <div class="min-w-0">
-                    <p class="text-xs sm:text-sm font-black truncate text-amber-300">Part 4: Phi Vụ Goldy &amp; Xe Trượt Tuyết 204</p>
-                    <p class="text-[10px] sm:text-xs text-sky-200 truncate">Về đích 204m nhận +180 ~ 280 PTS • Chưa về đích (≥1.5s / ≥5m) nhận +40 ~ 75 PTS an ủi (Dùng chung lượt hôm nay)</p>
+                    <p class="text-xs sm:text-sm font-black truncate text-amber-300">Part 4: Vovinam vs BVN Vũ Trụ 204 (Phòng Võ Long Biên)</p>
+                    <p class="text-[10px] sm:text-xs text-sky-200 truncate">1000 HP • PVP Online Random Vũ Khí (Góp 100 ➔ Thắng +500 PTS) • Đấu AI +180~280 PTS • 5 thắng thăng 1 đai • Chơi không giới hạn!</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <span id="part4ModalScorePill" class="hidden sm:inline-flex items-center gap-1 bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold px-2.5 py-1 rounded-full">⭐ Điểm tích lũy: 150 PTS</span>
-                <span id="part4ModalRewardPill" class="bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full">🎲 Lượt hôm nay: 0/3</span>
+                <span id="part4ModalRewardPill" class="bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-full">♾️ Không giới hạn lượt</span>
                 <button type="button" onclick="closePart4GameModal()" class="bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-xl shadow transition flex items-center gap-1">
-                    <span>✕</span> <span class="hidden sm:inline">Thoát Game</span>
+                    <span>✕</span> <span class="hidden sm:inline">Thoát Sàn Đấu</span>
                 </button>
             </div>
         </div>
-        <iframe id="part4GameFrame" src="about:blank" title="Mini-Game Phi Vụ Goldy &amp; Xe Trượt Tuyết 204" class="flex-1 w-full h-full border-0 bg-slate-950" allow="autoplay"></iframe>
+        <iframe id="part4GameFrame" src="about:blank" title="Vovinam Đối Kháng PVP 204" class="flex-1 w-full h-full border-0 bg-slate-950" allow="autoplay"></iframe>
     </div>
 
     <!-- MODAL CHÚC MỪNG ĐIỂM DANH HẰNG NGÀY (DAILY CHECK-IN 50-120 PTS) -->
@@ -1598,9 +1598,9 @@
                     <span>🐩</span> <span id="partTabTitle3">Part 3: Boss Cún Bông 204</span>
                     <span id="partTabBadge3" class="text-[9px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold">Sắp tới</span>
                 </button>
-                <button type="button" id="partTab4" onclick="switchEventPart(4)" class="part-tab upcoming font-bold py-2.5 px-3 rounded-xl sm:rounded-t-xl text-xs sm:text-sm flex items-center justify-center gap-1 flex-wrap">
-                    <span>🎁</span> <span id="partTabTitle4">Part 4: The Reveal</span>
-                    <span id="partTabBadge4" class="text-[9px] bg-amber-500 text-white px-1.5 py-0.5 rounded-full font-bold">Sắp tới</span>
+                <button type="button" id="partTab4" onclick="switchEventPart(4)" class="part-tab font-bold py-2.5 px-3 rounded-xl sm:rounded-t-xl text-xs sm:text-sm flex items-center justify-center gap-1 flex-wrap">
+                    <span>🥋</span> <span id="partTabTitle4">Part 4: Vovinam PVP 204</span>
+                    <span id="partTabBadge4" class="text-[9px] bg-emerald-600 text-white px-1.5 py-0.5 rounded-full font-bold">Đang mở</span>
                 </button>
             </div>
 
@@ -1664,6 +1664,7 @@
                                         <button type="button" onclick="continueEventJourney()" class="rounded-xl bg-amber-300 hover:bg-amber-200 text-red-950 font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">✨ Tiếp tục hành trình</button>
                                         <button type="button" onclick="switchHubTab('feed'); startDailyPromptPost()" class="rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-xs sm:text-sm px-4 py-2.5 transition">📸 Chia sẻ khoảnh khắc</button>
                                         <button type="button" onclick="openBtcGiftsModal()" class="rounded-xl bg-emerald-400/90 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">🎁 Quà BTC &amp; Vòng Quay</button>
+                                        <button type="button" onclick="switchEventPart(4)" class="rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 hover:brightness-105 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">🥋 Võ Đài Vovinam PVP</button>
                                         <button type="button" onclick="switchHubTab('gifts')" class="rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-black text-xs sm:text-sm px-4 py-2.5 shadow-lg transition">📖 Thể Lệ &amp; Budget 100K</button>
                                     </div>
                                 </div>
@@ -2512,58 +2513,71 @@
                 </div>
 
                 <div id="eventPart4Content" class="hidden py-6 px-2 sm:px-4 max-w-3xl mx-auto space-y-6 text-center">
-                    <div class="w-20 h-20 bg-red-100 text-red-700 rounded-3xl flex items-center justify-center text-4xl mx-auto shadow-inner animate-bounce">
-                        🎁
+                    <div class="w-20 h-20 bg-sky-100 text-sky-700 rounded-3xl flex items-center justify-center text-4xl mx-auto shadow-inner animate-bounce">
+                        🥋
                     </div>
                     <span id="part4StatusBadge" class="inline-block bg-amber-100 text-amber-800 border border-amber-300 text-xs font-extrabold px-3.5 py-1 rounded-full uppercase">
                         ⏳ Dành Cho Sự Kiện Sắp Tới
                     </span>
-                    <h3 id="part4TitleEl" class="text-2xl sm:text-3xl font-extrabold text-gray-800">Part 4: The Reveal — Đổi Quà Bí Mật BTC &amp; Đêm Hội Mở Quà</h3>
+                    <h3 id="part4TitleEl" class="text-2xl sm:text-3xl font-extrabold text-gray-800">Part 4: Vovinam Đối Kháng PVP 204 &amp; Đêm Hội Mở Quà</h3>
                     <p id="part4DescEl" class="text-gray-600 text-xs sm:text-base leading-relaxed max-w-2xl mx-auto">
-                        Chặng cuối dành cho sự kiện sắp tới: Tham gia <strong>Phi Vụ Goldy &amp; Xe Trượt Tuyết 204</strong> (+180~280 PTS), quy đổi các <strong>Ấn Phẩm</strong> đã sưu tầm lấy <strong>Món Quà Bí Mật của BTC</strong>, công bố các cặp Secret Santa và vinh danh <strong>Top Bảng Xếp Hạng Chung Cuộc</strong>!
+                        Đấu trường <strong>Vovinam PVP 1v1 trực tiếp</strong> tại Phòng Võ Long Biên: Chọn <strong>Côn nhị khúc, Côn, Kiếm, Đao hoặc Tay không</strong>, di chuyển Trái/Phải, Nhảy né quét, Cúi né đòn cao và tung tuyệt kỹ Vovinam (+180~280 PTS)!
                     </p>
                     <div id="part4CountdownBanner" class="hidden max-w-lg mx-auto bg-slate-900 text-white rounded-2xl p-4 border-2 border-amber-400 shadow-lg space-y-1"></div>
                     <div id="part4UnlockedBar" class="hidden max-w-xl mx-auto bg-gradient-to-r from-emerald-600 to-green-700 text-white rounded-2xl p-4 border-2 border-lime-300 shadow-lg space-y-1.5">
-                        <p class="text-xs sm:text-sm font-black uppercase tracking-wide">🟢 Chặng 4 Đã Chính Thức Mở Khóa — Đêm Hội Grand Finale 204!</p>
+                        <p class="text-xs sm:text-sm font-black uppercase tracking-wide">🟢 Chặng 4 Đã Chính Thức Mở Khóa — Sàn Đấu Vovinam PVP 204!</p>
                         <p id="part4UnlockedNote" class="text-xs text-emerald-50"></p>
                         <p class="text-xs font-extrabold text-amber-200">🏆 Điểm tích lũy hiện tại của bạn: <span id="part4MyScoreText">150</span> PTS</p>
                     </div>
 
-                    <!-- THẺ KHỞI CHẠY MINI-GAME PART 4: PHI VỤ GOLDY & XE TRƯỢT TUYẾT 204 -->
-                    <div id="part4GameLauncherCard" class="bg-gradient-to-br from-slate-950 via-sky-950 to-emerald-950 text-white border-2 border-amber-400/60 rounded-2xl p-4 sm:p-5 shadow-xl overflow-hidden space-y-4">
+                    <!-- THẺ KHỞI CHẠY MINI-GAME PART 4: VOVINAM ĐỐI KHÁNG PVP 204 -->
+                    <div id="part4GameLauncherCard" class="bg-gradient-to-br from-slate-950 via-sky-950 to-indigo-950 text-white border-2 border-amber-400/60 rounded-2xl p-4 sm:p-5 shadow-xl overflow-hidden space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-5 gap-4 items-center">
                             <div class="sm:col-span-2 relative rounded-xl overflow-hidden border-2 border-sky-300/50 shadow-lg bg-black/50">
-                                <img src="room204.jpg" alt="Phi Vụ Goldy &amp; Xe Trượt Tuyết Phòng 204" class="w-full h-40 sm:h-44 object-cover brightness-90" />
-                                <span class="absolute top-2 left-2 bg-sky-600/95 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">GRAND FINALE 204</span>
-                                <span class="absolute bottom-2 right-2 bg-slate-950/90 text-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-lg border border-amber-400/50">🛷🐕 GOLDY 204M</span>
+                                <img src="vovinam-dojo.jpg" alt="Phòng Võ Vovinam FPT Polyschool Long Biên" class="w-full h-40 sm:h-44 object-cover brightness-95" />
+                                <span class="absolute top-2 left-2 bg-sky-600/95 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full shadow">PVP TRỰC TIẾP 1V1</span>
+                                <span class="absolute bottom-2 right-2 bg-slate-950/90 text-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-lg border border-amber-400/50">🥋 10 BÌNH KHÍ VOVINAM</span>
                             </div>
                             <div class="sm:col-span-3 space-y-2.5 text-left">
                                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                                    <h4 class="text-base sm:text-lg font-black text-amber-300">🛷 Phi Vụ Goldy &amp; Xe Trượt Tuyết 204</h4>
-                                    <span id="part4RewardProgressBadge" class="text-[11px] bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 font-extrabold px-2.5 py-0.5 rounded-full">🎲 Lượt thưởng hôm nay: 0/3</span>
+                                    <h4 class="text-base sm:text-lg font-black text-amber-300">🥋 Vovinam Đối Kháng PVP 204 (Phòng Võ)</h4>
+                                    <span id="part4RewardProgressBadge" class="text-[11px] bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 font-extrabold px-2.5 py-0.5 rounded-full">♾️ Không giới hạn lượt chơi</span>
                                 </div>
                                 <p class="text-xs text-sky-100 leading-relaxed">
-                                    Lái xe trượt tuyết cùng bé Goldy vượt bầu trời đêm Noel, thu thập hộp quà, né chướng ngại vật và chạm đích <strong>204m</strong> để mở kho báu cuối mùa!
+                                    Phong cách <strong>Naruto vs Bleach (BVN) • 1000 HP</strong>! Khi <strong>PVP Online sẽ Random Vũ Khí ngẫu nhiên</strong> công bằng (<strong>góp 100 PTS ➔ Thắng +500 PTS, Thua -100 PTS</strong>). <strong>Cứ thắng 5 trận sẽ thăng 1 Cấp Đai Vovinam</strong> cho đến Bạch Đai Chưởng Môn — chơi <strong>không giới hạn lượt</strong>!
                                 </p>
                                 <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
-                                    <span class="bg-amber-500/25 border border-amber-300/40 px-2 py-1 rounded-lg text-amber-200">🏆 Về đích 204m: 180 – 280 PTS / trận</span>
-                                    <span class="bg-sky-500/25 border border-sky-300/40 px-2 py-1 rounded-lg text-sky-200">💝 Chưa về đích (≥1.5s/5m): 40 – 75 PTS an ủi</span>
-                                    <span id="part4GameBestBadge" class="bg-emerald-500/25 border border-emerald-300/40 px-2 py-1 rounded-lg text-emerald-200">🏁 Về đích: 0 lần • Kỷ lục: 0đ</span>
+                                    <span class="bg-amber-500/25 border border-amber-300/40 px-2 py-1 rounded-lg text-amber-200">🎲 PVP: Random Vũ Khí • Góp 100 ➔ +500 PTS</span>
+                                    <span class="bg-sky-500/25 border border-sky-300/40 px-2 py-1 rounded-lg text-sky-200">🤖 MR. Trường AI: +180~280 PTS (Không giới hạn)</span>
+                                    <span id="part4GameBestBadge" class="bg-emerald-500/25 border border-emerald-300/40 px-2 py-1 rounded-lg text-emerald-200">🥋 Tự Vệ Nhập Môn • Thắng: 0 trận • Kỷ lục: 0đ</span>
                                 </div>
                                 <div class="pt-1 flex flex-col sm:flex-row sm:items-center gap-2">
                                     <button type="button" id="btnLaunchPart4Game" onclick="openPart4GameModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-300 via-yellow-300 to-emerald-400 text-slate-950 shadow-lg hover:brightness-105 transition inline-flex items-center justify-center gap-2">
-                                        <span>🛷</span> <span>Khởi Hành Xe Trượt Tuyết (+180~280 PTS)</span>
+                                        <span>🥋</span> <span>Vào Sàn Vovinam PVP 204 (Không Giới Hạn)</span>
                                     </button>
                                     <span id="part4GameLockNote" class="text-[11px] text-amber-200/90 font-semibold"></span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- KHUNG NHIỆM VỤ NHẬN THÊM LƯỢT CHƠI NGAY TRONG PART 4 -->
+                        <!-- BẢNG XẾP HẠNG RIÊNG CỦA VÕ ĐÀI VOVINAM 204 (THĂNG ĐAI & TOP THẮNG TRẬN) -->
+                        <div id="part4ArenaLeaderboardBox" class="bg-black/45 border border-amber-400/40 rounded-2xl p-3.5 space-y-2.5 text-left">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-xs sm:text-sm font-black text-amber-300 flex items-center gap-1.5">
+                                    <span>🏆</span> <span>Bảng Xếp Hạng Riêng Võ Đài Vovinam 204 (Thăng Đai &amp; Thắng Trận)</span>
+                                </p>
+                                <span id="part4MyBeltStatusPill" class="text-[10px] sm:text-[11px] bg-sky-500/20 text-sky-200 border border-sky-400/40 font-extrabold px-2.5 py-0.5 rounded-full">🥋 Tự Vệ Nhập Môn (0/5 trận lên Lam Đai I)</span>
+                            </div>
+                            <div id="part4ArenaLeaderboardList" class="space-y-1.5 max-h-64 overflow-y-auto pr-1 text-xs">
+                                <p class="text-sky-200/75 text-[11px] italic">Đang tải bảng xếp hạng võ sĩ...</p>
+                            </div>
+                        </div>
+
+                        <!-- KHUNG NHIỆM VỤ NHẬN THÊM LƯỢT CHO PART 2 & 3 -->
                         <div class="bg-black/35 border border-sky-400/35 rounded-2xl p-3.5 space-y-2.5 text-left">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <p class="text-xs font-black text-amber-300 flex items-center gap-1.5">
-                                    <span>🎯</span> <span>Hết lượt chơi hôm nay? Làm Nhiệm Vụ Nhận Thêm Lượt Ngay (Dùng chung Part 2, 3 &amp; 4):</span>
+                                    <span>🎯</span> <span>Vovinam Part 4 chơi KHÔNG GIỚI HẠN! (Nhiệm vụ dưới đây tăng lượt cho Part 2 &amp; Part 3):</span>
                                 </p>
                                 <button type="button" onclick="openBtcDonateModal()" class="text-[11px] bg-gradient-to-r from-rose-500 to-amber-400 text-slate-950 font-black px-2.5 py-1 rounded-lg shadow hover:brightness-105 transition">
                                     💖 Donate BTC (+5 Lượt &amp; +150 PTS)
@@ -3462,7 +3476,7 @@
                 1: { title: 'Part 1: Gathering', mode: 'open', openAt: '', note: 'Check-in quà, Cây Thông, Bảng Tin & Kênh Chat Chung' },
                 2: { title: 'Part 2: Dọn Phòng 204', mode: 'locked', openAt: '', note: 'Mini-Game Đại Chiến Dọn Phòng Họp 204 (+100~180 PTS/lượt) & Đổi Ấn Phẩm' },
                 3: { title: 'Part 3: Boss Cún Bông 204', mode: 'locked', openAt: '', note: 'Đại chiến Undertale 204: Boss Cún Bông (+160~260 PTS/trận thắng) & Sưu tầm Ấn Phẩm' },
-                4: { title: 'Part 4: The Reveal', mode: 'locked', openAt: '', note: 'Đổi Quà Bí Mật BTC, Công Bố Cặp Secret Santa & Đêm Hội Mở Quà' }
+                4: { title: 'Part 4: Vovinam PVP 204', mode: 'open', openAt: '', note: 'Đấu Trường Vovinam Đối Kháng 1v1 PVP (Côn nhị khúc, Côn, Kiếm, Đao, Tay không) & Đêm Hội Mở Quà' }
             }
         };
         let eventScheduleConfig = JSON.parse(JSON.stringify(DEFAULT_EVENT_SCHEDULE));
@@ -4341,8 +4355,8 @@
                     base.updatedAt = Number(obj.updatedAt) || 0;
                 }
                 const srcParts = (obj && obj.parts) ? obj.parts : {};
-                const legacyTitleRe = /Sneaky\s*Elf|Yêu\s*Tinh|The\s*Workshop/i;
-                const legacyNoteRe = /Sneaky\s*Elf|Yêu\s*Tinh|The\s*Workshop|350\s*[~–-]\s*600|\b350\b|100\s*[~–-]\s*300|\+500|\+300|50\s*[~–-]\s*100/i;
+                const legacyTitleRe = /Sneaky\s*Elf|Yêu\s*Tinh|The\s*Workshop|The\s*Reveal/i;
+                const legacyNoteRe = /Sneaky\s*Elf|Yêu\s*Tinh|The\s*Workshop|Phi\s*Vụ\s*Goldy|Xe\s*Trượt\s*Tuyết|350\s*[~–-]\s*600|\b350\b|100\s*[~–-]\s*300|\+500|\+300|50\s*[~–-]\s*100/i;
                 [1, 2, 3, 4].forEach(n => {
                     const p = srcParts[n] || srcParts[String(n)];
                     if (p && typeof p === 'object') {
@@ -4350,7 +4364,11 @@
                         const rawNote = p.note !== undefined ? String(p.note).trim() : '';
                         const isLegacyTitle = !rawTitle || legacyTitleRe.test(rawTitle);
                         const isLegacyNote = (p.note === undefined) || legacyNoteRe.test(rawNote);
-                        const resolvedMode = ['open', 'auto', 'locked'].includes(p.mode) ? p.mode : base.parts[n].mode;
+                        let resolvedMode = ['open', 'auto', 'locked'].includes(p.mode) ? p.mode : base.parts[n].mode;
+                        // Tự động mở khóa Part 4 (Vovinam PVP 204) trong web chính cho mọi người nếu cấu hình cũ trên Sheet vẫn đang khóa/cũ
+                        if (n === 4 && (!obj.part4PvpOpened || isLegacyTitle || isLegacyNote)) {
+                            resolvedMode = 'open';
+                        }
                         const rawOpenAt = String(p.openAt || '');
                         base.parts[n] = {
                             title: isLegacyTitle ? base.parts[n].title : rawTitle,
@@ -4583,7 +4601,7 @@
                     : (p3.mode === 'auto' && p3.openTs > 0 ? `Mở lúc ${formatVietnamDateTime(p3.openAt)}` : 'Admin chưa mở khóa chặng này.');
             }
 
-            // Cập nhật trạng thái Launcher & Modal của Part 4: Phi Vụ Goldy & Xe Trượt Tuyết 204
+            // Cập nhật trạng thái Launcher & Modal của Part 4: Vovinam Đối Kháng PVP 204
             const p4 = getPartUnlockState(4);
             const p4ScoreEl = document.getElementById('part4MyScoreText');
             const p4Wins = Math.max(0, Number(currentStudentRecord && currentStudentRecord.part4Wins) || 0);
@@ -4603,18 +4621,23 @@
             }
 
             if (p4ScoreEl) p4ScoreEl.textContent = myScore.toLocaleString('vi-VN');
-            if (p4ProgEl) p4ProgEl.textContent = `🎲 Lượt thưởng hôm nay: ${playsToday}/${maxPlaysToday}`;
-            if (p4BestEl) p4BestEl.textContent = `🏁 Về đích: ${p4Wins} lần • Kỷ lục: ${p4Best.toLocaleString('vi-VN')}đ`;
+            const p4Belt = getVovinamBeltInfo(p4Wins);
+            if (p4ProgEl) p4ProgEl.textContent = `♾️ Không giới hạn • 🥋 ${p4Belt.name}`;
+            if (p4BestEl) p4BestEl.textContent = `🥋 ${p4Belt.name} • Thắng: ${p4Wins} trận • Kỷ lục: ${p4Best.toLocaleString('vi-VN')}đ`;
             if (p4ModalScore) p4ModalScore.textContent = `⭐ Điểm tích lũy: ${myScore.toLocaleString('vi-VN')} PTS`;
-            if (p4ModalReward) p4ModalReward.textContent = `🎲 Lượt hôm nay: ${playsToday}/${maxPlaysToday}`;
+            if (p4ModalReward) p4ModalReward.textContent = `♾️ Không giới hạn • 🥋 ${p4Belt.name}`;
+            const p4BeltPill = document.getElementById('part4MyBeltStatusPill');
+            if (p4BeltPill) {
+                p4BeltPill.textContent = p4Belt.isMax
+                    ? `👑 Đạt Đai Tối Cao: ${p4Belt.name} (${p4Wins} thắng)`
+                    : `🥋 ${p4Belt.name} (${p4Belt.progressInTier}/5 trận ➔ ${p4Belt.nextName})`;
+            }
 
             if (p4LaunchBtn) {
                 p4LaunchBtn.disabled = !p4.unlocked;
                 if (p4.unlocked) {
                     p4LaunchBtn.className = 'w-full sm:w-auto px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-amber-300 via-yellow-300 to-emerald-400 text-slate-950 shadow-lg hover:brightness-105 transition inline-flex items-center justify-center gap-2 cursor-pointer';
-                    p4LaunchBtn.innerHTML = playsToday >= maxPlaysToday
-                        ? '<span>🎯</span> <span>Làm Nhiệm Vụ Nhận Thêm Lượt (Hoặc Lái Xe Giải Trí)</span>'
-                        : `<span>🛷</span> <span>Khởi Hành Xe Trượt Tuyết (+${PART4_WIN_MIN}~${PART4_WIN_MAX} PTS)</span>`;
+                    p4LaunchBtn.innerHTML = `<span>🥋</span> <span>Vào Sàn Vovinam PVP 204 (Không Giới Hạn)</span>`;
                 } else {
                     p4LaunchBtn.className = 'w-full sm:w-auto px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm bg-slate-700/80 text-slate-300 border border-slate-500/50 cursor-not-allowed inline-flex items-center justify-center gap-2 opacity-80';
                     p4LaunchBtn.innerHTML = '<span>🔒</span> <span>Chờ Mở Khóa Part 4</span>';
@@ -4622,9 +4645,7 @@
             }
             if (p4LockNote) {
                 p4LockNote.textContent = p4.unlocked
-                    ? (playsToday >= maxPlaysToday
-                        ? `⚠️ Đã hết ${playsToday}/${maxPlaysToday} lượt thưởng hôm nay! Làm nhiệm vụ bên dưới để nhận thêm lượt (vẫn có thể chơi phá kỷ lục).`
-                        : `Còn ${maxPlaysToday - playsToday} lượt nhận thưởng (Về đích: ${PART4_WIN_MIN}–${PART4_WIN_MAX} PTS • Chưa về đích ≥1.5s/5m: ${PART4_DEFEAT_MIN}–${PART4_DEFEAT_MAX} PTS)`)
+                    ? `♾️ Không giới hạn lượt! PVP Online Random Vũ Khí (Góp 100 ➔ Thắng +500 PTS) • Thắng 5 trận thăng 1 Đai Vovinam`
                     : (p4.mode === 'auto' && p4.openTs > 0 ? `Mở lúc ${formatVietnamDateTime(p4.openAt)}` : 'Admin chưa mở khóa chặng này.');
             }
 
@@ -4862,7 +4883,7 @@
                         <span>Còn ${remPlays}/${maxPlays} lượt</span>
                     </div>
                     <div class="pt-1.5 mt-1 border-t border-white/10 text-[11px] text-amber-200/90 leading-relaxed">
-                        💡 Dùng chung cho <strong>Part 2: Dọn Phòng 204 (${MINIGAME_REWARD_MIN}–${MINIGAME_REWARD_MAX} PTS)</strong>, <strong>Part 3: Boss Cún Bông (${PART3_WIN_MIN}–${PART3_WIN_MAX} PTS/thắng • ${PART3_DEFEAT_MIN}–${PART3_DEFEAT_MAX} PTS an ủi)</strong> &amp; <strong>Part 4: Xe Trượt Tuyết (${PART4_WIN_MIN}–${PART4_WIN_MAX} PTS/về đích • ${PART4_DEFEAT_MIN}–${PART4_DEFEAT_MAX} PTS an ủi)</strong>.
+                        💡 Dùng chung cho <strong>Part 2: Dọn Phòng 204 (${MINIGAME_REWARD_MIN}–${MINIGAME_REWARD_MAX} PTS)</strong>, <strong>Part 3: Boss Cún Bông (${PART3_WIN_MIN}–${PART3_WIN_MAX} PTS/thắng • ${PART3_DEFEAT_MIN}–${PART3_DEFEAT_MAX} PTS an ủi)</strong> &amp; <strong>Part 4: Vovinam PVP 204 (${PART4_WIN_MIN}–${PART4_WIN_MAX} PTS/thắng • ${PART4_DEFEAT_MIN}–${PART4_DEFEAT_MAX} PTS an ủi)</strong>.
                     </div>
                 `;
             }
@@ -5115,9 +5136,9 @@
                                 <p class="font-extrabold text-rose-800">🏆 Thắng Boss: +${PART3_WIN_MIN} – ${PART3_WIN_MAX} PTS • Thua (≥ 1 lượt): +${PART3_DEFEAT_MIN} – ${PART3_DEFEAT_MAX} PTS an ủi.</p>
                             </div>
                             <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-3.5 space-y-1">
-                                <p class="font-black text-sky-900 text-sm">🛷 Part 4: Phi Vụ Goldy &amp; Xe Trượt Tuyết 204</p>
-                                <p class="text-gray-700">• Lái xe trượt tuyết cùng Goldy vượt bầu trời đêm Noel, thu thập hộp quà, né chướng ngại vật chạm đích <strong>204m</strong> + mở Thiệp Giáng Sinh bí mật đêm hội!</p>
-                                <p class="font-extrabold text-sky-800">🏆 Về đích 204m: +${PART4_WIN_MIN} – ${PART4_WIN_MAX} PTS • Chưa về đích (≥ 1.5s/5m): +${PART4_DEFEAT_MIN} – ${PART4_DEFEAT_MAX} PTS an ủi.</p>
+                                <p class="font-black text-sky-900 text-sm">🥋 Part 4: Vovinam vs BVN Vũ Trụ 204 (1000 HP)</p>
+                                <p class="text-gray-700">• Chọn <strong>Côn nhị khúc, Côn, Kiếm, Đao hoặc Tay không</strong>, ghép trận Online PVP hoặc đấu <strong>Võ Sư AI</strong> với hiệu ứng chiêu thức cấp vũ trụ.</p>
+                                <p class="font-extrabold text-sky-800">🏆 Đấu PVP Online (người vs người): Góp 100 PTS ➔ Thắng +500 PTS, Thua mất 100 PTS • Đấu Võ Sư AI: +${PART4_WIN_MIN}–${PART4_WIN_MAX} PTS.</p>
                             </div>
                         </div>
                     </div>
@@ -7150,16 +7171,31 @@
         function openPart4GameModal() {
             const p4 = getPartUnlockState(4);
             if (!p4.unlocked) {
-                showToast('🔒 Mini-Game Part 4 (Phi Vụ Goldy & Xe Trượt Tuyết 204) sẽ mở theo lịch của Ban Tổ Chức!', '⏳');
+                showToast('🔒 Sàn Đấu Part 4 (Vovinam PVP 204) sẽ mở theo lịch của Ban Tổ Chức!', '⏳');
                 return;
             }
             const modal = document.getElementById('part4GameModal');
             const frame = document.getElementById('part4GameFrame');
             if (!modal || !frame) return;
             applyEventScheduleUI();
-            frame.src = 'part_4_phi_v_goldy_xe_tr_t_tuy_t_204.html?embed=1';
+            frame.src = 'part4_vovinam_pvp.html?embed=1';
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
+
+            // Đảm bảo nạp đầy đủ ảnh base64 thật của người chơi (kể cả khi trước đó chỉ tải mode=fast)
+            if (currentStudentRecord && currentStudentRecord.mssv && (!currentStudentRecord.phongban || !String(currentStudentRecord.phongban).startsWith('data:image'))) {
+                dbFetchRows({ fast: false }).then(rows => {
+                    const dedup = deduplicateRecords(rows || []);
+                    if (dedup.length > 0) allSheetRecordsCache = dedup;
+                    const meMssv = normalizeMssv(currentStudentRecord.mssv);
+                    const freshMe = dedup.find(r => r && normalizeMssv(r.mssv) === meMssv);
+                    if (freshMe && freshMe.phongban && String(freshMe.phongban).startsWith('data:image')) {
+                        currentStudentRecord = { ...currentStudentRecord, phongban: freshMe.phongban };
+                        try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentStudentRecord)); } catch (e) {}
+                        postPart4InitToFrame();
+                    }
+                }).catch(() => {});
+            }
         }
 
         function closePart4GameModal() {
@@ -7176,6 +7212,101 @@
             }
         }
 
+        // HỆ THỐNG CẤP ĐAI VOVINAM VIỆT VÕ ĐẠO (MỖI 5 TRẬN THẮNG THĂNG 1 ĐAI ĐẾN CAO NHẤT)
+        const VOVINAM_BELTS = [
+            { level: 0, name: 'Tự Vệ Nhập Môn', color: '#60a5fa', stripeColor: '#60a5fa', stripes: 0, textColor: '#082f49' },
+            { level: 1, name: 'Lam Đai I Cấp', color: '#2563eb', stripeColor: '#fde047', stripes: 1, textColor: '#ffffff' },
+            { level: 2, name: 'Lam Đai II Cấp', color: '#1d4ed8', stripeColor: '#fde047', stripes: 2, textColor: '#ffffff' },
+            { level: 3, name: 'Lam Đai III Cấp', color: '#1e40af', stripeColor: '#fde047', stripes: 3, textColor: '#ffffff' },
+            { level: 4, name: 'Hoàng Đai', color: '#eab308', stripeColor: '#ef4444', stripes: 0, textColor: '#422006' },
+            { level: 5, name: 'Hoàng Đai Nhất Cấp', color: '#f59e0b', stripeColor: '#ef4444', stripes: 1, textColor: '#422006' },
+            { level: 6, name: 'Hoàng Đai Nhị Cấp', color: '#d97706', stripeColor: '#ef4444', stripes: 2, textColor: '#ffffff' },
+            { level: 7, name: 'Hoàng Đai Tam Cấp', color: '#b45309', stripeColor: '#ef4444', stripes: 3, textColor: '#ffffff' },
+            { level: 8, name: 'Chuẩn Hồng Đai', color: '#dc2626', stripeColor: '#fbbf24', stripes: 0, borderGold: true, textColor: '#ffffff' },
+            { level: 9, name: 'Hồng Đai Nhất Cấp', color: '#b91c1c', stripeColor: '#f8fafc', stripes: 1, textColor: '#ffffff' },
+            { level: 10, name: 'Hồng Đai Nhị Cấp', color: '#991b1b', stripeColor: '#f8fafc', stripes: 2, textColor: '#ffffff' },
+            { level: 11, name: 'Hồng Đai Tam Cấp', color: '#7f1d1d', stripeColor: '#f8fafc', stripes: 3, textColor: '#ffffff' },
+            { level: 12, name: 'Bạch Đai Chưởng Môn', color: '#f8fafc', stripeColor: '#ef4444', stripes: 4, master: true, textColor: '#0f172a' }
+        ];
+
+        function getVovinamBeltInfo(winsRaw) {
+            const wins = Math.max(0, parseInt(winsRaw, 10) || 0);
+            const idx = Math.min(VOVINAM_BELTS.length - 1, Math.floor(wins / 5));
+            const cur = VOVINAM_BELTS[idx];
+            const isMax = idx >= VOVINAM_BELTS.length - 1;
+            const next = isMax ? null : VOVINAM_BELTS[idx + 1];
+            return {
+                ...cur,
+                wins,
+                isMax,
+                progressInTier: isMax ? 5 : (wins % 5),
+                winsNeededForNext: isMax ? 0 : (5 - (wins % 5)),
+                nextName: next ? next.name : 'Đai Tối Cao'
+            };
+        }
+
+        function buildPart4LeaderboardRows(list) {
+            const src = Array.isArray(list) ? list : [];
+            return src
+                .filter(r => r && r.mssv && !String(r.hoten || '').trim().startsWith('PVP_VOVINAM |'))
+                .map(r => {
+                    const wins = Math.max(0, Number(r.part4Wins) || 0);
+                    const best = Math.max(0, Number(r.part4Best) || 0);
+                    const belt = getVovinamBeltInfo(wins);
+                    return {
+                        mssv: normalizeMssv(r.mssv),
+                        hoten: r.hoten || r.mssv || 'Võ sĩ 204',
+                        wins,
+                        best,
+                        beltName: belt.name,
+                        beltColor: belt.color,
+                        beltTextColor: belt.textColor,
+                        beltStripes: belt.stripes,
+                        beltLevel: belt.level,
+                        beltMaster: Boolean(belt.master),
+                        progressInTier: belt.progressInTier,
+                        isMaxBelt: belt.isMax
+                    };
+                })
+                .sort((a, b) => (b.wins - a.wins) || (b.best - a.best) || a.hoten.localeCompare(b.hoten, 'vi'));
+        }
+
+        function renderPart4ArenaLeaderboard(list) {
+            const box = document.getElementById('part4ArenaLeaderboardList');
+            if (!box) return;
+            const rows = buildPart4LeaderboardRows(list);
+            const myMssv = currentStudentRecord ? normalizeMssv(currentStudentRecord.mssv) : '';
+            if (rows.length === 0) {
+                box.innerHTML = '<p class="text-sky-200/75 text-[11px] italic text-center py-2">Chưa có võ sĩ nào ghi danh trên Võ Đài Vovinam 204.</p>';
+                return;
+            }
+            const topRows = rows.slice(0, 12);
+            box.innerHTML = topRows.map((r, i) => {
+                const rank = i + 1;
+                const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+                const isMe = myMssv && myMssv === r.mssv;
+                const stripesTxt = r.beltStripes > 0 ? ` (${r.beltStripes} vạch)` : '';
+                return `
+                    <div class="flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 border ${isMe ? 'bg-amber-400/20 border-amber-300/80' : 'bg-slate-900/75 border-white/10'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-black text-xs w-6 text-center shrink-0 ${rank <= 3 ? 'text-amber-300' : 'text-slate-300'}">${medal}</span>
+                            <div class="min-w-0">
+                                <p class="font-extrabold text-white truncate">${escapeHtml(r.hoten)} <span class="text-[10px] text-cyan-300 font-bold">(${escapeHtml(r.mssv)})</span> ${isMe ? '<span class="text-[9px] bg-amber-300 text-slate-950 font-black px-1.5 py-0.2 rounded-full">Bạn</span>' : ''}</p>
+                                <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                                    <span class="inline-flex items-center gap-1 text-[9.5px] font-black px-2 py-0.5 rounded-full border border-white/25" style="background:${r.beltColor};color:${r.beltTextColor}">🥋 ${escapeHtml(r.beltName)}${stripesTxt}</span>
+                                    <span class="text-[10px] text-slate-300">${r.isMaxBelt ? '👑 Đai Tối Cao' : `Tiến độ đai: ${r.progressInTier}/5 thắng`}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="font-black text-emerald-300 text-xs">${r.wins} thắng</p>
+                            <p class="text-[10px] text-amber-200 font-bold">Kỷ lục: ${r.best.toLocaleString('vi-VN')}đ</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function postPart4InitToFrame(targetWin = null) {
             const frame = document.getElementById('part4GameFrame');
             const win = (frame && frame.contentWindow) || targetWin;
@@ -7183,14 +7314,33 @@
             const rec = currentStudentRecord;
             const playsToday = getTodayMinigamePlays(rec);
             const maxPlays = getMaxDailyMinigamePlays(rec);
+            const p4Wins = Math.max(0, Number(rec && rec.part4Wins) || 0);
+            const p4Best = Math.max(0, Number(rec && rec.part4Best) || 0);
+            let avatarSrc = (rec && rec.phongban && String(rec.phongban).startsWith('data:image')) ? rec.phongban : '';
+            if (!avatarSrc && rec && rec._rawHoten && _rowImageCache.has(rec._rawHoten)) {
+                avatarSrc = _rowImageCache.get(rec._rawHoten) || '';
+            }
+            if (!avatarSrc && rec && rec.mssv && Array.isArray(allSheetRecordsCache)) {
+                const cachedRec = allSheetRecordsCache.find(r => r && normalizeMssv(r.mssv) === normalizeMssv(rec.mssv) && r.phongban && String(r.phongban).startsWith('data:image'));
+                if (cachedRec) avatarSrc = cachedRec.phongban;
+            }
+            if (!avatarSrc && rec && rec.mssv) {
+                const formattedKey = formatHotenForSheet(normalizeMssv(rec.mssv), rec.hoten);
+                if (_rowImageCache.has(formattedKey)) avatarSrc = _rowImageCache.get(formattedKey) || '';
+            }
             try {
                 win.postMessage({
                     type: 'PART4_INIT',
                     playerName: (rec && rec.hoten) || 'Thành viên 204',
                     mssv: (rec && rec.mssv) || '',
+                    avatar: avatarSrc,
                     score: rec ? getScoreFromRow(rec) : 150,
                     playsToday: playsToday,
                     maxPlays: maxPlays,
+                    unlimitedPart4: true,
+                    part4Wins: p4Wins,
+                    part4Best: p4Best,
+                    belt: getVovinamBeltInfo(p4Wins),
                     winMin: PART4_WIN_MIN,
                     winMax: PART4_WIN_MAX,
                     defeatMin: PART4_DEFEAT_MIN,
@@ -7199,7 +7349,12 @@
             } catch (e) {}
         }
 
-        // LUỒNG B (PART 4): PHI VỤ GOLDY & XE TRƯỢT TUYẾT 204 (VỀ ĐÍCH 180-280 PTS, CHƯA VỀ ĐÍCH 40-75 PTS)
+        const PVP_ENTRY_STAKE_PTS = 100;
+        const PVP_WIN_PRIZE_PTS = 500;
+        const _stakedPvpRoomIds = new Set();
+        const _settledPvpRoomIds = new Set();
+
+        // LUỒNG B (PART 4): VOVINAM vs BVN VŨ TRỤ 204 (PVP ONLINE GÓP 100 ➔ THẮNG +500 PTS, AI 180-280 PTS)
         async function handlePart4GameResult(data, sourceWin = null) {
             if (!data || typeof data !== 'object') return;
             if (_isSavingPart4Result) return;
@@ -7213,7 +7368,7 @@
                 } catch (e) {}
             };
 
-            if (!currentStudentRecord || !currentStudentRecord.mssv || !getPartUnlockState(4).unlocked) {
+            if (!currentStudentRecord || !currentStudentRecord.mssv || !getPartUnlockState(4).unlocked || isAdminSpectatorMode()) {
                 const fallbackPlays = getTodayMinigamePlays(currentStudentRecord);
                 const fallbackMax = getMaxDailyMinigamePlays(currentStudentRecord);
                 postReply({
@@ -7223,7 +7378,9 @@
                     newTotalScore: currentStudentRecord ? getScoreFromRow(currentStudentRecord) : 0,
                     limitReached: true,
                     outcome: String(data.outcome || 'defeat'),
-                    reason: 'Chặng 4 chưa mở khóa hoặc bạn chưa đăng nhập tài khoản.'
+                    reason: isAdminSpectatorMode()
+                        ? '🛡️ Chế độ theo dõi Admin chỉ thử sàn đấu, không ghi điểm cá nhân.'
+                        : 'Chặng 4 chưa mở khóa hoặc bạn chưa đăng nhập tài khoản.'
                 });
                 return;
             }
@@ -7237,6 +7394,8 @@
             if (nowTs - _lastPart4ResultTs < 1200) return;
             _lastPart4ResultTs = nowTs;
 
+            const isOnlinePvp = (String(data.mode || '') === 'pvp_online');
+            const pvpRoomId = String(data.roomId || '').trim();
             const gameScore = Math.max(0, parseInt(data.gameScore, 10) || 0);
             const progressPct = Math.max(0, Math.min(100, Number(data.progressPct) || 0));
             const distance = Math.max(0, Number(data.distance) || 0);
@@ -7249,6 +7408,80 @@
             const prevBest = Math.max(0, Number(currentStudentRecord.part4Best) || 0);
             const nextBest = Math.max(prevBest, gameScore);
 
+            if (isOnlinePvp) {
+                if (pvpRoomId && _settledPvpRoomIds.has(pvpRoomId)) return;
+                if (pvpRoomId) _settledPvpRoomIds.add(pvpRoomId);
+                _isSavingPart4Result = true;
+                try {
+                    const mssvVal = normalizeMssv(currentStudentRecord.mssv);
+                    const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
+                    const awarded = isWin ? PVP_WIN_PRIZE_PTS : 0;
+                    const newTotalScore = currentScore + awarded;
+                    const netEarnedDelta = isWin ? (PVP_WIN_PRIZE_PTS - PVP_ENTRY_STAKE_PTS) : 0;
+                    const nextTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord) + netEarnedDelta;
+                    const prevPart4Wins = Math.max(0, Number(currentStudentRecord.part4Wins) || 0);
+                    const nextPart4Wins = isWin ? (prevPart4Wins + 1) : prevPart4Wins;
+                    const prevBelt = getVovinamBeltInfo(prevPart4Wins);
+                    const newBelt = getVovinamBeltInfo(nextPart4Wins);
+                    const beltPromoted = newBelt.level > prevBelt.level;
+
+                    const nextMeta = {
+                        ...currentStudentRecord,
+                        diem: newTotalScore,
+                        diem_tich_luoi: newTotalScore,
+                        totalEarnedScore: nextTotalEarned,
+                        _hasTotalEarnedField: true,
+                        _totalEarnedAdjusted: true,
+                        part4Wins: nextPart4Wins,
+                        part4Best: nextBest
+                    };
+                    const payload = {
+                        "mssv": mssvVal,
+                        "hoten": formatHotenForSheet(mssvVal, currentStudentRecord.hoten),
+                        "thoigian": formatTimeForSheet(mssvVal, wishData.wishId, newTotalScore, nextMeta),
+                        "phongban": currentStudentRecord.phongban || '',
+                        "wishlist": currentStudentRecord.wishlist || '',
+                        "blacklist": currentStudentRecord.blacklist || ''
+                    };
+                    const updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                    currentStudentRecord = updated;
+                    renderPart1UserInfo(updated, allSheetRecordsCache);
+                    applyEventScheduleUI();
+
+                    postReply({
+                        pvpMode: true,
+                        awardedPts: awarded,
+                        stakeLost: isDefeat ? PVP_ENTRY_STAKE_PTS : 0,
+                        playsToday,
+                        maxPlays: maxPlaysToday,
+                        unlimitedPart4: true,
+                        part4Wins: nextPart4Wins,
+                        part4Best: nextBest,
+                        belt: newBelt,
+                        promotedBelt: beltPromoted ? newBelt : null,
+                        newTotalScore,
+                        outcome,
+                        reason: isWin
+                            ? `Thắng trận PVP Online nhận +${PVP_WIN_PRIZE_PTS} PTS!`
+                            : `Thua trận PVP Online — mất ${PVP_ENTRY_STAKE_PTS} PTS đã góp sàn.`
+                    });
+                    if (isWin) {
+                        showToast(`🏆 THẮNG KÈO PVP ONLINE! Nhận ngay +${PVP_WIN_PRIZE_PTS} PTS vào Ví (Tổng: ${newTotalScore} PTS)!`, '🌌');
+                        if (beltPromoted) showToast(`🥋 CHÚC MỪNG THĂNG ĐAI VOVINAM MỚI: ${newBelt.name}!`, '🔥');
+                        if (window._spawnCanvasBurst) window._spawnCanvasBurst(window.innerWidth / 2, window.innerHeight / 3, 60);
+                    } else {
+                        showToast(`💸 Thua kèo PVP Online — bạn mất ${PVP_ENTRY_STAKE_PTS} PTS đã góp sàn (Ví còn: ${newTotalScore} PTS).`, '🥋');
+                    }
+                    loadLeaderboardData(false, { fast: _hasFullFetchedOnce });
+                } catch (err) {
+                    console.warn('Lỗi thanh toán PVP:', err.message);
+                    postReply({ pvpMode: true, awardedPts: 0, newTotalScore: currentScore, outcome, reason: 'Lỗi lưu kết quả PVP!' });
+                } finally {
+                    _isSavingPart4Result = false;
+                }
+                return;
+            }
+
             if (isDefeat && distance < 5 && gameScore <= 0 && progressPct <= 0) {
                 postReply({
                     awardedPts: 0,
@@ -7257,19 +7490,17 @@
                     newTotalScore: currentScore,
                     limitReached: false,
                     outcome: 'defeat',
-                    reason: 'Chuyến bay quá ngắn nên chưa nhận điểm an ủi (không bị trừ lượt chơi).'
+                    reason: 'Trận đấu quá ngắn nên chưa nhận điểm an ủi (không bị trừ lượt chơi).'
                 });
                 return;
             }
 
-            const isCapped = (playsToday >= maxPlaysToday);
+            // PART 4 KHÔNG GIỚI HẠN LƯỢT CHƠI VÀ KHÔNG TRỪ LƯỢT CỦA PART 2/3
+            const isCapped = false;
             let earnedPts = 0;
             let reason = '';
 
-            if (isCapped) {
-                earnedPts = 0;
-                reason = 'Đã hết lượt nhận thưởng hôm nay — hãy làm nhiệm vụ để nhận thêm lượt!';
-            } else if (isWin) {
+            if (isWin) {
                 const winSpan = PART4_WIN_MAX - PART4_WIN_MIN;
                 const giftBonus = Math.min(0.65, gifts * 0.04);
                 const scoreBonus = Math.min(0.35, gameScore / 4000);
@@ -7278,7 +7509,7 @@
                     PART4_WIN_MAX,
                     Math.max(PART4_WIN_MIN, Math.round(PART4_WIN_MIN + winSpan * factor))
                 );
-                reason = `Hoàn thành chặng 204m cùng Goldy (Nhặt ${gifts} quà • ${gameScore.toLocaleString('vi-VN')}đ)!`;
+                reason = `Chiến thắng trên sàn Vovinam PVP 204 (${gameScore.toLocaleString('vi-VN')}đ)!`;
             } else {
                 const defSpan = PART4_DEFEAT_MAX - PART4_DEFEAT_MIN;
                 const distFactor = Math.min(0.75, (progressPct / 100) * 0.75);
@@ -7288,30 +7519,18 @@
                     PART4_DEFEAT_MAX,
                     Math.max(PART4_DEFEAT_MIN, Math.round(PART4_DEFEAT_MIN + defSpan * factor))
                 );
-                reason = `Điểm an ủi chặng ${Math.round(distance)}m (${progressPct}% hành trình cùng Goldy)!`;
-            }
-
-            if (isCapped && !isWin && nextBest <= prevBest) {
-                postReply({
-                    awardedPts: 0,
-                    playsToday: playsToday,
-                    maxPlays: maxPlaysToday,
-                    newTotalScore: currentScore,
-                    limitReached: true,
-                    outcome: 'defeat',
-                    reason: reason
-                });
-                showToast(`⚠️ Bạn đã dùng hết ${playsToday}/${maxPlaysToday} lượt thưởng hôm nay! Hãy làm Nhiệm Vụ (Donate BTC +5 lượt, Đăng Bảng Tin +1 lượt...) để nhận thêm lượt chơi!`, '🎯');
-                return;
+                reason = `Điểm an ủi thi đấu Vovinam PVP 204 (${Math.round(distance)}s • ${gameScore.toLocaleString('vi-VN')}đ)!`;
             }
 
             _isSavingPart4Result = true;
             try {
                 const mssvVal = normalizeMssv(currentStudentRecord.mssv);
                 const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
-                const nextPlaysToday = (!isCapped && earnedPts > 0) ? (playsToday + 1) : playsToday;
                 const prevPart4Wins = Math.max(0, Number(currentStudentRecord.part4Wins) || 0);
                 const nextPart4Wins = isWin ? (prevPart4Wins + 1) : prevPart4Wins;
+                const prevBelt = getVovinamBeltInfo(prevPart4Wins);
+                const newBelt = getVovinamBeltInfo(nextPart4Wins);
+                const beltPromoted = newBelt.level > prevBelt.level;
                 const newTotalScore = currentScore + earnedPts;
                 const nextTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord) + earnedPts;
 
@@ -7323,9 +7542,7 @@
                     _hasTotalEarnedField: true,
                     _totalEarnedAdjusted: true,
                     part4Wins: nextPart4Wins,
-                    part4Best: nextBest,
-                    ngay_choi_game_cuoi: (!isCapped && earnedPts > 0) ? todayStr : (currentStudentRecord.ngay_choi_game_cuoi || todayStr),
-                    luot_choi_hom_nay: nextPlaysToday
+                    part4Best: nextBest
                 };
 
                 const payload = {
@@ -7344,25 +7561,31 @@
 
                 postReply({
                     awardedPts: earnedPts,
-                    playsToday: nextPlaysToday,
+                    playsToday: playsToday,
                     maxPlays: maxPlaysToday,
+                    unlimitedPart4: true,
+                    part4Wins: nextPart4Wins,
+                    part4Best: nextBest,
+                    belt: newBelt,
+                    promotedBelt: beltPromoted ? newBelt : null,
                     newTotalScore: newTotalScore,
-                    limitReached: isCapped,
+                    limitReached: false,
                     outcome: outcome,
                     reason: reason
                 });
 
                 if (earnedPts > 0 && isWin) {
-                    showToast(`🛷 Về đích 204m cùng Goldy! Nhận +${earnedPts} PTS (Lượt hôm nay: ${nextPlaysToday}/${maxPlaysToday} • Tổng: ${newTotalScore} PTS)`, '🏆');
+                    showToast(`🥋 Chiến thắng trên sàn Vovinam PVP 204! Nhận +${earnedPts} PTS (Tổng thắng: ${nextPart4Wins} • ${newBelt.name})`, '🏆');
+                    if (beltPromoted) {
+                        showToast(`🔥 CHÚC MỪNG THĂNG ĐAI VOVINAM MỚI: ${newBelt.name}!`, '🥋');
+                    }
                     if (window._spawnCanvasBurst) {
                         window._spawnCanvasBurst(window.innerWidth / 2, window.innerHeight / 3, 45);
                     }
                 } else if (earnedPts > 0 && isDefeat) {
-                    showToast(`💝 Bay được ${Math.round(distance)}m cùng Goldy! Nhận +${earnedPts} PTS điểm an ủi (Lượt hôm nay: ${nextPlaysToday}/${maxPlaysToday} • Tổng: ${newTotalScore} PTS)`, '🛷');
-                } else if (isCapped && isWin) {
-                    showToast(`🏁 Ghi nhận về đích 204m lần #${nextPart4Wins}! (Đã hết ${playsToday}/${maxPlaysToday} lượt thưởng hôm nay — làm nhiệm vụ để nhận thêm lượt!)`, '🛷');
+                    showToast(`🥋 Hết mình trên sàn Vovinam 204! Nhận +${earnedPts} PTS điểm an ủi (Tổng: ${newTotalScore} PTS)`, '🥋');
                 } else if (nextBest > prevBest) {
-                    showToast(`🏆 Kỷ lục Xe Trượt Tuyết 204 mới: ${nextBest.toLocaleString('vi-VN')}đ!`, '🛷');
+                    showToast(`🏆 Kỷ lục Sàn Vovinam 204 mới: ${nextBest.toLocaleString('vi-VN')}đ!`, '🥋');
                 }
                 loadLeaderboardData(false, { fast: _hasFullFetchedOnce });
             } catch (err) {
@@ -7400,8 +7623,99 @@
                 handlePart4GameResult(ev.data, ev.source);
             } else if (ev.data.type === 'PART4_CLOSE') {
                 closePart4GameModal();
+            } else if (ev.data.type === 'PART4_PVP_RPC') {
+                handlePart4PvpRpc(ev.data, ev.source);
             }
         });
+
+        async function handlePart4PvpRpc(req, sourceWin) {
+            const reply = (payload) => {
+                if (!sourceWin) return;
+                try { sourceWin.postMessage({ type: 'PART4_PVP_RPC_RES', reqId: req.reqId, ...payload }, '*'); } catch (e) {}
+            };
+            try {
+                if (req.op === 'fetch') {
+                    const rows = await dbFetchRows({ fast: Boolean(req.fast) });
+                    const pvpRows = Array.isArray(rows) ? rows.filter(r => r && String(r.hoten || '').trim().startsWith('PVP_VOVINAM |')) : [];
+                    reply({ result: pvpRows });
+                } else if (req.op === 'insert') {
+                    const res = await dbInsertRow(req.payload);
+                    reply({ result: res });
+                } else if (req.op === 'patch') {
+                    const res = await dbPatchRow(req.column || 'hoten', req.value, req.data);
+                    reply({ result: res });
+                } else if (req.op === 'delete') {
+                    const res = await dbDeleteRow('hoten', req.hoten);
+                    reply({ result: res });
+                } else if (req.op === 'leaderboard') {
+                    let list = Array.isArray(allSheetRecordsCache) ? allSheetRecordsCache : [];
+                    if (list.length === 0) {
+                        const rows = await dbFetchRows({ fast: true });
+                        list = deduplicateRecords(rows);
+                    }
+                    reply({ result: buildPart4LeaderboardRows(list) });
+                } else if (req.op === 'avatar_by_mssv') {
+                    const targetMssv = normalizeMssv(req.mssv || '');
+                    let list = Array.isArray(allSheetRecordsCache) ? allSheetRecordsCache : [];
+                    let found = list.find(r => r && normalizeMssv(r.mssv) === targetMssv && r.phongban && String(r.phongban).startsWith('data:image'));
+                    if (!found && targetMssv) {
+                        try {
+                            const fullRows = await dbFetchRows({ fast: false });
+                            const parsedFull = deduplicateRecords(fullRows);
+                            found = parsedFull.find(r => r && normalizeMssv(r.mssv) === targetMssv && r.phongban && String(r.phongban).startsWith('data:image'));
+                        } catch (e) {}
+                    }
+                    reply({ result: { avatar: found ? found.phongban : '' } });
+                } else if (req.op === 'stake_pvp') {
+                    if (!currentStudentRecord || !currentStudentRecord.mssv || isAdminSpectatorMode()) {
+                        reply({ error: 'Cần đăng nhập tài khoản sinh viên thật để góp 100 PTS sàn PVP!' });
+                        return;
+                    }
+                    const rId = String(req.roomId || '').trim();
+                    const stake = Math.max(1, parseInt(req.stakePts, 10) || PVP_ENTRY_STAKE_PTS);
+                    if (rId && _stakedPvpRoomIds.has(rId)) {
+                        reply({ result: { ok: true, alreadyStaked: true, newScore: getScoreFromRow(currentStudentRecord) } });
+                        return;
+                    }
+                    const curPts = getScoreFromRow(currentStudentRecord);
+                    if (curPts < stake) {
+                        reply({ error: `Bạn chỉ còn ${curPts} PTS, chưa đủ ${stake} PTS để góp sàn PVP!` });
+                        return;
+                    }
+                    const mssvVal = normalizeMssv(currentStudentRecord.mssv);
+                    const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
+                    const newScore = curPts - stake;
+                    const keptTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord);
+                    const nextMeta = {
+                        ...currentStudentRecord,
+                        diem: newScore,
+                        diem_tich_luoi: newScore,
+                        totalEarnedScore: keptTotalEarned,
+                        _hasTotalEarnedField: true,
+                        _totalEarnedAdjusted: true
+                    };
+                    const payload = {
+                        "mssv": mssvVal,
+                        "hoten": formatHotenForSheet(mssvVal, currentStudentRecord.hoten),
+                        "thoigian": formatTimeForSheet(mssvVal, wishData.wishId, newScore, nextMeta),
+                        "phongban": currentStudentRecord.phongban || '',
+                        "wishlist": currentStudentRecord.wishlist || '',
+                        "blacklist": currentStudentRecord.blacklist || ''
+                    };
+                    const updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                    currentStudentRecord = updated;
+                    if (rId) _stakedPvpRoomIds.add(rId);
+                    renderPart1UserInfo(updated, allSheetRecordsCache);
+                    applyEventScheduleUI();
+                    showToast(`💰 Đã góp ${stake} PTS tham gia kèo PVP Online! Thắng nhận +${PVP_WIN_PRIZE_PTS} PTS!`, '⚔️');
+                    reply({ result: { ok: true, newScore, staked: stake } });
+                } else {
+                    reply({ error: 'Unknown RPC op' });
+                }
+            } catch (err) {
+                reply({ error: describeDbError ? describeDbError(err) : (err && err.message ? err.message : 'RPC error') });
+            }
+        }
 
         function updatePartCountdowns() {
             let needRefresh = false;
@@ -7526,7 +7840,7 @@
         }
 
         async function saveAdminEventSchedule() {
-            const nextConfig = { parts: {}, updatedAt: Date.now() };
+            const nextConfig = { parts: {}, updatedAt: Date.now(), part4PvpOpened: true };
             for (const n of [1, 2, 3, 4]) {
                 const title = (document.getElementById('schedTitle_' + n)?.value || '').trim() || DEFAULT_EVENT_SCHEDULE.parts[n].title;
                 const mode = document.getElementById('schedMode_' + n)?.value || 'locked';
@@ -8505,6 +8819,8 @@
                             _rawThoigian: t
                         });
                     }
+                } else if (h.startsWith('PVP_VOVINAM |')) {
+                    // Phòng ghép trận Vovinam PVP — không tính vào danh sách sinh viên
                 } else {
                     normalRows.push(raw);
                 }
@@ -10533,6 +10849,7 @@
         }
 
         function renderLeaderboard(uniqueList) {
+            renderPart4ArenaLeaderboard(uniqueList);
             const podiumEl = document.getElementById('leaderboardPodium');
             const tbodyEl = document.getElementById('leaderboardTableBody');
             const mode = window._leaderboardMode === 'wallet' ? 'wallet' : 'earned';
