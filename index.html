@@ -3448,7 +3448,27 @@
         let btcDonateMap = new Map();   // Lưu tóm tắt các Bill Donate Quỹ Quà BTC theo MSSV ({ bills, latestBill, pendingCount, approvedCount })
         let btcDonateBillsList = [];    // Danh sách toàn bộ Bill Donate BTC (mới nhất lên đầu)
         let btcDonateByIdMap = new Map(); // Map các Bill Donate BTC theo donateId
-        let broadcastMessagesList = []; // Lưu danh sách Thông Báo Toàn Sự Kiện từ Ban Tổ Chức (Admin Broadcast)
+        const BUILTIN_PART4_UPDATE_BROADCAST = {
+            broadcastId: 'BC_PART4_VOVINAM_UPDATE_2026_12_14',
+            thoigian: '14/12/2026 • Đã Mở Khóa',
+            badgeType: '🔥 Cập Nhật Game 4 • ĐÃ MỞ SÂN',
+            title: '🥋 CHÍNH THỨC MỞ PART 4: VÕ ĐÀI VOVINAM vs BVN (PVP 1V1)!',
+            message: [
+                '🔥 Chặng 4 — Đấu Trường Vovinam Đối Kháng PVP 204 đã chính thức mở cửa trên web cho toàn bộ thành viên!',
+                '',
+                '✨ TÍNH NĂNG MỚI VỪA CẬP NHẬT:',
+                '• 🎭 Khuôn mặt nhân vật là chính Avatar của bạn: Tự động lấy ảnh base64 bạn đã upload làm mặt võ sĩ trên sàn đấu!',
+                '• ⚔️ 10 Bình Khí Vovinam: Tay Không, Côn Nhị Khúc, Trường Côn, Kiếm, Đại Đao, Dao Găm, Thương, Song Phủ, Thiết Phiến & Song Đoản Côn (mỗi món có nội tại & Tuyệt Kỹ Vũ Trụ riêng).',
+                '• 🎲 PVP Online Random Vũ Khí: Tự động bốc thăm binh khí ngẫu nhiên công bằng! Góp sàn 100 PTS ➔ Thắng nhận +500 PTS (Thua mất 100 PTS).',
+                '• 🤖 Đấu AI "MR. Trường" & Local 2P: Luyện chiêu không mất cược, thắng nhận +180~280 PTS!',
+                '• ♾️ Chơi KHÔNG GIỚI HẠN LƯỢT & Thăng Đai Vovinam: Cứ thắng 5 trận thăng 1 Cấp Đai (đến tối đa Bạch Đai Chưởng Môn) + đua Top trên Bảng Xếp Hạng Riêng của Võ Đài!',
+                '• ⚡ Chiến thuật BVN: Đỡ đúng lúc S (0.24s) = Phản Đòn Parry, đánh trúng nối chiêu J ➔ U/I/O, phím H = Giải Vây (1 Ki), Vỡ Giáp, Chảy Máu, Quét Ngã & Trúng Đầu Chí Mạng!',
+                '',
+                '👉 Đăng nhập ngay & bấm nút "🥋 Võ Đài Vovinam PVP" hoặc tab Part 4 để lên sàn!'
+            ].join('\n'),
+            isBuiltin: true
+        };
+        let broadcastMessagesList = [BUILTIN_PART4_UPDATE_BROADCAST]; // Lưu danh sách Thông Báo Toàn Sự Kiện từ Ban Tổ Chức (Admin Broadcast)
         let publicFeedPosts = [];       // Lưu danh sách bài đăng trên Bảng Tin Giáng Sinh
         let publicChatMessages = [];    // Lưu danh sách tin nhắn Kênh Chat Chung
         let spinWinsList = [];          // Lưu toàn bộ kết quả quay thưởng vòng quay BTC (SPIN_WIN | ...)
@@ -8908,7 +8928,9 @@
             btcDonateBillsList = donateBillsNewestFirst;
             btcDonateByIdMap = donateByIdTempMap;
             btcDonateMap = donateTempMap;
-            broadcastMessagesList = broadcastTempList.reverse(); // Thông báo mới nhất lên đầu
+            const remoteBroadcasts = broadcastTempList.reverse(); // Thông báo mới nhất lên đầu
+            const hasBuiltinAlready = remoteBroadcasts.some(b => b && b.broadcastId === BUILTIN_PART4_UPDATE_BROADCAST.broadcastId);
+            broadcastMessagesList = hasBuiltinAlready ? remoteBroadcasts : [BUILTIN_PART4_UPDATE_BROADCAST, ...remoteBroadcasts];
             publicFeedPosts = [..._pendingOptimisticPosts, ...feedTempList.reverse()]; // Bài mới nhất lên đầu
             publicChatMessages = [...chatTempList, ..._pendingOptimisticChats];        // Tin nhắn theo thứ tự thời gian
 
@@ -10709,9 +10731,9 @@
                 if (cachedRows && cachedRows.length > 0) {
                     deduplicateRecords(cachedRows);
                     _lastCfgSig = JSON.stringify(eventScheduleConfig);
-                    renderGlobalBroadcastUI();
                 }
             } catch (e) {}
+            renderGlobalBroadcastUI();
             try {
                 const saved = localStorage.getItem(STORAGE_KEY_USER);
                 if (saved) {
