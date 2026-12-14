@@ -7752,20 +7752,35 @@
                         _hasTotalEarnedField: true,
                         _totalEarnedAdjusted: true
                     };
-                    const payload = {
+                    const newThoigian = formatTimeForSheet(mssvVal, wishData.wishId, newScore, nextMeta);
+                    const fullPayload = {
                         "mssv": mssvVal,
                         "hoten": formatHotenForSheet(mssvVal, currentStudentRecord.hoten),
-                        "thoigian": formatTimeForSheet(mssvVal, wishData.wishId, newScore, nextMeta),
+                        "thoigian": newThoigian,
                         "phongban": safePhongban,
                         "wishlist": currentStudentRecord.wishlist || '',
                         "blacklist": currentStudentRecord.blacklist || ''
                     };
                     let updated = null;
+                    const tryFastPatch = async () => {
+                        if (currentStudentRecord._rawHoten) {
+                            const patchRes = await dbPatchRow('hoten', currentStudentRecord._rawHoten, {
+                                thoigian: newThoigian,
+                                diem_tich_luoi: String(newScore)
+                            });
+                            if (patchRes && patchRes.ok) {
+                                const merged = parseSheetRow({ ...fullPayload, _rawHoten: currentStudentRecord._rawHoten, _rawThoigian: newThoigian });
+                                try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(merged)); } catch (e) {}
+                                return merged;
+                            }
+                        }
+                        return await saveOrUpdateStudentToSheet(fullPayload, currentStudentRecord);
+                    };
                     try {
-                        updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                        updated = await tryFastPatch();
                     } catch (firstErr) {
-                        await new Promise(r => setTimeout(r, 650));
-                        updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                        await new Promise(r => setTimeout(r, 450));
+                        updated = await saveOrUpdateStudentToSheet(fullPayload, currentStudentRecord);
                     }
                     if (updated && safePhongban && !String(updated.phongban || '').startsWith('data:image')) updated.phongban = safePhongban;
                     currentStudentRecord = updated;
@@ -7805,15 +7820,26 @@
                         _hasTotalEarnedField: true,
                         _totalEarnedAdjusted: true
                     };
-                    const payload = {
+                    const refundThoigian = formatTimeForSheet(mssvVal, wishData.wishId, newScore, nextMeta);
+                    const fullRefundPayload = {
                         "mssv": mssvVal,
                         "hoten": formatHotenForSheet(mssvVal, currentStudentRecord.hoten),
-                        "thoigian": formatTimeForSheet(mssvVal, wishData.wishId, newScore, nextMeta),
+                        "thoigian": refundThoigian,
                         "phongban": safePhongban,
                         "wishlist": currentStudentRecord.wishlist || '',
                         "blacklist": currentStudentRecord.blacklist || ''
                     };
-                    const updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                    let updated = null;
+                    if (currentStudentRecord._rawHoten) {
+                        try {
+                            const pr = await dbPatchRow('hoten', currentStudentRecord._rawHoten, { thoigian: refundThoigian, diem_tich_luoi: String(newScore) });
+                            if (pr && pr.ok) {
+                                updated = parseSheetRow({ ...fullRefundPayload, _rawHoten: currentStudentRecord._rawHoten, _rawThoigian: refundThoigian });
+                                try { localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(updated)); } catch (e) {}
+                            }
+                        } catch (e) {}
+                    }
+                    if (!updated) updated = await saveOrUpdateStudentToSheet(fullRefundPayload, currentStudentRecord);
                     if (updated && safePhongban && !String(updated.phongban || '').startsWith('data:image')) updated.phongban = safePhongban;
                     currentStudentRecord = updated;
                     _stakedPvpRoomIds.delete(rId);
