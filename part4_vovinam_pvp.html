@@ -1095,12 +1095,13 @@
 
     function rpcCall(op, args = {}) {
         if (!isEmbedded) {
-            if (op === 'stake_pvp') return Promise.resolve({ ok: true, newScore: hostInfo.score });
+            if (op === 'stake_pvp' || op === 'refund_pvp') return Promise.resolve({ ok: true, newScore: hostInfo.score });
             return directApiRpc(op, args);
         }
+        const timeoutMs = (op === 'stake_pvp' || op === 'refund_pvp') ? 38000 : ((op === 'avatar_by_mssv' || op === 'leaderboard') ? 25000 : 18000);
         return new Promise((resolve, reject) => {
             const reqId = 'rpc_' + (_rpcSeq++) + '_' + Date.now();
-            const timer = setTimeout(() => { _rpcPending.delete(reqId); reject(new Error('Timeout kết nối máy chủ.')); }, 9000);
+            const timer = setTimeout(() => { _rpcPending.delete(reqId); reject(new Error('Timeout kết nối máy chủ.')); }, timeoutMs);
             _rpcPending.set(reqId, { resolve, reject, timer });
             try { window.parent.postMessage({ type: 'PART4_PVP_RPC', reqId, op, ...args }, '*'); }
             catch (e) { clearTimeout(timer); _rpcPending.delete(reqId); reject(e); }
@@ -1279,14 +1280,18 @@
     window.selectMyWeapon = function (id) { if (WEAPON_MAP.has(id)) { selectedWeaponId = id; renderWeaponPicker(); playSfx('swing'); } };
 
     // =========================================================================
-    // 4. ONLINE MATCHMAKING (HEARTBEAT + ATOMIC CLAIM + STAKE 100 -> 500 + DUAL SYNC)
+    // 4. ONLINE MATCHMAKING + ĐỒNG BỘ 4 TẦNG (BROADCAST + WSS MQTT + WEBRTC P2P + CLOUD RELAY)
     // =========================================================================
-    const ROOM_HEARTBEAT_TTL_MS = 28000;
+    const ROOM_HEARTBEAT_TTL_MS = 38000;
+    const WSS_MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
     const netState = {
-        active: false, roomId: '', roomCode: '', rawHoten: '', role: 'host', transport: 'none',
+        active: false, roomId: '', roomCode: '', rawHoten: '', role: 'host', mySide: 0, transport: 'none',
         pc: null, dcState: null, dcEvents: null,
-        pollTimer: null, heartbeatTimer: null, relayTimer: null, vsCountdownTimer: null,
-        pingMs: 0, lastRemoteEventId: 0, sentEventSeq: 0, matched: false, matchStarted: false, stakePaidRoomId: ''
+        bc: null, mqttWs: null, mqttReady: false, mqttPingTimer: null, mqttRxBuf: new Uint8Array(0), mqttBrokerIdx: 0,
+        pollTimer: null, heartbeatTimer: null, relayTimer: null, vsCountdownTimer: null, readyPulseTimer: null,
+        pingMs: 0, lastRemoteEventId: 0, sentEventSeq: 0, sentStateSeq: 0, lastRemoteStateSeq: 0,
+        lastRemotePacketAt: 0, lastFastPacketAt: 0, seenEventIds: new Set(),
+        matched: false, matchStarted: false, stakePaidRoomId: '', peerReady: false, peerAborted: false
     };
 
     function checkPvpStakeEligibility() {
@@ -1305,7 +1310,10 @@
             let doc = null;
             try { if (r.wishlist && String(r.wishlist).trim().startsWith('{')) doc = JSON.parse(r.wishlist); } catch (e) {}
             if (!doc || !doc.roomId) return;
-            if (now - (Number(doc.updatedAt || doc.createdAt) || 0) > ROOM_HEARTBEAT_TTL_MS) {
+            const hbPrefix = parseInt(String(r.thoigian || '').split('|')[0], 10);
+            const hbTs = Number.isFinite(hbPrefix) && hbPrefix > 1700000000000 ? hbPrefix : 0;
+            const lastSeenAt = Math.max(Number(doc.updatedAt || 0), hbTs, Number(doc.createdAt || 0));
+            if (now - lastSeenAt > ROOM_HEARTBEAT_TTL_MS) {
                 if (cleanExpired) rpcCall('delete', { hoten: h }).catch(() => {});
                 return;
             }
@@ -1354,49 +1362,281 @@
 
     function cleanupNetwork() {
         netState.active = false; netState.matched = false; netState.matchStarted = false;
+        netState.peerReady = false; netState.peerAborted = false;
+        netState.lastRemoteEventId = 0; netState.sentEventSeq = 0; netState.sentStateSeq = 0; netState.lastRemoteStateSeq = 0;
+        netState.lastRemotePacketAt = 0; netState.lastFastPacketAt = 0;
+        netState.seenEventIds.clear();
+        _pendingRelayEvents.length = 0;
         clearInterval(netState.pollTimer); clearInterval(netState.heartbeatTimer);
         clearInterval(netState.relayTimer); clearInterval(netState.vsCountdownTimer);
-        netState.pollTimer = netState.heartbeatTimer = netState.relayTimer = netState.vsCountdownTimer = null;
+        clearInterval(netState.readyPulseTimer); clearInterval(netState.mqttPingTimer);
+        netState.pollTimer = netState.heartbeatTimer = netState.relayTimer = netState.vsCountdownTimer = netState.readyPulseTimer = netState.mqttPingTimer = null;
         if (netState.dcState) { try { netState.dcState.close(); } catch (e) {} netState.dcState = null; }
         if (netState.dcEvents) { try { netState.dcEvents.close(); } catch (e) {} netState.dcEvents = null; }
         if (netState.pc) { try { netState.pc.close(); } catch (e) {} netState.pc = null; }
+        if (netState.bc) { try { netState.bc.close(); } catch (e) {} netState.bc = null; }
+        if (netState.mqttWs) { try { netState.mqttWs.close(); } catch (e) {} netState.mqttWs = null; }
+        netState.mqttReady = false;
+        netState.mqttRxBuf = new Uint8Array(0);
     }
 
     window.cancelMatchmaking = async function () {
-        const raw = netState.rawHoten; cleanupNetwork(); showPvpWaitingBox(false);
+        const raw = netState.rawHoten;
+        const paidRoom = netState.stakePaidRoomId;
+        const started = netState.matchStarted;
+        if (netState.roomId && !started) {
+            try { sendEventPacket({ t: 'match_abort', reason: `${hostInfo.playerName} đã hủy ghép trận.` }); } catch (e) {}
+        }
+        cleanupNetwork(); showPvpWaitingBox(false);
         document.getElementById('matchFoundOverlay')?.classList.add('hidden');
+        if (isEmbedded && paidRoom && !started) {
+            netState.stakePaidRoomId = '';
+            try {
+                const rf = await rpcCall('refund_pvp', { roomId: paidRoom, stakePts: PVP_STAKE_PTS });
+                if (rf && rf.ok && rf.newScore !== undefined) { hostInfo.score = Number(rf.newScore); updateLobbyIdentity(); }
+            } catch (e) {}
+        }
         if (raw) { try { await rpcCall('delete', { hoten: raw }); } catch (e) {} }
         netState.rawHoten = ''; refreshWaitingRooms();
     };
 
-    function wireDualChannels(stateCh, eventsCh) {
-        if (stateCh) { netState.dcState = stateCh; stateCh.onmessage = (ev) => { try { const p = JSON.parse(ev.data); if (p.t === 'state') applyRemoteSnapshot(p.s); } catch (e) {} }; }
-        if (eventsCh) {
-            netState.dcEvents = eventsCh;
-            eventsCh.onopen = () => { netState.transport = 'webrtc'; updateVsAndHudNetBadge(); sendEventPacket({ t: 'ping', ts: Date.now() }); };
-            eventsCh.onmessage = (ev) => { try { handleReliableNetEvent(JSON.parse(ev.data)); } catch (e) {} };
-            eventsCh.onclose = () => { if (game.active && game.mode === 'pvp_online') { netState.transport = 'relay'; updateVsAndHudNetBadge(); } };
+    function encodeMqttVarInt(len) {
+        const out = [];
+        do {
+            let b = len % 128;
+            len = Math.floor(len / 128);
+            if (len > 0) b |= 128;
+            out.push(b);
+        } while (len > 0);
+        return out;
+    }
+
+    function encodeMqttStr(str) {
+        const bytes = new TextEncoder().encode(str);
+        return [(bytes.length >> 8) & 0xff, bytes.length & 0xff, ...bytes];
+    }
+
+    function buildMqttConnectPacket(clientId) {
+        const vh = [0x00, 0x04, 0x4d, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 45];
+        const pl = encodeMqttStr(clientId);
+        const rem = encodeMqttVarInt(vh.length + pl.length);
+        return new Uint8Array([0x10, ...rem, ...vh, ...pl]);
+    }
+
+    function buildMqttSubscribePacket(pktId, topic) {
+        const vh = [(pktId >> 8) & 0xff, pktId & 0xff];
+        const pl = [...encodeMqttStr(topic), 0x00];
+        const rem = encodeMqttVarInt(vh.length + pl.length);
+        return new Uint8Array([0x82, ...rem, ...vh, ...pl]);
+    }
+
+    function buildMqttPublishPacket(topic, jsonStr) {
+        const tBytes = encodeMqttStr(topic);
+        const pBytes = new TextEncoder().encode(jsonStr);
+        const rem = encodeMqttVarInt(tBytes.length + pBytes.length);
+        const pkt = new Uint8Array(1 + rem.length + tBytes.length + pBytes.length);
+        let off = 0;
+        pkt[off++] = 0x30;
+        pkt.set(rem, off); off += rem.length;
+        pkt.set(tBytes, off); off += tBytes.length;
+        pkt.set(pBytes, off);
+        return pkt;
+    }
+
+    function publishMqttPacket(obj) {
+        if (!netState.mqttWs || !netState.mqttReady || netState.mqttWs.readyState !== 1 || !netState.roomId) return false;
+        try {
+            const topic = `vv204/pvp/${netState.roomId}/p${netState.mySide}`;
+            netState.mqttWs.send(buildMqttPublishPacket(topic, JSON.stringify(obj)));
+            return true;
+        } catch (e) { return false; }
+    }
+
+    function initRealtimeTransports(roomId, mySide) {
+        netState.mySide = mySide;
+        if (netState.bc) { try { netState.bc.close(); } catch (e) {} netState.bc = null; }
+        if (typeof BroadcastChannel !== 'undefined') {
+            try {
+                const bc = new BroadcastChannel(`vovinam_pvp_204_${roomId}`);
+                bc.onmessage = (ev) => {
+                    const msg = ev && ev.data;
+                    if (!msg || msg.senderSide === netState.mySide) return;
+                    handleIncomingTransportMsg(msg, 'broadcast');
+                };
+                netState.bc = bc;
+            } catch (e) {}
+        }
+        connectMqttRealtime(roomId, mySide, 0);
+    }
+
+    function connectMqttRealtime(roomId, mySide, brokerIdx = 0) {
+        if (!netState.active || netState.roomId !== roomId || brokerIdx >= WSS_MQTT_BROKERS.length) return;
+        if (netState.mqttWs) { try { netState.mqttWs.close(); } catch (e) {} netState.mqttWs = null; }
+        clearInterval(netState.mqttPingTimer);
+        netState.mqttReady = false;
+        netState.mqttRxBuf = new Uint8Array(0);
+        netState.mqttBrokerIdx = brokerIdx;
+        const foeSide = mySide === 0 ? 1 : 0;
+        try {
+            const ws = new WebSocket(WSS_MQTT_BROKERS[brokerIdx], 'mqtt');
+            ws.binaryType = 'arraybuffer';
+            netState.mqttWs = ws;
+            const cid = `vv_${mySide}_${Math.random().toString(36).slice(2, 10)}`;
+            let connTimer = setTimeout(() => {
+                if (netState.mqttWs === ws && !netState.mqttReady) {
+                    try { ws.close(); } catch (e) {}
+                    connectMqttRealtime(roomId, mySide, brokerIdx + 1);
+                }
+            }, 4200);
+            ws.onopen = () => {
+                if (netState.mqttWs !== ws) return;
+                ws.send(buildMqttConnectPacket(cid));
+            };
+            ws.onmessage = (ev) => {
+                if (netState.mqttWs !== ws || !(ev.data instanceof ArrayBuffer)) return;
+                const chunk = new Uint8Array(ev.data);
+                const merged = new Uint8Array(netState.mqttRxBuf.length + chunk.length);
+                merged.set(netState.mqttRxBuf, 0);
+                merged.set(chunk, netState.mqttRxBuf.length);
+                let buf = merged;
+                while (buf.length >= 2) {
+                    let mult = 1, remLen = 0, idx = 1, hasMore = true;
+                    while (idx < buf.length && idx <= 4) {
+                        const b = buf[idx++];
+                        remLen += (b & 0x7f) * mult;
+                        mult *= 128;
+                        if ((b & 0x80) === 0) { hasMore = false; break; }
+                    }
+                    if (hasMore || buf.length < idx + remLen) break;
+                    const hdrByte = buf[0];
+                    const type = hdrByte & 0xf0;
+                    const body = buf.slice(idx, idx + remLen);
+                    buf = buf.slice(idx + remLen);
+                    if (type === 0x20) {
+                        clearTimeout(connTimer);
+                        netState.mqttReady = true;
+                        ws.send(buildMqttSubscribePacket(1, `vv204/pvp/${roomId}/p${foeSide}`));
+                        if (netState.transport === 'none' || netState.transport === 'relay') {
+                            netState.transport = 'wss';
+                            updateVsAndHudNetBadge();
+                        }
+                        clearInterval(netState.mqttPingTimer);
+                        netState.mqttPingTimer = setInterval(() => {
+                            if (ws.readyState === 1) { try { ws.send(new Uint8Array([0xc0, 0x00])); } catch (e) {} }
+                        }, 20000);
+                        sendEventPacket({ t: 'ping', ts: Date.now() });
+                    } else if (type === 0x30 && body.length >= 2) {
+                        const tLen = (body[0] << 8) | body[1];
+                        const qos = (hdrByte >> 1) & 0x03;
+                        const pOff = 2 + tLen + (qos > 0 ? 2 : 0);
+                        if (pOff <= body.length) {
+                            try {
+                                const msg = JSON.parse(new TextDecoder().decode(body.slice(pOff)));
+                                if (msg && msg.senderSide !== netState.mySide) handleIncomingTransportMsg(msg, 'wss');
+                            } catch (e) {}
+                        }
+                    }
+                }
+                netState.mqttRxBuf = buf;
+            };
+            ws.onerror = () => { clearTimeout(connTimer); };
+            ws.onclose = () => {
+                clearTimeout(connTimer);
+                if (netState.mqttWs !== ws) return;
+                const wasReady = netState.mqttReady;
+                netState.mqttReady = false;
+                clearInterval(netState.mqttPingTimer);
+                if (netState.active && !wasReady) connectMqttRealtime(roomId, mySide, brokerIdx + 1);
+            };
+        } catch (e) {
+            connectMqttRealtime(roomId, mySide, brokerIdx + 1);
         }
     }
 
+    function wireStateChannel(stateCh) {
+        if (!stateCh || netState.dcState === stateCh) return;
+        netState.dcState = stateCh;
+        stateCh.onmessage = (ev) => {
+            try {
+                const p = JSON.parse(ev.data);
+                if (p && p.t === 'state') handleIncomingTransportMsg(p, 'webrtc');
+            } catch (e) {}
+        };
+    }
+
+    function wireEventsChannel(eventsCh) {
+        if (!eventsCh || netState.dcEvents === eventsCh) return;
+        netState.dcEvents = eventsCh;
+        const onOpenFn = () => {
+            netState.transport = 'webrtc';
+            updateVsAndHudNetBadge();
+            sendEventPacket({ t: 'ping', ts: Date.now() });
+            sendEventPacket({ t: 'ready' });
+        };
+        if (eventsCh.readyState === 'open') onOpenFn();
+        eventsCh.onopen = onOpenFn;
+        eventsCh.onmessage = (ev) => { try { handleIncomingTransportMsg(JSON.parse(ev.data), 'webrtc'); } catch (e) {} };
+        eventsCh.onclose = () => {
+            if (game.active && game.mode === 'pvp_online') {
+                netState.transport = netState.mqttReady ? 'wss' : 'relay';
+                updateVsAndHudNetBadge();
+            }
+        };
+    }
+
+    function wireDualChannels(stateCh, eventsCh) {
+        if (stateCh) wireStateChannel(stateCh);
+        if (eventsCh) wireEventsChannel(eventsCh);
+    }
+
+    function handleIncomingTransportMsg(msg, sourceTag) {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.senderSide === netState.mySide && sourceTag !== 'webrtc') return;
+        const now = Date.now();
+        netState.lastRemotePacketAt = now;
+        if (sourceTag !== 'relay') netState.lastFastPacketAt = now;
+        if (sourceTag === 'webrtc') netState.transport = 'webrtc';
+        else if (netState.transport !== 'webrtc') {
+            if (sourceTag === 'broadcast') netState.transport = 'broadcast';
+            else if (sourceTag === 'wss' && netState.transport !== 'broadcast') netState.transport = 'wss';
+            else if (netState.transport === 'none') netState.transport = sourceTag;
+        }
+        updateVsAndHudNetBadge();
+        if (msg.t === 'state') {
+            applyRemoteSnapshot(msg.s);
+            return;
+        }
+        if (msg.eid) {
+            if (netState.seenEventIds.has(msg.eid)) return;
+            netState.seenEventIds.add(msg.eid);
+            if (netState.seenEventIds.size > 300) {
+                const firstKey = netState.seenEventIds.values().next().value;
+                netState.seenEventIds.delete(firstKey);
+            }
+        }
+        handleReliableNetEvent(msg);
+    }
+
     async function createRtcOffer() {
-        const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] });
+        const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun2.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] });
         const dcS = pc.createDataChannel('bvn_state', { ordered: false, maxRetransmits: 0 });
         const dcE = pc.createDataChannel('bvn_events', { ordered: true });
         netState.pc = pc; wireDualChannels(dcS, dcE);
         await pc.setLocalDescription(await pc.createOffer());
-        await waitIceGathering(pc, 1400);
+        await waitIceGathering(pc, 1800);
         return JSON.stringify(pc.localDescription);
     }
 
     async function createRtcAnswer(offerStr) {
-        const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] });
+        const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun2.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] });
         netState.pc = pc;
-        let chS = null, chE = null;
-        pc.ondatachannel = (ev) => { if (ev.channel.label === 'bvn_state') chS = ev.channel; else chE = ev.channel; wireDualChannels(chS, chE); };
+        pc.ondatachannel = (ev) => {
+            if (ev.channel.label === 'bvn_state') wireStateChannel(ev.channel);
+            else wireEventsChannel(ev.channel);
+        };
         await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(offerStr)));
         await pc.setLocalDescription(await pc.createAnswer());
-        await waitIceGathering(pc, 1400);
+        await waitIceGathering(pc, 1800);
         return JSON.stringify(pc.localDescription);
     }
 
@@ -1413,32 +1653,49 @@
     function updateVsAndHudNetBadge() {
         const vsB = document.getElementById('vsNetStatusBadge'), hudB = document.getElementById('hudNetBadge');
         const pTxt = netState.pingMs > 0 ? ` (${netState.pingMs}ms)` : '';
-        if (vsB) vsB.innerHTML = netState.transport === 'webrtc'
-            ? `<span class="text-emerald-300">🟢 P2P Trực Tiếp${pTxt}</span>`
-            : `<span class="text-amber-300">🟡 Cloud Relay Kép</span>`;
+        const modeLabel = netState.transport === 'webrtc'
+            ? { cls: 'text-emerald-300', full: `🟢 P2P Trực Tiếp${pTxt}`, short: `🟢 P2P${pTxt}` }
+            : (netState.transport === 'broadcast'
+                ? { cls: 'text-cyan-300', full: `📡 Cùng Thiết Bị${pTxt}`, short: `📡 Fast${pTxt}` }
+                : (netState.transport === 'wss'
+                    ? { cls: 'text-emerald-300', full: `⚡ Realtime WSS${pTxt}`, short: `⚡ WSS${pTxt}` }
+                    : { cls: 'text-amber-300', full: `🟡 Cloud Relay Kép${pTxt}`, short: `🟡 Relay${pTxt}` }));
+        const syncNote = (game.active && game.mode === 'pvp_online' && !netState.lastRemotePacketAt) ? ' • ⏳ Đang nối...' : '';
+        if (vsB) vsB.innerHTML = `<span class="${modeLabel.cls}">${modeLabel.full}</span>`;
         if (hudB) {
             if (game.mode === 'local_2p') hudB.textContent = '👥 Local 2P';
             else if (game.mode === 'ai') hudB.textContent = `🤖 AI ${game.aiDiffLabel || ''}`;
-            else hudB.textContent = netState.transport === 'webrtc' ? `🟢 P2P${pTxt}` : '🟡 Relay';
+            else hudB.textContent = modeLabel.short + syncNote;
         }
     }
 
     function sendStatePacket(snap) {
+        const pkt = { t: 'state', senderSide: netState.mySide, s: snap };
+        let sent = false;
         if (netState.dcState && netState.dcState.readyState === 'open') {
-            try { netState.dcState.send(JSON.stringify({ t: 'state', s: snap })); return true; } catch (e) {}
+            try { netState.dcState.send(JSON.stringify(pkt)); sent = true; } catch (e) {}
         }
-        return false;
+        if (netState.bc) {
+            try { netState.bc.postMessage({ roomId: netState.roomId, ...pkt }); sent = true; } catch (e) {}
+        }
+        if (publishMqttPacket(pkt)) sent = true;
+        return sent;
     }
 
     const _pendingRelayEvents = [];
     function sendEventPacket(evt) {
-        const packet = { ...evt, eid: ++netState.sentEventSeq };
+        const packet = { ...evt, eid: ++netState.sentEventSeq, senderSide: netState.mySide };
+        let sentFast = false;
         if (netState.dcEvents && netState.dcEvents.readyState === 'open') {
-            try { netState.dcEvents.send(JSON.stringify(packet)); return true; } catch (e) {}
+            try { netState.dcEvents.send(JSON.stringify(packet)); sentFast = true; } catch (e) {}
         }
+        if (netState.bc) {
+            try { netState.bc.postMessage({ roomId: netState.roomId, ...packet }); sentFast = true; } catch (e) {}
+        }
+        if (publishMqttPacket(packet)) sentFast = true;
         _pendingRelayEvents.push(packet);
-        if (_pendingRelayEvents.length > 12) _pendingRelayEvents.shift();
-        return false;
+        if (_pendingRelayEvents.length > 16) _pendingRelayEvents.shift();
+        return sentFast;
     }
 
     window.startAutoMatchmaking = async function () {
@@ -1488,7 +1745,7 @@
 
     async function createHostRoom() {
         cleanupNetwork();
-        netState.active = true; netState.role = 'host';
+        netState.active = true; netState.role = 'host'; netState.mySide = 0;
         netState.roomId = 'VV_' + Date.now() + '_' + Math.floor(100 + Math.random() * 899);
         netState.roomCode = String(Math.floor(1000 + Math.random() * 9000));
         netState.rawHoten = `PVP_VOVINAM | ${netState.roomId} | ${hostInfo.mssv}`;
@@ -1504,11 +1761,12 @@
             p2Mssv: '', p2Name: '', p2Weapon: '', p2Wins: 0, p2Avatar: '', claimToken: '',
             offer: offerJson, answer: '', createdAt: Date.now(), updatedAt: Date.now()
         };
-        await rpcCall('insert', { payload: { hoten: netState.rawHoten, thoigian: `${new Date().toISOString()} | ${netState.roomCode}`, phongban: '', wishlist: JSON.stringify(roomDoc), blacklist: '' } });
+        await rpcCall('insert', { payload: { hoten: netState.rawHoten, thoigian: `${Date.now()}|${netState.roomCode}|${new Date().toISOString()}`, phongban: '', wishlist: JSON.stringify(roomDoc), blacklist: '' } });
 
+        // CHỈ cập nhật cột thoigian để giữ phòng sống — tuyệt đối không ghi đè wishlist để tránh xóa CLAIMING của đối thủ!
         netState.heartbeatTimer = setInterval(() => {
             if (!netState.active || netState.matched) return;
-            rpcCall('patch', { column: 'hoten', value: netState.rawHoten, data: { wishlist: JSON.stringify({ ...roomDoc, updatedAt: Date.now() }) } }).catch(() => {});
+            rpcCall('patch', { column: 'hoten', value: netState.rawHoten, data: { thoigian: `${Date.now()}|${netState.roomCode}|${new Date().toISOString()}` } }).catch(() => {});
         }, 4500);
 
         netState.pollTimer = setInterval(async () => {
@@ -1521,16 +1779,18 @@
                 clearInterval(netState.pollTimer); clearInterval(netState.heartbeatTimer);
                 const lockedDoc = { ...rm, status: 'LOCKED_READY', updatedAt: Date.now() };
                 delete lockedDoc._rawHoten; delete lockedDoc._rawPhongban; delete lockedDoc._rawBlacklist;
-                await rpcCall('patch', { column: 'hoten', value: netState.rawHoten, data: { wishlist: JSON.stringify(lockedDoc) } });
-                if (rm.answer && netState.pc) { try { await netState.pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(rm.answer))); } catch (e) {} }
+                await rpcCall('patch', { column: 'hoten', value: netState.rawHoten, data: { wishlist: JSON.stringify(lockedDoc), thoigian: `${Date.now()}|${netState.roomCode}|LOCKED` } });
+                if (rm.answer && netState.pc && !netState.pc.currentRemoteDescription) {
+                    try { await netState.pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(rm.answer))); } catch (e) {}
+                }
                 openMatchFoundVsScreen('host', lockedDoc);
             } catch (e) {}
-        }, 1000);
+        }, 900);
     }
 
     async function attemptAtomicJoin(rm) {
         cleanupNetwork();
-        netState.active = true; netState.role = 'guest';
+        netState.active = true; netState.role = 'guest'; netState.mySide = 1;
         netState.roomId = rm.roomId; netState.roomCode = rm.code; netState.rawHoten = rm._rawHoten;
         const myToken = 'CLM_' + Date.now() + '_' + Math.floor(1000 + Math.random() * 9000);
         let answerJson = '';
@@ -1540,9 +1800,9 @@
         const myCompactAv = await compressAvatarForArena(hostInfo.avatar || '');
         const claimDoc = { ...rm, status: 'CLAIMING', claimToken: myToken, p2Mssv: hostInfo.mssv, p2Name: hostInfo.playerName, p2Weapon: guestRandomWeapon, p2Wins: hostInfo.wins, p2Avatar: myCompactAv, answer: answerJson, updatedAt: Date.now() };
         delete claimDoc._rawHoten; delete claimDoc._rawPhongban; delete claimDoc._rawBlacklist;
-        await rpcCall('patch', { column: 'hoten', value: rm._rawHoten, data: { wishlist: JSON.stringify(claimDoc) } });
+        await rpcCall('patch', { column: 'hoten', value: rm._rawHoten, data: { wishlist: JSON.stringify(claimDoc), thoigian: `${Date.now()}|${rm.code}|CLAIMING` } });
 
-        await new Promise(r => setTimeout(r, 700));
+        await new Promise(r => setTimeout(r, 650));
         const rowsAfter = await rpcCall('fetch', { fast: true });
         const verifyRm = parsePvpRoomsFromRows(rowsAfter).find(x => x.roomId === rm.roomId);
         if (!verifyRm || verifyRm.claimToken !== myToken) {
@@ -1556,16 +1816,13 @@
 
     async function openMatchFoundVsScreen(role, roomDoc) {
         showPvpWaitingBox(false);
+        const mySide = role === 'host' ? 0 : 1;
+        initRealtimeTransports(roomDoc.roomId, mySide);
+
         const w1 = WEAPON_MAP.get(roomDoc.p1Weapon) || WEAPONS[0];
         const w2 = WEAPON_MAP.get(roomDoc.p2Weapon) || WEAPONS[0];
         const b1 = getVovinamBeltInfo(roomDoc.p1Wins || 0);
         const b2 = getVovinamBeltInfo(roomDoc.p2Wins || 0);
-        if (!roomDoc.p1Avatar && roomDoc.p1Mssv) {
-            try { const r1 = await rpcCall('avatar_by_mssv', { mssv: roomDoc.p1Mssv }); if (r1 && r1.avatar) roomDoc.p1Avatar = await compressAvatarForArena(r1.avatar); } catch (e) {}
-        }
-        if (!roomDoc.p2Avatar && roomDoc.p2Mssv) {
-            try { const r2 = await rpcCall('avatar_by_mssv', { mssv: roomDoc.p2Mssv }); if (r2 && r2.avatar) roomDoc.p2Avatar = await compressAvatarForArena(r2.avatar); } catch (e) {}
-        }
         const av1 = resolveFighterAvatarUrl(roomDoc.p1Avatar, roomDoc.p1Mssv || 'P1', roomDoc.p1Name, false);
         const av2 = resolveFighterAvatarUrl(roomDoc.p2Avatar, roomDoc.p2Mssv || 'P2', roomDoc.p2Name, false);
         getCachedAvatarImg(av1); getCachedAvatarImg(av2);
@@ -1580,14 +1837,49 @@
         const vsB2 = document.getElementById('vsP2Belt'); if (vsB2) vsB2.textContent = `🥋 ${b2.name}`;
         document.getElementById('vsP2Weapon').textContent = `🎲 ${w2.name}`;
 
-        netState.transport = (netState.dcEvents && netState.dcEvents.readyState === 'open') ? 'webrtc' : 'relay';
+        if (!roomDoc.p1Avatar && roomDoc.p1Mssv) {
+            rpcCall('avatar_by_mssv', { mssv: roomDoc.p1Mssv }).then(async r1 => {
+                if (!r1 || !r1.avatar) return;
+                const thumb = await compressAvatarForArena(r1.avatar);
+                if (!thumb) return;
+                roomDoc.p1Avatar = thumb; getCachedAvatarImg(thumb);
+                const el = document.getElementById('vsP1AvatarImg'); if (el) el.src = thumb;
+                if (game.active && game.fighters[0]) { game.fighters[0].avatarUrl = thumb; syncHud(); }
+            }).catch(() => {});
+        }
+        if (!roomDoc.p2Avatar && roomDoc.p2Mssv) {
+            rpcCall('avatar_by_mssv', { mssv: roomDoc.p2Mssv }).then(async r2 => {
+                if (!r2 || !r2.avatar) return;
+                const thumb = await compressAvatarForArena(r2.avatar);
+                if (!thumb) return;
+                roomDoc.p2Avatar = thumb; getCachedAvatarImg(thumb);
+                const el = document.getElementById('vsP2AvatarImg'); if (el) el.src = thumb;
+                if (game.active && game.fighters[1]) { game.fighters[1].avatarUrl = thumb; syncHud(); }
+            }).catch(() => {});
+        }
+
+        netState.transport = (netState.dcEvents && netState.dcEvents.readyState === 'open') ? 'webrtc' : (netState.mqttReady ? 'wss' : 'relay');
         updateVsAndHudNetBadge();
         document.getElementById('matchFoundOverlay')?.classList.remove('hidden');
         playSfx('gong');
 
         if (isEmbedded) {
+            const cdPre = document.getElementById('vsCountdownText');
+            if (cdPre) cdPre.textContent = '⏳';
             try {
-                const stakeRes = await rpcCall('stake_pvp', { roomId: roomDoc.roomId, stakePts: PVP_STAKE_PTS });
+                let stakeRes = null;
+                try {
+                    stakeRes = await rpcCall('stake_pvp', { roomId: roomDoc.roomId, stakePts: PVP_STAKE_PTS });
+                } catch (firstErr) {
+                    await new Promise(r => setTimeout(r, 600));
+                    stakeRes = await rpcCall('stake_pvp', { roomId: roomDoc.roomId, stakePts: PVP_STAKE_PTS });
+                }
+                if (!netState.active || netState.peerAborted) {
+                    if (stakeRes && stakeRes.ok) {
+                        await rpcCall('refund_pvp', { roomId: roomDoc.roomId, stakePts: PVP_STAKE_PTS }).catch(() => {});
+                    }
+                    return;
+                }
                 if (stakeRes && stakeRes.ok) {
                     netState.stakePaidRoomId = roomDoc.roomId;
                     hostInfo.score = Number(stakeRes.newScore);
@@ -1599,17 +1891,29 @@
             }
         }
 
-        let sec = 4;
+        if (!netState.active || netState.peerAborted) return;
+
+        sendEventPacket({ t: 'ready' });
+        clearInterval(netState.readyPulseTimer);
+        netState.readyPulseTimer = setInterval(() => {
+            if (!netState.active || netState.matchStarted) { clearInterval(netState.readyPulseTimer); return; }
+            sendEventPacket({ t: 'ready' });
+            sendEventPacket({ t: 'ping', ts: Date.now() });
+        }, 700);
+
+        let sec = 3;
         const cdEl = document.getElementById('vsCountdownText');
         if (cdEl) cdEl.textContent = sec;
         clearInterval(netState.vsCountdownTimer);
         netState.vsCountdownTimer = setInterval(() => {
+            if (!netState.active || netState.peerAborted) { clearInterval(netState.vsCountdownTimer); return; }
             sec -= 1; if (cdEl) cdEl.textContent = Math.max(0, sec);
             if (netState.dcEvents && netState.dcEvents.readyState === 'open' && netState.transport !== 'webrtc') {
                 netState.transport = 'webrtc'; updateVsAndHudNetBadge();
             }
             if (sec <= 0) {
                 clearInterval(netState.vsCountdownTimer);
+                clearInterval(netState.readyPulseTimer);
                 document.getElementById('matchFoundOverlay')?.classList.add('hidden');
                 launchOnlineBattle(role, roomDoc);
             }
@@ -1619,70 +1923,150 @@
     function launchOnlineBattle(myRole, roomDoc) {
         if (netState.matchStarted) return;
         netState.matchStarted = true;
+        const mySide = myRole === 'host' ? 0 : 1;
+        netState.mySide = mySide;
         const b1 = getVovinamBeltInfo(roomDoc.p1Wins || 0);
         const b2 = getVovinamBeltInfo(roomDoc.p2Wins || 0);
         startArenaMatch({
-            mode: 'pvp_online', mySide: myRole === 'host' ? 0 : 1,
+            mode: 'pvp_online', mySide,
             p1: { name: roomDoc.p1Name || 'Võ sĩ 1', weaponId: roomDoc.p1Weapon, beltInfo: b1, avatar: roomDoc.p1Avatar || '', avatarSeed: roomDoc.p1Mssv || 'P1' },
             p2: { name: roomDoc.p2Name || 'Võ sĩ 2', weaponId: roomDoc.p2Weapon, beltInfo: b2, avatar: roomDoc.p2Avatar || '', avatarSeed: roomDoc.p2Mssv || 'P2' }
         });
 
+        // Bắn ngay gói tin đầu tiên qua mọi kênh tốc độ cao
+        if (game.fighters[mySide]) {
+            sendStatePacket(buildNetSnapshot(game.fighters[mySide]));
+            sendEventPacket({ t: 'ready' });
+        }
+
+        // Cloud Relay tự động kích hoạt mỗi 850ms KHI các kênh nhanh (WebRTC/WSS/Broadcast) chưa nhận được gói gần đây
         let busy = false;
+        let lastRelayCycle = 0;
         netState.relayTimer = setInterval(async () => {
             if (!game.active || game.mode !== 'pvp_online') return;
-            if (netState.dcEvents && netState.dcEvents.readyState === 'open') return;
-            if (busy) return; busy = true;
+            const now = Date.now();
+            const hasLiveFast = (now - netState.lastFastPacketAt) < 1350;
+            if (hasLiveFast && (now - lastRelayCycle) < 3500) return;
+            if (busy) return; busy = true; lastRelayCycle = now;
             try {
                 const me = game.fighters[game.mySide];
                 const myCol = game.mySide === 0 ? 'phongban' : 'blacklist';
-                await rpcCall('patch', { column: 'hoten', value: netState.rawHoten, data: { [myCol]: JSON.stringify({ s: buildNetSnapshot(me), ev: _pendingRelayEvents.slice(-5), ts: Date.now() }) } });
+                await rpcCall('patch', { column: 'hoten', value: netState.rawHoten, data: { [myCol]: JSON.stringify({ s: buildNetSnapshot(me), ev: _pendingRelayEvents.slice(-8), ts: now }) } });
                 const rows = await rpcCall('fetch', { fast: true });
                 const cur = parsePvpRoomsFromRows(rows).find(x => x.roomId === netState.roomId);
                 if (cur) {
+                    if (netState.role === 'host' && cur.answer && netState.pc && !netState.pc.currentRemoteDescription) {
+                        try { await netState.pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(cur.answer))); } catch (e) {}
+                    }
                     const foeRaw = game.mySide === 0 ? cur._rawBlacklist : cur._rawPhongban;
                     if (foeRaw && String(foeRaw).trim().startsWith('{')) {
                         const foeData = JSON.parse(foeRaw);
+                        netState.lastRemotePacketAt = Date.now();
+                        if (!hasLiveFast && netState.transport !== 'webrtc') { netState.transport = 'relay'; updateVsAndHudNetBadge(); }
                         if (foeData.s) applyRemoteSnapshot(foeData.s);
                         if (Array.isArray(foeData.ev)) {
                             foeData.ev.forEach(e => {
-                                if (e.eid && e.eid > netState.lastRemoteEventId) {
-                                    netState.lastRemoteEventId = e.eid;
-                                    handleReliableNetEvent(e);
-                                }
+                                if (e && e.senderSide !== game.mySide) handleIncomingTransportMsg(e, 'relay');
                             });
                         }
                     }
                 }
             } catch (e) {} finally { busy = false; }
-        }, 650);
+        }, 850);
     }
 
-    function buildNetSnapshot(f) { return { x: Math.round(f.x), y: Math.round(f.y), vx: Math.round(f.vx), c: f.crouching ? 1 : 0, d: f.dodgeTimer > 0 ? 1 : 0, hp: Math.round(f.hp), ki: Math.round(f.ki), st: Math.round(f.stamina), gd: Math.round(f.guardHp) }; }
+    function buildNetSnapshot(f) {
+        return {
+            seq: ++netState.sentStateSeq,
+            x: Math.round(f.x), y: Math.round(f.y), vx: Math.round(f.vx), vy: Math.round(f.vy),
+            dir: f.facing, c: f.crouching ? 1 : 0, d: f.dodgeTimer > 0 ? 1 : 0,
+            kd: f.knockdownTimer > 0 ? 1 : 0, stn: f.stunTimer > 0 ? 1 : 0,
+            ak: f.atkKey || '', asq: f._netAtkSeq || 0,
+            hp: Math.round(f.hp), ki: Math.round(f.ki), st: Math.round(f.stamina), gd: Math.round(f.guardHp)
+        };
+    }
+
     function applyRemoteSnapshot(s) {
         if (!s || !game.active) return;
-        const foe = game.fighters[game.mySide === 0 ? 1 : 0]; if (!foe) return;
+        if (s.seq && s.seq < netState.lastRemoteStateSeq && (netState.lastRemoteStateSeq - s.seq) < 500) return;
+        if (s.seq) netState.lastRemoteStateSeq = s.seq;
+        const foeIdx = game.mySide === 0 ? 1 : 0;
+        const foe = game.fighters[foeIdx]; if (!foe) return;
+        if (foe.netTargetX === null && typeof s.x === 'number') {
+            foe.x = Number(s.x);
+            foe.y = Number(s.y) || FLOOR_Y;
+        }
         foe.netTargetX = Number(s.x); foe.netTargetY = Number(s.y);
-        foe.vx = Number(s.vx) || 0; foe.crouching = Boolean(s.c);
+        foe.vx = Number(s.vx) || 0;
+        if (typeof s.vy === 'number') foe.vy = Number(s.vy);
+        if (s.dir === 1 || s.dir === -1) foe.facing = s.dir;
+        foe.crouching = Boolean(s.c);
         if (s.d && foe.dodgeTimer <= 0) foe.dodgeTimer = 0.22;
         if (typeof s.ki === 'number') foe.ki = Math.max(0, Math.min(300, s.ki));
         if (typeof s.st === 'number') foe.stamina = Math.max(0, Math.min(MAX_STAM, s.st));
         if (typeof s.gd === 'number') foe.guardHp = Math.max(0, Math.min(MAX_GUARD, s.gd));
+        if (s.asq && s.ak && s.asq > (foe._lastNetAtkSeq || 0)) {
+            foe._lastNetAtkSeq = s.asq;
+            triggerAttack(foeIdx, s.ak, true);
+        }
+        if (typeof s.hp === 'number' && (Date.now() - (foe._lastLocalDmgAt || 0) > 450)) {
+            const remoteHp = Math.max(0, Math.min(MAX_HP, Math.round(s.hp)));
+            if (remoteHp < foe.hp || Math.abs(remoteHp - foe.hp) > 20) {
+                foe.hp = remoteHp;
+                if (foe.hp <= 0 && !foe.dead && game.phase === 'fight') {
+                    foe.dead = true;
+                    endRound(game.mySide);
+                }
+            }
+        }
     }
 
     function handleReliableNetEvent(evt) {
         if (!evt) return;
         if (evt.t === 'ping') { sendEventPacket({ t: 'pong', ts: evt.ts }); return; }
-        if (evt.t === 'pong' && evt.ts) { netState.pingMs = Math.max(8, Math.min(999, Math.round((Date.now() - evt.ts) / 2))); updateVsAndHudNetBadge(); return; }
+        if (evt.t === 'pong' && evt.ts) { netState.pingMs = Math.max(4, Math.min(999, Math.round((Date.now() - evt.ts) / 2))); updateVsAndHudNetBadge(); return; }
+        if (evt.t === 'ready') { netState.peerReady = true; updateVsAndHudNetBadge(); return; }
+        if (evt.t === 'match_abort') {
+            if (!netState.matchStarted && netState.active) {
+                netState.peerAborted = true;
+                alert((evt.reason || 'Đối thủ đã thoát trước khi vào trận.') + '\n\nHệ thống tự hoàn lại 100 PTS nếu đã góp!');
+                cancelMatchmaking();
+            }
+            return;
+        }
         if (!game.active || game.mode !== 'pvp_online') return;
         const foeIdx = game.mySide === 0 ? 1 : 0;
-        if (evt.t === 'atk') triggerAttack(foeIdx, evt.moveKey, true);
-        else if (evt.t === 'parried') {
+        const foe = game.fighters[foeIdx];
+        if (evt.t === 'atk') {
+            if (foe && evt.facing) foe.facing = evt.facing;
+            if (foe && typeof evt.x === 'number') { foe.netTargetX = evt.x; foe.netTargetY = evt.y ?? foe.y; }
+            if (evt.asq && foe) foe._lastNetAtkSeq = Math.max(foe._lastNetAtkSeq || 0, evt.asq);
+            triggerAttack(foeIdx, evt.moveKey, true);
+        } else if (evt.t === 'jump') {
+            if (foe) { foe.vy = -600; foe.grounded = false; }
+        } else if (evt.t === 'dodge') {
+            if (foe && foe.dodgeTimer <= 0) {
+                foe.dodgeTimer = 0.28;
+                game.dustClouds.push({ x: foe.x, y: FLOOR_Y + 4, vx: -foe.facing * 90, r: 16, maxR: 38, life: 0.34, maxLife: 0.34 });
+                spawnPopup(foe.x, foe.y - 122, '💨 THUẤN THÂN!', '#67e8f9');
+            }
+        } else if (evt.t === 'parried') {
             const me = game.fighters[game.mySide];
             if (me) { me.stunTimer = 0.78; me.atkTimer = 0; spawnPopup(me.x, me.y - 125, '⚡ BỊ PHẢN ĐÒN!', '#fb7185'); }
+        } else if (evt.t === 'hit' && evt.targetSide === game.mySide) {
+            const me = game.fighters[game.mySide];
+            if (me && (me.dodgeTimer > 0 || (performance.now() - (me._lastParryAt || 0) < 350))) {
+                spawnPopup(me.x, me.y - 118, '💨 NÉ ĐÒN!', '#38bdf8');
+                return;
+            }
+            applyDirectHit(foeIdx, game.mySide, evt.dmg, evt.moveName, evt.zone, evt.stun || 0.14, evt.knock || 180, evt.crit, true, Boolean(evt.headshot), Boolean(evt.knockdown), evt.hitY ?? null, Boolean(evt.bleed));
+        } else if (evt.t === 'round_end') {
+            if (game.phase === 'fight' && (!evt.round || evt.round === game.round)) endRound(typeof evt.winner === 'number' ? evt.winner : game.mySide);
+        } else if (evt.t === 'burst') {
+            triggerBurst(foeIdx, true);
+        } else if (evt.t === 'forfeit') {
+            finishEntireMatch(game.mySide, 'Đối thủ đã rời sàn — bạn thắng kèo +500 PTS!');
         }
-        else if (evt.t === 'hit' && evt.targetSide === game.mySide) applyDirectHit(foeIdx, game.mySide, evt.dmg, evt.moveName, evt.zone, evt.stun || 0.14, evt.knock || 180, evt.crit, true, Boolean(evt.headshot), Boolean(evt.knockdown), evt.hitY ?? null, Boolean(evt.bleed));
-        else if (evt.t === 'burst') triggerBurst(foeIdx, true);
-        else if (evt.t === 'forfeit') finishEntireMatch(game.mySide, 'Đối thủ đã rời sàn — bạn thắng kèo +500 PTS!');
     }
 
     window.addEventListener('beforeunload', () => { if (netState.rawHoten) rpcCall('delete', { hoten: netState.rawHoten }).catch(() => {}); });
@@ -1854,6 +2238,7 @@
             f.grounded = false; f.crouching = false; f.jumpsUsed += 1;
             game.dustClouds.push({ x: f.x, y: FLOOR_Y + 4, vx: 0, r: 16, maxR: 34, life: 0.30, maxLife: 0.30 });
             game.shockwaves.push({ x: f.x, y: FLOOR_Y + 4, rx: 14, maxRx: 52, color: f.weapon.color, life: 0.25, maxLife: 0.25 });
+            if (game.mode === 'pvp_online' && idx === game.mySide) sendEventPacket({ t: 'jump' });
         }
     }
 
@@ -1872,6 +2257,7 @@
         spawnGalaxyParticles(f.x, f.y - 56, '#38bdf8', '#a855f7', 14);
         spawnPopup(f.x, f.y - 122, '💨 THUẤN THÂN!', '#67e8f9');
         playSfx('dodge');
+        if (game.mode === 'pvp_online' && idx === game.mySide) sendEventPacket({ t: 'dodge' });
     }
 
     // BÙNG NỔ KÌNH LỰC / GIẢI VÂY (BURST - Phím H, tốn 1.0 Ki để thoát khỏi chuỗi combo!)
@@ -1940,6 +2326,10 @@
         }
 
         f.atkKey = moveKey;
+        if (!fromNet) {
+            const foeRef = game.fighters[idx === 0 ? 1 : 0];
+            if (foeRef) f.facing = foeRef.x >= f.x ? 1 : -1;
+        }
         f.atkTotal = (mv.startup + mv.active + mv.recover) * exhaustMult;
         f.atkTimer = f.atkTotal;
         f.atkHitDone = false;
@@ -1951,7 +2341,10 @@
         if (moveKey === 'o') { playSfx('ult'); showUltCutin(f, mv.name); }
         else playSfx('swing');
 
-        if (!fromNet && game.mode === 'pvp_online' && idx === game.mySide) sendEventPacket({ t: 'atk', moveKey });
+        f._netAtkSeq = (f._netAtkSeq || 0) + 1;
+        if (!fromNet && game.mode === 'pvp_online' && idx === game.mySide) {
+            sendEventPacket({ t: 'atk', moveKey, asq: f._netAtkSeq, facing: f.facing, x: Math.round(f.x), y: Math.round(f.y) });
+        }
     }
 
     function executeMoveImpact(attIdx) {
@@ -2024,7 +2417,7 @@
             def.ki = Math.min(300, def.ki + (def.weapon.parryGain || 35));
             def.stamina = Math.min(MAX_STAM, def.stamina + 28);
             def.counterBuffTimer = 2.2;
-            if (defIdx === game.mySide) game.totalDodgesByP1 += 1;
+            if (defIdx === game.mySide) { game.totalDodgesByP1 += 1; def._lastParryAt = performance.now(); }
             game.hitstop = 0.09; game.speedlinesTimer = 0.28; game.camera.punchZoom = 0.16;
             game.hitBursts.push({ x: def.x + def.facing * 18, y: strikeY, color: '#38bdf8', r: 58, life: 0.28, maxLife: 0.28 });
             spawnPopup(def.x, def.y - 126, '⚡ PHẢN ĐÒN HOÀN HẢO!', '#38bdf8');
@@ -2126,6 +2519,7 @@
         const att = game.fighters[attIdx], def = game.fighters[defIdx];
         if (!def || def.dead) return;
         def.hp = Math.max(0, def.hp - dmg);
+        if (!fromNet) def._lastLocalDmgAt = Date.now();
         def.hitFlash = 0.22; def.stunTimer = Math.max(def.stunTimer, stun);
         def.vx = (def.x >= att.x ? 1 : -1) * knock;
 
@@ -2170,6 +2564,7 @@
         if (game.phase !== 'fight') return;
         game.phase = 'round_end';
         if (winnerIdx === null) winnerIdx = game.fighters[0].hp >= game.fighters[1].hp ? 0 : 1;
+        if (game.mode === 'pvp_online') sendEventPacket({ t: 'round_end', winner: winnerIdx, round: game.round });
         game.roundWins[winnerIdx] += 1;
         showCenterBanner(`K.O! HIỆP ${game.round}`, `🏆 ${game.fighters[winnerIdx].name} THẮNG!`, 1.8);
         syncHud();
@@ -2393,8 +2788,8 @@
             else if (game.mode === 'pvp_online') {
                 const foe = game.fighters[game.mySide === 0 ? 1 : 0];
                 if (foe && foe.netTargetX !== null) {
-                    foe.x += (foe.netTargetX - foe.x) * Math.min(1, dt * 16);
-                    foe.y += (foe.netTargetY - foe.y) * Math.min(1, dt * 16);
+                    foe.x += (foe.netTargetX - foe.x) * Math.min(1, dt * 20);
+                    foe.y += (foe.netTargetY - foe.y) * Math.min(1, dt * 20);
                     foe.grounded = foe.y >= FLOOR_Y - 2;
                 }
             }
@@ -2573,9 +2968,12 @@
             game.camera.zoom += (effZoom - game.camera.zoom) * Math.min(1, dt * 9);
         }
 
-        if (game.mode === 'pvp_online' && netState.dcState && netState.dcState.readyState === 'open') {
+        if (game.mode === 'pvp_online') {
             game.netBroadcastAcc += dt;
-            if (game.netBroadcastAcc >= 0.04) { game.netBroadcastAcc = 0; sendStatePacket(buildNetSnapshot(game.fighters[game.mySide])); }
+            if (game.netBroadcastAcc >= 0.04 && game.fighters[game.mySide]) {
+                game.netBroadcastAcc = 0;
+                sendStatePacket(buildNetSnapshot(game.fighters[game.mySide]));
+            }
         }
 
         game.slashes = game.slashes.filter(s => { s.life -= dt; return s.life > 0; });
