@@ -1280,10 +1280,24 @@
     window.selectMyWeapon = function (id) { if (WEAPON_MAP.has(id)) { selectedWeaponId = id; renderWeaponPicker(); playSfx('swing'); } };
 
     // =========================================================================
-    // 4. ONLINE MATCHMAKING + ĐỒNG BỘ 4 TẦNG (BROADCAST + WSS MQTT + WEBRTC P2P + CLOUD RELAY)
+    // 4. ONLINE MATCHMAKING SIÊU TỐC + ĐỒNG BỘ 4 TẦNG MƯỢT 60FPS
     // =========================================================================
     const ROOM_HEARTBEAT_TTL_MS = 38000;
     const WSS_MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+    let _lobbyBc = null;
+    try {
+        if (typeof BroadcastChannel !== 'undefined') {
+            _lobbyBc = new BroadcastChannel('vovinam_pvp_204_lobby');
+            _lobbyBc.onmessage = (ev) => {
+                if (ev && ev.data && ev.data.t === 'rooms_changed' && !netState.active && !game.active) {
+                    refreshWaitingRooms();
+                }
+            };
+        }
+    } catch (e) {}
+    function notifyLobbyRoomsChanged() {
+        try { if (_lobbyBc) _lobbyBc.postMessage({ t: 'rooms_changed', ts: Date.now() }); } catch (e) {}
+    }
     const netState = {
         active: false, roomId: '', roomCode: '', rawHoten: '', role: 'host', mySide: 0, transport: 'none',
         pc: null, dcState: null, dcEvents: null,
@@ -1749,25 +1763,27 @@
         netState.roomId = 'VV_' + Date.now() + '_' + Math.floor(100 + Math.random() * 899);
         netState.roomCode = String(Math.floor(1000 + Math.random() * 9000));
         netState.rawHoten = `PVP_VOVINAM | ${netState.roomId} | ${hostInfo.mssv}`;
-        showPvpWaitingBox(true, netState.roomCode, 'Đang mở sàn chờ đối thủ...');
+        showPvpWaitingBox(true, netState.roomCode, 'Đang mở sàn siêu tốc (chờ đối thủ)...');
 
-        let offerJson = '';
-        try { offerJson = await createRtcOffer(); } catch (e) { offerJson = ''; }
+        // Mở sẵn kênh Broadcast + WSS MQTT ngay để nhận tín hiệu Guest vào phòng trong ~50ms!
+        initRealtimeTransports(netState.roomId, 0);
+
         const hostRandomWeapon = pickRandomWeaponId();
         const myCompactAv = await compressAvatarForArena(hostInfo.avatar || '');
         const roomDoc = {
             roomId: netState.roomId, code: netState.roomCode, status: 'WAITING',
             p1Mssv: hostInfo.mssv, p1Name: hostInfo.playerName, p1Weapon: hostRandomWeapon, p1Wins: hostInfo.wins, p1Avatar: myCompactAv,
             p2Mssv: '', p2Name: '', p2Weapon: '', p2Wins: 0, p2Avatar: '', claimToken: '',
-            offer: offerJson, answer: '', createdAt: Date.now(), updatedAt: Date.now()
+            createdAt: Date.now(), updatedAt: Date.now()
         };
         await rpcCall('insert', { payload: { hoten: netState.rawHoten, thoigian: `${Date.now()}|${netState.roomCode}|${new Date().toISOString()}`, phongban: '', wishlist: JSON.stringify(roomDoc), blacklist: '' } });
+        notifyLobbyRoomsChanged();
 
         // CHỈ cập nhật cột thoigian để giữ phòng sống — tuyệt đối không ghi đè wishlist để tránh xóa CLAIMING của đối thủ!
         netState.heartbeatTimer = setInterval(() => {
             if (!netState.active || netState.matched) return;
             rpcCall('patch', { column: 'hoten', value: netState.rawHoten, data: { thoigian: `${Date.now()}|${netState.roomCode}|${new Date().toISOString()}` } }).catch(() => {});
-        }, 4500);
+        }, 5000);
 
         netState.pollTimer = setInterval(async () => {
             if (!netState.active || netState.matched) return;
@@ -1775,17 +1791,20 @@
                 const rows = await rpcCall('fetch', { fast: true });
                 const rm = parsePvpRoomsFromRows(rows).find(x => x.roomId === netState.roomId);
                 if (!rm || !rm.p2Mssv || (rm.status !== 'CLAIMING' && rm.status !== 'LOCKED_READY')) return;
-                netState.matched = true;
-                clearInterval(netState.pollTimer); clearInterval(netState.heartbeatTimer);
-                const lockedDoc = { ...rm, status: 'LOCKED_READY', updatedAt: Date.now() };
-                delete lockedDoc._rawHoten; delete lockedDoc._rawPhongban; delete lockedDoc._rawBlacklist;
-                await rpcCall('patch', { column: 'hoten', value: netState.rawHoten, data: { wishlist: JSON.stringify(lockedDoc), thoigian: `${Date.now()}|${netState.roomCode}|LOCKED` } });
-                if (rm.answer && netState.pc && !netState.pc.currentRemoteDescription) {
-                    try { await netState.pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(rm.answer))); } catch (e) {}
-                }
-                openMatchFoundVsScreen('host', lockedDoc);
+                lockAndEnterHostVs(rm);
             } catch (e) {}
-        }, 900);
+        }, 700);
+    }
+
+    function lockAndEnterHostVs(rm) {
+        if (!netState.active || netState.matched || !rm || !rm.p2Mssv) return;
+        netState.matched = true;
+        clearInterval(netState.pollTimer); clearInterval(netState.heartbeatTimer);
+        const lockedDoc = { ...rm, status: 'LOCKED_READY', updatedAt: Date.now() };
+        delete lockedDoc._rawHoten; delete lockedDoc._rawPhongban; delete lockedDoc._rawBlacklist;
+        rpcCall('patch', { column: 'hoten', value: netState.rawHoten, data: { wishlist: JSON.stringify(lockedDoc), thoigian: `${Date.now()}|${netState.roomCode}|LOCKED` } }).catch(() => {});
+        notifyLobbyRoomsChanged();
+        openMatchFoundVsScreen('host', lockedDoc);
     }
 
     async function attemptAtomicJoin(rm) {
@@ -1793,24 +1812,40 @@
         netState.active = true; netState.role = 'guest'; netState.mySide = 1;
         netState.roomId = rm.roomId; netState.roomCode = rm.code; netState.rawHoten = rm._rawHoten;
         const myToken = 'CLM_' + Date.now() + '_' + Math.floor(1000 + Math.random() * 9000);
-        let answerJson = '';
-        if (rm.offer) { try { answerJson = await createRtcAnswer(rm.offer); } catch (e) { answerJson = ''; } }
+
+        // Mở ngay kênh Broadcast + WSS để đánh thức Host tức thì ngay khi khóa chỗ!
+        initRealtimeTransports(rm.roomId, 1);
 
         const guestRandomWeapon = pickRandomWeaponId();
         const myCompactAv = await compressAvatarForArena(hostInfo.avatar || '');
-        const claimDoc = { ...rm, status: 'CLAIMING', claimToken: myToken, p2Mssv: hostInfo.mssv, p2Name: hostInfo.playerName, p2Weapon: guestRandomWeapon, p2Wins: hostInfo.wins, p2Avatar: myCompactAv, answer: answerJson, updatedAt: Date.now() };
+        const claimDoc = { ...rm, status: 'CLAIMING', claimToken: myToken, p2Mssv: hostInfo.mssv, p2Name: hostInfo.playerName, p2Weapon: guestRandomWeapon, p2Wins: hostInfo.wins, p2Avatar: myCompactAv, updatedAt: Date.now() };
         delete claimDoc._rawHoten; delete claimDoc._rawPhongban; delete claimDoc._rawBlacklist;
-        await rpcCall('patch', { column: 'hoten', value: rm._rawHoten, data: { wishlist: JSON.stringify(claimDoc), thoigian: `${Date.now()}|${rm.code}|CLAIMING` } });
+        const patchRes = await rpcCall('patch', { column: 'hoten', value: rm._rawHoten, data: { wishlist: JSON.stringify(claimDoc), thoigian: `${Date.now()}|${rm.code}|CLAIMING` } });
+        if (patchRes && patchRes.ok === false) {
+            cleanupNetwork(); showPvpWaitingBox(false);
+            alert('Phòng này vừa đóng hoặc đã đủ người! Đang làm mới danh sách...');
+            refreshWaitingRooms(); return;
+        }
 
-        await new Promise(r => setTimeout(r, 650));
-        const rowsAfter = await rpcCall('fetch', { fast: true });
-        const verifyRm = parsePvpRoomsFromRows(rowsAfter).find(x => x.roomId === rm.roomId);
-        if (!verifyRm || verifyRm.claimToken !== myToken) {
+        // Bắn tín hiệu vào thẳng kênh Host qua Broadcast/WSS ngay lập tức
+        sendEventPacket({ t: 'guest_joined', doc: claimDoc });
+
+        // Xác thực nhanh chống tranh chỗ cùng mili-giây (chấp nhận cả khi Host vừa khóa LOCKED_READY cho chính mình)
+        let verifyRm = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            await new Promise(r => setTimeout(r, attempt === 0 ? 180 : 320));
+            const rowsAfter = await rpcCall('fetch', { fast: true });
+            verifyRm = parsePvpRoomsFromRows(rowsAfter).find(x => x.roomId === rm.roomId);
+            if (verifyRm && (verifyRm.claimToken === myToken || verifyRm.p2Mssv === hostInfo.mssv)) break;
+            if (verifyRm && verifyRm.p2Mssv && verifyRm.p2Mssv !== hostInfo.mssv) break;
+        }
+        if (!verifyRm || (verifyRm.claimToken !== myToken && verifyRm.p2Mssv !== hostInfo.mssv)) {
             cleanupNetwork(); showPvpWaitingBox(false);
             alert('Có người chơi khác vừa vào phòng này trước 1 nhịp! Đang quét lại...');
             refreshWaitingRooms(); return;
         }
         netState.matched = true;
+        notifyLobbyRoomsChanged();
         openMatchFoundVsScreen('guest', verifyRm);
     }
 
@@ -1818,6 +1853,16 @@
         showPvpWaitingBox(false);
         const mySide = role === 'host' ? 0 : 1;
         initRealtimeTransports(roomDoc.roomId, mySide);
+
+        // Đàm phán WebRTC P2P song song qua WSS/Broadcast (không chặn ghép trận 3.6 giây như trước!)
+        if (role === 'host') {
+            setTimeout(async () => {
+                try {
+                    const offerSdp = await createRtcOffer();
+                    if (netState.active && offerSdp) sendEventPacket({ t: 'rtc_offer', sdp: offerSdp });
+                } catch (e) {}
+            }, 80);
+        }
 
         const w1 = WEAPON_MAP.get(roomDoc.p1Weapon) || WEAPONS[0];
         const w2 = WEAPON_MAP.get(roomDoc.p2Weapon) || WEAPONS[0];
@@ -1863,61 +1908,67 @@
         document.getElementById('matchFoundOverlay')?.classList.remove('hidden');
         playSfx('gong');
 
+        // Chạy góp điểm SONG SONG với đồng hồ đếm ngược 2s để ghép trận siêu tốc!
+        let stakeDone = !isEmbedded;
+        let stakeFailed = false;
         if (isEmbedded) {
-            const cdPre = document.getElementById('vsCountdownText');
-            if (cdPre) cdPre.textContent = '⏳';
-            try {
-                let stakeRes = null;
+            (async () => {
                 try {
-                    stakeRes = await rpcCall('stake_pvp', { roomId: roomDoc.roomId, stakePts: PVP_STAKE_PTS });
-                } catch (firstErr) {
-                    await new Promise(r => setTimeout(r, 600));
-                    stakeRes = await rpcCall('stake_pvp', { roomId: roomDoc.roomId, stakePts: PVP_STAKE_PTS });
-                }
-                if (!netState.active || netState.peerAborted) {
-                    if (stakeRes && stakeRes.ok) {
-                        await rpcCall('refund_pvp', { roomId: roomDoc.roomId, stakePts: PVP_STAKE_PTS }).catch(() => {});
+                    let stakeRes = null;
+                    try {
+                        stakeRes = await rpcCall('stake_pvp', { roomId: roomDoc.roomId, stakePts: PVP_STAKE_PTS });
+                    } catch (firstErr) {
+                        await new Promise(r => setTimeout(r, 600));
+                        stakeRes = await rpcCall('stake_pvp', { roomId: roomDoc.roomId, stakePts: PVP_STAKE_PTS });
                     }
-                    return;
+                    if (!netState.active || netState.peerAborted) {
+                        if (stakeRes && stakeRes.ok) {
+                            await rpcCall('refund_pvp', { roomId: roomDoc.roomId, stakePts: PVP_STAKE_PTS }).catch(() => {});
+                        }
+                        return;
+                    }
+                    if (stakeRes && stakeRes.ok) {
+                        netState.stakePaidRoomId = roomDoc.roomId;
+                        hostInfo.score = Number(stakeRes.newScore);
+                        updateLobbyIdentity();
+                    }
+                    stakeDone = true;
+                } catch (err) {
+                    stakeFailed = true;
+                    clearInterval(netState.vsCountdownTimer);
+                    clearInterval(netState.readyPulseTimer);
+                    alert('Không thể góp 100 PTS tham gia trận: ' + err.message);
+                    await cancelMatchmaking();
                 }
-                if (stakeRes && stakeRes.ok) {
-                    netState.stakePaidRoomId = roomDoc.roomId;
-                    hostInfo.score = Number(stakeRes.newScore);
-                    updateLobbyIdentity();
-                }
-            } catch (err) {
-                alert('Không thể góp 100 PTS tham gia trận: ' + err.message);
-                await cancelMatchmaking(); return;
-            }
+            })();
         }
-
-        if (!netState.active || netState.peerAborted) return;
 
         sendEventPacket({ t: 'ready' });
         clearInterval(netState.readyPulseTimer);
         netState.readyPulseTimer = setInterval(() => {
-            if (!netState.active || netState.matchStarted) { clearInterval(netState.readyPulseTimer); return; }
+            if (!netState.active || netState.matchStarted || stakeFailed) { clearInterval(netState.readyPulseTimer); return; }
             sendEventPacket({ t: 'ready' });
             sendEventPacket({ t: 'ping', ts: Date.now() });
-        }, 700);
+        }, 450);
 
-        let sec = 3;
+        let sec = 2;
         const cdEl = document.getElementById('vsCountdownText');
         if (cdEl) cdEl.textContent = sec;
         clearInterval(netState.vsCountdownTimer);
         netState.vsCountdownTimer = setInterval(() => {
-            if (!netState.active || netState.peerAborted) { clearInterval(netState.vsCountdownTimer); return; }
-            sec -= 1; if (cdEl) cdEl.textContent = Math.max(0, sec);
+            if (!netState.active || netState.peerAborted || stakeFailed) { clearInterval(netState.vsCountdownTimer); return; }
+            if (sec > 0) sec -= 1;
+            if (cdEl) cdEl.textContent = sec > 0 ? sec : (stakeDone ? '⚔️' : '⏳');
             if (netState.dcEvents && netState.dcEvents.readyState === 'open' && netState.transport !== 'webrtc') {
                 netState.transport = 'webrtc'; updateVsAndHudNetBadge();
             }
-            if (sec <= 0) {
+            if (sec <= 0 && stakeDone) {
                 clearInterval(netState.vsCountdownTimer);
                 clearInterval(netState.readyPulseTimer);
                 document.getElementById('matchFoundOverlay')?.classList.add('hidden');
                 launchOnlineBattle(role, roomDoc);
             }
-        }, 1000);
+        }, 900);
     }
 
     function launchOnlineBattle(myRole, roomDoc) {
@@ -1997,11 +2048,14 @@
             foe.y = Number(s.y) || FLOOR_Y;
         }
         foe.netTargetX = Number(s.x); foe.netTargetY = Number(s.y);
+        foe._lastSnapshotAt = performance.now();
         foe.vx = Number(s.vx) || 0;
         if (typeof s.vy === 'number') foe.vy = Number(s.vy);
         if (s.dir === 1 || s.dir === -1) foe.facing = s.dir;
         foe.crouching = Boolean(s.c);
         if (s.d && foe.dodgeTimer <= 0) foe.dodgeTimer = 0.22;
+        if (s.stn && foe.stunTimer <= 0) foe.stunTimer = 0.14;
+        if (s.kd && foe.knockdownTimer <= 0) foe.knockdownTimer = 0.55;
         if (typeof s.ki === 'number') foe.ki = Math.max(0, Math.min(300, s.ki));
         if (typeof s.st === 'number') foe.stamina = Math.max(0, Math.min(MAX_STAM, s.st));
         if (typeof s.gd === 'number') foe.guardHp = Math.max(0, Math.min(MAX_GUARD, s.gd));
@@ -2025,6 +2079,26 @@
         if (!evt) return;
         if (evt.t === 'ping') { sendEventPacket({ t: 'pong', ts: evt.ts }); return; }
         if (evt.t === 'pong' && evt.ts) { netState.pingMs = Math.max(4, Math.min(999, Math.round((Date.now() - evt.ts) / 2))); updateVsAndHudNetBadge(); return; }
+        if (evt.t === 'guest_joined') {
+            if (netState.role === 'host' && netState.active && !netState.matched && evt.doc && evt.doc.roomId === netState.roomId) {
+                lockAndEnterHostVs(evt.doc);
+            }
+            return;
+        }
+        if (evt.t === 'rtc_offer') {
+            if (netState.role === 'guest' && netState.active && evt.sdp) {
+                createRtcAnswer(evt.sdp).then(ans => {
+                    if (netState.active && ans) sendEventPacket({ t: 'rtc_answer', sdp: ans });
+                }).catch(() => {});
+            }
+            return;
+        }
+        if (evt.t === 'rtc_answer') {
+            if (netState.role === 'host' && netState.active && evt.sdp && netState.pc && !netState.pc.currentRemoteDescription) {
+                netState.pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(evt.sdp))).catch(() => {});
+            }
+            return;
+        }
         if (evt.t === 'ready') { netState.peerReady = true; updateVsAndHudNetBadge(); return; }
         if (evt.t === 'match_abort') {
             if (!netState.matchStarted && netState.active) {
@@ -2176,7 +2250,7 @@
     }
 
     function beginRound(r) {
-        game.round = r; game.roundTimer = 99; game.phase = 'intro'; game.phaseTimer = 1.25;
+        game.round = r; game.roundTimer = 99; game.phase = 'intro'; game.phaseTimer = game.mode === 'pvp_online' ? 0.65 : 1.25;
         game.projectiles = []; game.slashes = []; game.cosmicEffects = []; game.shockwaves = []; game.arenaOrbs = [];
         game.speedlinesTimer = 0; game.orbSpawnTimer = 8.0;
         game.camera = { x: WORLD_W * 0.5, y: FLOOR_Y - 125, zoom: 1.12, targetZoom: 1.15, punchZoom: 0 };
@@ -2788,8 +2862,17 @@
             else if (game.mode === 'pvp_online') {
                 const foe = game.fighters[game.mySide === 0 ? 1 : 0];
                 if (foe && foe.netTargetX !== null) {
-                    foe.x += (foe.netTargetX - foe.x) * Math.min(1, dt * 20);
-                    foe.y += (foe.netTargetY - foe.y) * Math.min(1, dt * 20);
+                    // Dead-reckoning nhẹ giữa các gói mạng để đối thủ chạy & nhảy mượt 60fps
+                    if ((performance.now() - (foe._lastSnapshotAt || 0)) < 130) {
+                        foe.netTargetX = Math.max(68, Math.min(WORLD_W - 68, foe.netTargetX + foe.vx * dt));
+                        if (foe.netTargetY < FLOOR_Y || foe.vy < 0) {
+                            foe.vy += 1620 * dt;
+                            foe.netTargetY = Math.min(FLOOR_Y, foe.netTargetY + foe.vy * dt);
+                            if (foe.netTargetY >= FLOOR_Y) foe.vy = 0;
+                        }
+                    }
+                    foe.x += (foe.netTargetX - foe.x) * Math.min(1, dt * 24);
+                    foe.y += (foe.netTargetY - foe.y) * Math.min(1, dt * 24);
                     foe.grounded = foe.y >= FLOOR_Y - 2;
                 }
             }
@@ -2968,11 +3051,16 @@
             game.camera.zoom += (effZoom - game.camera.zoom) * Math.min(1, dt * 9);
         }
 
-        if (game.mode === 'pvp_online') {
+        if (game.mode === 'pvp_online' && game.fighters[game.mySide]) {
+            const meF = game.fighters[game.mySide];
+            const moveSign = meF.vx > 15 ? 1 : (meF.vx < -15 ? -1 : 0);
+            const curInputSig = `${moveSign}|${meF.crouching ? 1 : 0}|${meF.facing}|${meF.grounded ? 1 : 0}`;
+            const inputChanged = (curInputSig !== meF._lastNetInputSig);
+            meF._lastNetInputSig = curInputSig;
             game.netBroadcastAcc += dt;
-            if (game.netBroadcastAcc >= 0.04 && game.fighters[game.mySide]) {
+            if (inputChanged || game.netBroadcastAcc >= 0.032) {
                 game.netBroadcastAcc = 0;
-                sendStatePacket(buildNetSnapshot(game.fighters[game.mySide]));
+                sendStatePacket(buildNetSnapshot(meF));
             }
         }
 
@@ -3638,6 +3726,11 @@
         }).catch(() => {});
     }
     refreshWaitingRooms();
+    setInterval(() => {
+        if (!netState.active && !game.active && !document.hidden && !document.getElementById('lobbyOverlay')?.classList.contains('hidden')) {
+            refreshWaitingRooms();
+        }
+    }, 4500);
     requestAnimationFrame(tick);
 
     window.VovinamPvp204 = {
