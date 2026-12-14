@@ -7462,16 +7462,32 @@
                         part4Wins: nextPart4Wins,
                         part4Best: nextBest
                     };
+                    const settledPvpId = String(data.roomId || '').trim();
+                    if (settledPvpId) _settledPvpRoomIds.add(settledPvpId);
+                    const safePbPvp = (currentStudentRecord.phongban && !String(currentStudentRecord.phongban).startsWith('__IMG_REF__:'))
+                        ? currentStudentRecord.phongban
+                        : (_rowImageCache.get(currentStudentRecord._rawHoten || formatHotenForSheet(mssvVal, currentStudentRecord.hoten)) || '');
                     const payload = {
                         "mssv": mssvVal,
                         "hoten": formatHotenForSheet(mssvVal, currentStudentRecord.hoten),
                         "thoigian": formatTimeForSheet(mssvVal, wishData.wishId, newTotalScore, nextMeta),
-                        "phongban": currentStudentRecord.phongban || '',
+                        "phongban": safePbPvp,
                         "wishlist": currentStudentRecord.wishlist || '',
                         "blacklist": currentStudentRecord.blacklist || ''
                     };
-                    const updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                    let updated = null;
+                    try {
+                        updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                    } catch (firstErr) {
+                        await new Promise(r => setTimeout(r, 650));
+                        updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                    }
+                    if (updated && safePbPvp && !String(updated.phongban || '').startsWith('data:image')) updated.phongban = safePbPvp;
                     currentStudentRecord = updated;
+                    if (Array.isArray(allSheetRecordsCache)) {
+                        const idx = allSheetRecordsCache.findIndex(r => r && normalizeMssv(r.mssv) === mssvVal);
+                        if (idx >= 0) allSheetRecordsCache[idx] = updated;
+                    }
                     renderPart1UserInfo(updated, allSheetRecordsCache);
                     applyEventScheduleUI();
 
@@ -7685,14 +7701,25 @@
                     const targetMssv = normalizeMssv(req.mssv || '');
                     let list = Array.isArray(allSheetRecordsCache) ? allSheetRecordsCache : [];
                     let found = list.find(r => r && normalizeMssv(r.mssv) === targetMssv && r.phongban && String(r.phongban).startsWith('data:image'));
-                    if (!found && targetMssv) {
+                    let avOut = found ? found.phongban : '';
+                    if (!avOut && targetMssv) {
+                        const matchedRec = list.find(r => r && normalizeMssv(r.mssv) === targetMssv);
+                        if (matchedRec && matchedRec._rawHoten && _rowImageCache.has(matchedRec._rawHoten)) {
+                            avOut = _rowImageCache.get(matchedRec._rawHoten) || '';
+                        }
+                    }
+                    if (!avOut && targetMssv) {
                         try {
                             const fullRows = await dbFetchRows({ fast: false });
                             const parsedFull = deduplicateRecords(fullRows);
-                            found = parsedFull.find(r => r && normalizeMssv(r.mssv) === targetMssv && r.phongban && String(r.phongban).startsWith('data:image'));
+                            const fullHit = parsedFull.find(r => r && normalizeMssv(r.mssv) === targetMssv && r.phongban && String(r.phongban).startsWith('data:image'));
+                            if (fullHit) {
+                                avOut = fullHit.phongban;
+                                if (fullHit._rawHoten) _rowImageCache.set(fullHit._rawHoten, avOut);
+                            }
                         } catch (e) {}
                     }
-                    reply({ result: { avatar: found ? found.phongban : '' } });
+                    reply({ result: { avatar: avOut } });
                 } else if (req.op === 'stake_pvp') {
                     if (!currentStudentRecord || !currentStudentRecord.mssv || isAdminSpectatorMode()) {
                         reply({ error: 'Cần đăng nhập tài khoản sinh viên thật để góp 100 PTS sàn PVP!' });
@@ -7710,6 +7737,10 @@
                         return;
                     }
                     const mssvVal = normalizeMssv(currentStudentRecord.mssv);
+                    const rawHotenKey = currentStudentRecord._rawHoten || formatHotenForSheet(mssvVal, currentStudentRecord.hoten);
+                    const safePhongban = (currentStudentRecord.phongban && !String(currentStudentRecord.phongban).startsWith('__IMG_REF__:'))
+                        ? currentStudentRecord.phongban
+                        : (_rowImageCache.get(rawHotenKey) || _rowImageCache.get(formatHotenForSheet(mssvVal, currentStudentRecord.hoten)) || '');
                     const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
                     const newScore = curPts - stake;
                     const keptTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord);
@@ -7725,17 +7756,75 @@
                         "mssv": mssvVal,
                         "hoten": formatHotenForSheet(mssvVal, currentStudentRecord.hoten),
                         "thoigian": formatTimeForSheet(mssvVal, wishData.wishId, newScore, nextMeta),
-                        "phongban": currentStudentRecord.phongban || '',
+                        "phongban": safePhongban,
                         "wishlist": currentStudentRecord.wishlist || '',
                         "blacklist": currentStudentRecord.blacklist || ''
                     };
-                    const updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                    let updated = null;
+                    try {
+                        updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                    } catch (firstErr) {
+                        await new Promise(r => setTimeout(r, 650));
+                        updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                    }
+                    if (updated && safePhongban && !String(updated.phongban || '').startsWith('data:image')) updated.phongban = safePhongban;
                     currentStudentRecord = updated;
+                    if (Array.isArray(allSheetRecordsCache)) {
+                        const idx = allSheetRecordsCache.findIndex(r => r && normalizeMssv(r.mssv) === mssvVal);
+                        if (idx >= 0) allSheetRecordsCache[idx] = updated;
+                    }
                     if (rId) _stakedPvpRoomIds.add(rId);
                     renderPart1UserInfo(updated, allSheetRecordsCache);
                     applyEventScheduleUI();
                     showToast(`💰 Đã góp ${stake} PTS tham gia kèo PVP Online! Thắng nhận +${PVP_WIN_PRIZE_PTS} PTS!`, '⚔️');
                     reply({ result: { ok: true, newScore, staked: stake } });
+                } else if (req.op === 'refund_pvp') {
+                    if (!currentStudentRecord || !currentStudentRecord.mssv || isAdminSpectatorMode()) {
+                        reply({ result: { ok: false } });
+                        return;
+                    }
+                    const rId = String(req.roomId || '').trim();
+                    if (!rId || !_stakedPvpRoomIds.has(rId) || _settledPvpRoomIds.has(rId)) {
+                        reply({ result: { ok: false, skipped: true } });
+                        return;
+                    }
+                    const stake = Math.max(1, parseInt(req.stakePts, 10) || PVP_ENTRY_STAKE_PTS);
+                    const mssvVal = normalizeMssv(currentStudentRecord.mssv);
+                    const rawHotenKey = currentStudentRecord._rawHoten || formatHotenForSheet(mssvVal, currentStudentRecord.hoten);
+                    const safePhongban = (currentStudentRecord.phongban && !String(currentStudentRecord.phongban).startsWith('__IMG_REF__:'))
+                        ? currentStudentRecord.phongban
+                        : (_rowImageCache.get(rawHotenKey) || _rowImageCache.get(formatHotenForSheet(mssvVal, currentStudentRecord.hoten)) || '');
+                    const wishData = buildUniqueWishData(currentStudentRecord, allSheetRecordsCache);
+                    const newScore = getScoreFromRow(currentStudentRecord) + stake;
+                    const keptTotalEarned = getTotalEarnedScoreFromRow(currentStudentRecord);
+                    const nextMeta = {
+                        ...currentStudentRecord,
+                        diem: newScore,
+                        diem_tich_luoi: newScore,
+                        totalEarnedScore: keptTotalEarned,
+                        _hasTotalEarnedField: true,
+                        _totalEarnedAdjusted: true
+                    };
+                    const payload = {
+                        "mssv": mssvVal,
+                        "hoten": formatHotenForSheet(mssvVal, currentStudentRecord.hoten),
+                        "thoigian": formatTimeForSheet(mssvVal, wishData.wishId, newScore, nextMeta),
+                        "phongban": safePhongban,
+                        "wishlist": currentStudentRecord.wishlist || '',
+                        "blacklist": currentStudentRecord.blacklist || ''
+                    };
+                    const updated = await saveOrUpdateStudentToSheet(payload, currentStudentRecord);
+                    if (updated && safePhongban && !String(updated.phongban || '').startsWith('data:image')) updated.phongban = safePhongban;
+                    currentStudentRecord = updated;
+                    _stakedPvpRoomIds.delete(rId);
+                    if (Array.isArray(allSheetRecordsCache)) {
+                        const idx = allSheetRecordsCache.findIndex(r => r && normalizeMssv(r.mssv) === mssvVal);
+                        if (idx >= 0) allSheetRecordsCache[idx] = updated;
+                    }
+                    renderPart1UserInfo(updated, allSheetRecordsCache);
+                    applyEventScheduleUI();
+                    showToast(`↩️ Đã hoàn lại ${stake} PTS vì kèo PVP chưa kịp bắt đầu!`, '💰');
+                    reply({ result: { ok: true, newScore, refunded: stake } });
                 } else {
                     reply({ error: 'Unknown RPC op' });
                 }
