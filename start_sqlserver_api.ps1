@@ -263,6 +263,8 @@ WHEN NOT MATCHED THEN INSERT (MsgId, MSSV, HoTen, NoiDungChat, ThoiGianNhan) VAL
                 [void]$c.Parameters.AddWithValue("@msg", $r.wishlist)
                 [void]$c.Parameters.AddWithValue("@time", $t)
                 [void]$c.ExecuteNonQuery()
+            } elseif ($h.StartsWith("EVENT_CONFIG |")) {
+                continue
             } else {
                 $mssv = ""
                 $cleanName = $h
@@ -449,6 +451,7 @@ while ($listener.IsListening) {
         }
 
         if ($path -eq "/api/v1/secret-santa" -and $req.HttpMethod -eq "GET") {
+            $isFastMode = ($req.QueryString["mode"] -eq "fast")
             $conn = New-Object System.Data.SqlClient.SqlConnection($dbConnStr)
             $conn.Open()
             $cmd = $conn.CreateCommand()
@@ -457,11 +460,15 @@ while ($listener.IsListening) {
 
             $rows = New-Object System.Collections.Generic.List[object]
             while ($reader.Read()) {
+                $pbVal = if ($reader.IsDBNull(3)) { "" } else { [string]$reader["phongban"] }
+                if ($isFastMode -and $pbVal.StartsWith("data:image")) {
+                    $pbVal = "__IMG_REF__:" + $pbVal.Length
+                }
                 $rows.Add(@{
                     id        = [int]$reader["id"]
                     thoigian  = [string]$reader["thoigian"]
                     hoten     = [string]$reader["hoten"]
-                    phongban  = if ($reader.IsDBNull(3)) { "" } else { [string]$reader["phongban"] }
+                    phongban  = $pbVal
                     wishlist  = if ($reader.IsDBNull(4)) { "" } else { [string]$reader["wishlist"] }
                     blacklist = if ($reader.IsDBNull(5)) { "" } else { [string]$reader["blacklist"] }
                 })

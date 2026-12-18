@@ -1244,7 +1244,7 @@ window.addEventListener("message", (ev) => {
       bannerEl.innerHTML = `🎁 Chúc mừng! Bạn vừa nhận được <b>+${ev.data.awardedPts} PTS</b> tích lũy! (Lượt thưởng hôm nay: <b>${ev.data.playsToday}/${ev.data.maxPlays}</b>)`;
       bannerEl.style.color = "#69f0ae";
     } else if (ev.data.limitReached) {
-      bannerEl.innerHTML = `⚠️ Bạn đã dùng hết <b>${ev.data.playsToday}/${ev.data.maxPlays}</b> lượt thưởng hôm nay! Hãy bấm "Về Trạm" làm Nhiệm Vụ (Donate BTC +5 lượt, Đăng Bảng Tin +2 lượt...) để nhận thêm lượt chơi nhé!`;
+      bannerEl.innerHTML = `⚠️ Bạn đã dùng hết <b>${ev.data.playsToday}/${ev.data.maxPlays}</b> lượt thưởng hôm nay! Hãy bấm "Về Trạm" làm Nhiệm Vụ (Donate BTC +5 lượt, Đăng Bảng Tin +1 lượt...) để nhận thêm lượt chơi nhé!`;
       bannerEl.style.color = "#ffd54f";
     }
   }
@@ -1282,7 +1282,7 @@ function winLevel() {
 
   const embedded = isEmbeddedInHub();
   const hubBanner = embedded
-    ? `<p id="part2RewardBannerText" style="color:#69f0ae;font-weight:700">🎲 Đang quay thưởng ngẫu nhiên <b>350 – 600 PTS</b> cộng vào quỹ đổi 6 Vật Phẩm Noel...</p>`
+    ? `<p id="part2RewardBannerText" style="color:#69f0ae;font-weight:700">🎲 Đang quay thưởng ngẫu nhiên <b>100 – 180 PTS</b> cộng vào quỹ đổi 6 Vật Phẩm Noel...</p>`
     : "";
   const backBtn = embedded
     ? `<button class="btn secondary" onclick="exitToEventHub()">🎁 Nhận Điểm & Về Trạm</button>`
