@@ -369,6 +369,14 @@
         return nowMs >= UNLOCK_TS;
     }
 
+    function canViewerReadTreeWish(targetMssv) {
+        const me = getCurrentUser();
+        const viewerMssv = me && me.mssv ? normMssv(me.mssv) : '';
+        const tMssv = normMssv(targetMssv);
+        const isAdminView = Boolean(me && me._isAdminSpectator) || (typeof global.isAdminSpectatorMode === 'function' && global.isAdminSpectatorMode());
+        return Boolean(isUnlocked() && viewerMssv && tMssv && viewerMssv === tMssv && !isAdminView);
+    }
+
     function formatRemaining(ms) {
         const diff = Math.max(0, ms);
         const totalSec = Math.floor(diff / 1000);
@@ -385,7 +393,7 @@
     function getCountdownBannerText() {
         const now = Date.now();
         if (isUnlocked(now)) {
-            return '🔓 Đã đến 00:00 ngày 25/12/2026 — Tất cả thư chúc Giáng Sinh đã được mở khóa!';
+            return '🔓 Đã mở khóa Giáng Sinh 25/12 — Thư được bảo mật riêng tư: chỉ chủ cây thông mới đọc được thư của chính mình!';
         }
         return `🔒 Thư chúc sẽ mở khóa lúc 00:00 ngày 25/12/2026 • Còn ${formatRemaining(UNLOCK_TS - now)}`;
     }
@@ -1818,16 +1826,19 @@
                     snowHtml += `<span class="dt-snow-dot" style="left:${left}%;top:0;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:-${delay}s;"></span>`;
                 }
 
-                // Hanging ornaments on branches (IMPORTANT: never include wish.message in DOM before UNLOCK_TS!)
+                // Hanging ornaments on branches (STRICT PRIVACY: only tree owner can read message even after UNLOCK_TS!)
+                const canReadThisTree = canViewerReadTreeWish(targetMssv);
                 const ornSizePx = wishes.length > 26 ? 38 : (wishes.length > 15 ? 43 : 48);
                 const ornsHtml = wishes.map((w, idx) => {
                     const slot = layout.slots[idx] || layout.slots[idx % layout.slots.length];
                     const ornDef = getOrnament(w.ornamentId);
                     const uid = nextUid();
                     const swayDelay = (-(idx % 6) * 0.55).toFixed(2);
-                    const hoverTitle = unlocked
-                        ? `💌 Thư từ ${w.senderName} — Bấm để mở đọc`
-                        : `🔒 Thư niêm phong từ ${w.senderName} — Mở khóa lúc 00:00 ngày 25/12/2026`;
+                    const hoverTitle = !unlocked
+                        ? `🔒 Thư niêm phong từ ${w.senderName} — Mở khóa lúc 00:00 ngày 25/12/2026`
+                        : (canReadThisTree
+                            ? `💌 Thư từ ${w.senderName} — Bấm để mở đọc`
+                            : `🔒 Thư riêng tư từ ${w.senderName} — Chỉ ${target.hoten || targetMssv} mới mở đọc được`);
 
                     return `
                         <button type="button"
@@ -1849,7 +1860,7 @@
                                 <button type="button"
                                         class="dt-wish-chip-btn"
                                         onclick="DecorTree204.openReadWishModal('${esc(w.wishId)}', '${esc(targetMssv)}')">
-                                    <span>${unlocked ? '💌' : '🔒'}</span>
+                                    <span>${(unlocked && canReadThisTree) ? '💌' : '🔒'}</span>
                                     <span>${esc(ornDef.name)}</span>
                                     <span class="text-amber-300">• ${esc(w.senderName)}</span>
                                 </button>`;
@@ -2441,6 +2452,7 @@
         const orn = getOrnament(wish.ornamentId);
         const modal = document.getElementById('decorTreeReadModal');
         const unlocked = isUnlocked();
+        const canReadOwner = canViewerReadTreeWish(tMssv);
 
         state.readModalOpenWishKey = `${wish.wishId}||${tMssv}`;
 
@@ -2496,8 +2508,62 @@
                     </div>
                 </div>
             `;
+        } else if (!canReadOwner) {
+            // STRICT PRIVACY: Even after unlock time, ONLY the tree recipient can read the letter content!
+            modal.innerHTML = `
+                <div class="dt-modal-card" role="dialog" aria-modal="true" aria-labelledby="dtReadTitle">
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <h3 id="dtReadTitle" class="text-base sm:text-lg font-black text-amber-300 flex items-center gap-2">
+                            <span>🔒</span> Thư Riêng Tư — Chỉ Chính Chủ Được Đọc
+                        </h3>
+                        <button type="button"
+                                class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-black flex items-center justify-center shrink-0"
+                                onclick="DecorTree204._closeReadModal()"
+                                aria-label="Đóng">✕</button>
+                    </div>
+
+                    <div class="dt-sealed-card space-y-3">
+                        <div class="w-20 h-24 mx-auto drop-shadow-lg">
+                            ${orn.renderSvg(nextUid())}
+                        </div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200 text-xs font-extrabold">
+                            ${esc(orn.name)}
+                        </div>
+                        <div class="text-sm font-bold text-white">
+                            Người gửi: <span class="text-amber-300">${esc(wish.senderName)}</span>
+                            ${wish.senderMssv ? `<span class="text-xs text-sky-200/80">(${esc(wish.senderMssv)})</span>` : ''}
+                        </div>
+                        <div class="text-xs text-rose-100/90">
+                            Gửi tới cây thông của: <strong class="text-white">${esc(targetDisplay)}</strong> (${esc(tMssv)})
+                        </div>
+
+                        <div class="rounded-2xl bg-slate-950/75 border border-rose-400/55 p-3.5 space-y-1.5">
+                            <div class="text-2xl">🔐💌</div>
+                            <div class="text-xs font-extrabold text-rose-300 uppercase tracking-wider">
+                                Nội Dung Thư Được Bảo Mật Riêng Tư
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-slate-200 leading-relaxed">
+                                Lời chúc trên cây thông của <strong>${esc(targetDisplay)}</strong> chỉ mở đọc được khi chính <strong>${esc(targetDisplay)} (${esc(tMssv)})</strong> đăng nhập tài khoản của mình. Người khác không thể đọc nội dung bên trong!
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button type="button"
+                                    class="dt-action-btn dt-btn-gold px-4 py-2"
+                                    onclick="DecorTree204._jumpToMyTree(); DecorTree204._closeReadModal();">
+                                🏠 Về Cây Thông Của Tôi
+                            </button>
+                            <button type="button"
+                                    class="dt-action-btn dt-btn-glass px-4 py-2"
+                                    onclick="DecorTree204._closeReadModal()">
+                                Đóng Lại
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
         } else {
-            // UNLOCKED (>= 2026-12-25 00:00:00+07:00): Render full decorated Christmas letter card
+            // OWNER ONLY & UNLOCKED: Render full decorated Christmas letter card
             const formattedMessage = esc(wish.message || '').replace(/\n/g, '<br>');
             modal.innerHTML = `
                 <div class="dt-modal-card" role="dialog" aria-modal="true" aria-labelledby="dtReadTitle">
