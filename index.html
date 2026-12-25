@@ -758,9 +758,14 @@
                 <p class="text-[11px] font-black text-amber-300 uppercase tracking-wider">🕓 Các thông báo trước đó từ BTC:</p>
                 <div id="broadcastModalHistoryList" class="space-y-2 max-h-[160px] overflow-y-auto custom-scroll pr-1"></div>
             </div>
-            <button type="button" onclick="closeBroadcastPopupModal()" class="w-full bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-red-950 font-black text-xs sm:text-sm py-3 rounded-xl shadow-lg transition">
-                ✅ Đã Hiểu Thông Báo Từ BTC
-            </button>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="closeBroadcastPopupModal()" class="flex-1 min-w-[140px] bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-red-950 font-black text-xs sm:text-sm py-3 rounded-xl shadow-lg transition cursor-pointer">
+                    ✅ Đã Đọc Lời Chúc Từ BTC
+                </button>
+                <button type="button" onclick="closeBroadcastPopupModal(); openPublicTop123Modal();" class="flex-1 min-w-[160px] bg-gradient-to-r from-emerald-400 to-teal-300 hover:brightness-105 text-slate-950 font-black text-xs sm:text-sm py-3 rounded-xl shadow-lg transition cursor-pointer">
+                    🏆 Xem Thống Kê Top 1-2-3
+                </button>
+            </div>
         </div>
     </div>
 
@@ -969,6 +974,122 @@
             <button type="button" onclick="closeSpinWheelResultModal()" class="w-full bg-gradient-to-r from-amber-400 to-emerald-400 hover:brightness-105 text-slate-950 font-black text-sm py-3 rounded-xl shadow-lg transition">
                 🎉 Tuyệt Vời! Đã Lưu Kết Quả
             </button>
+        </div>
+    </div>
+
+    <!-- MODAL THỐNG KÊ TOP 1-2-3 CÔNG KHAI (MỌI THÀNH VIÊN ĐỀU XEM ĐƯỢC) -->
+    <div id="top123PublicModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-[191] flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closePublicTop123Modal()">
+        <div class="bg-gradient-to-br from-slate-950 via-red-950 to-slate-950 text-white border-2 border-amber-400 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto custom-scroll shadow-2xl p-4 sm:p-6 relative space-y-4" onclick="event.stopPropagation()">
+            <button type="button" onclick="closePublicTop123Modal()" class="sticky top-0 float-right z-20 w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center shadow-lg transition cursor-pointer" title="Đóng">✕</button>
+            <div class="space-y-1 pr-10 border-b border-white/15 pb-3">
+                <span class="inline-flex items-center gap-1 bg-amber-400 text-red-950 font-black text-[10px] px-2.5 py-0.5 rounded-full uppercase tracking-wider">🏅 Bảng Vàng Tổng Kết • Secret Santa 204</span>
+                <h3 class="text-lg sm:text-2xl font-black text-amber-300 flex items-center gap-2">
+                    <span>🏆</span> <span>Thống Kê Vinh Danh TOP 1 - 2 - 3 Đua Top</span>
+                </h3>
+                <p id="publicTop123SummaryLine" class="text-xs text-emerald-200">Đang tải thống kê thành viên...</p>
+            </div>
+            <div id="publicTop123CardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-white/10">
+                <button type="button" onclick="loadLeaderboardData(false, { fast: true })" class="bg-white/15 hover:bg-white/25 text-white font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer">🔄 Làm mới</button>
+                <button type="button" onclick="copyTop123StatsText()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow transition cursor-pointer">📋 Copy Bảng Top 1-2-3</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VÒNG QUAY RIÊNG ĐI CHƠI (CHỈ ADMIN ĐƯỢC MỞ & QUAY • BỎ KẸO MÚT + 3 BÌNH NƯỚC) -->
+    <div id="outingWheelModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-[192] flex items-center justify-center p-2.5 sm:p-4" onclick="if(event.target===this) closeOutingWheelModal()">
+        <div class="bg-gradient-to-br from-slate-950 via-emerald-950 to-rose-950 text-white border-2 border-amber-400 rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto custom-scroll shadow-[0_0_60px_rgba(251,191,36,0.35)] p-4 sm:p-6 relative space-y-5" onclick="event.stopPropagation()">
+            <button type="button" onclick="closeOutingWheelModal()" class="sticky top-0 float-right z-20 w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center shadow-lg transition cursor-pointer" title="Đóng">✕</button>
+
+            <div class="text-center sm:text-left space-y-1.5 pr-10 border-b border-white/15 pb-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-black text-[11px] px-3 py-0.5 rounded-full uppercase tracking-wider shadow">
+                        🎪 Sự Kiện Đi Chơi 25/12 • Quay Quà Không Cần Điểm
+                    </span>
+                    <span class="inline-flex items-center gap-1 bg-rose-500/30 border border-rose-300/60 text-rose-100 font-extrabold text-[11px] px-2.5 py-0.5 rounded-full">
+                        🚫 Đã bỏ Kẹo Mút • Thêm 3 Bình Nước (8 Quà Thật BTC)
+                    </span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-black text-amber-300">
+                    🎡 Vòng Quay Đi Chơi Secret Santa 204 &amp; Vinh Danh Top 1-2-3
+                </h3>
+                <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
+                    Dành riêng cho buổi đi chơi hôm nay để mọi thành viên đều có thể quay nhận quà thực tế từ BTC mà <strong>không cần đủ điểm hay 6/6 vật phẩm</strong>!
+                </p>
+            </div>
+
+            <!-- KHỐI THỐNG KÊ TOP 1 - 2 - 3 TRONG MODAL -->
+            <div class="bg-black/35 border-2 border-amber-300/60 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h4 class="text-sm sm:text-base font-black text-amber-300 flex items-center gap-1.5">
+                            <span>🏆</span> <span>Thống Kê Vinh Danh TOP 1 - 2 - 3 Đua Top (Nhận Quà Đặc Biệt BTC)</span>
+                        </h4>
+                        <p id="outingTopStatsSummaryText" class="text-[11px] text-emerald-200 mt-0.5">Đang tải dữ liệu thành viên...</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="loadLeaderboardData(false, { fast: true })" class="bg-white/15 hover:bg-white/25 text-white font-bold text-[11px] px-2.5 py-1.5 rounded-lg transition cursor-pointer">🔄 Cập nhật</button>
+                        <button type="button" onclick="copyTop123StatsText()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] px-3 py-1.5 rounded-lg shadow transition cursor-pointer">📋 Copy Top 1-2-3</button>
+                    </div>
+                </div>
+                <div id="outingTop123CardsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+            </div>
+
+            <!-- CHỌN NGƯỜI QUAY & VÒNG QUAY 8 MÓN (BỎ KẸO MÚT + THÊM 3 BÌNH NƯỚC) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-6 flex flex-col items-center space-y-4">
+                    <div class="w-full bg-white/10 border border-white/20 rounded-2xl p-3 space-y-2">
+                        <label class="block text-xs font-black text-amber-200">👤 Chọn hoặc nhập tên người lên quay hôm nay:</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <select id="outingSpinnerMemberSelect" onchange="onOutingMemberSelectChange()" class="w-full px-3 py-2 rounded-xl bg-slate-900 text-white border border-emerald-400/50 text-xs font-bold outline-none focus:border-amber-300">
+                                <option value="">-- Nhập tên tự do / Chọn thành viên --</option>
+                            </select>
+                            <input type="text" id="outingSpinnerNameInput" placeholder="Tên người quay (VD: Minh Anh)..." class="w-full px-3 py-2 rounded-xl bg-slate-900 text-white border border-white/25 text-xs font-bold outline-none focus:border-amber-300">
+                        </div>
+                    </div>
+
+                    <div class="lucky-wheel-stage">
+                        <div class="lucky-wheel-pointer">
+                            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                                <path d="M18 34L4 6H32L18 34Z" fill="#fde047" stroke="#991b1b" stroke-width="3" stroke-linejoin="round"/>
+                                <circle cx="18" cy="10" r="4" fill="#dc2626"/>
+                            </svg>
+                        </div>
+                        <div id="outingWheelRotor" class="lucky-wheel-rotor">
+                            <svg id="outingWheelSvg" viewBox="0 0 360 360" class="w-full h-full"></svg>
+                        </div>
+                        <button type="button" id="btnCenterOutingSpinWheel" onclick="spinOutingWheel()" class="lucky-wheel-center-btn" title="Bấm để quay quà đi chơi">
+                            <span class="text-lg leading-none">🎪</span>
+                            <span>QUAY</span>
+                        </button>
+                    </div>
+
+                    <button type="button" id="btnSpinOutingWheel" onclick="spinOutingWheel()" class="w-full max-w-xs py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 hover:brightness-105 text-slate-950 font-black text-sm shadow-2xl transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>🎪</span> <span>QUAY NHẬN QUÀ NGAY (MIỄN PHÍ)</span>
+                    </button>
+                </div>
+
+                <div class="lg:col-span-6 space-y-3">
+                    <div class="bg-black/35 border border-white/15 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-black text-amber-300 uppercase tracking-wider">🎁 8 Quà Vòng Quay Đi Chơi (Bỏ Kẹo Mút + 3 Bình Nước)</p>
+                            <span class="text-[10px] text-emerald-200 font-bold">Miễn phí 100%</span>
+                        </div>
+                        <div id="outingWheelStockBody" class="space-y-1.5 text-xs"></div>
+                    </div>
+
+                    <div class="bg-black/35 border border-emerald-400/35 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-black text-emerald-300 flex items-center gap-1.5">
+                                <span>📜</span> <span>Danh Sách Đã Quay Trúng (<span id="outingWinsCountBadge">0</span> lượt):</span>
+                            </p>
+                        </div>
+                        <div id="outingWheelWinsList" class="space-y-1.5 text-xs max-h-56 overflow-y-auto custom-scroll pr-1">
+                            <p class="text-gray-300/80 italic">Chưa có lượt quay nào. Hãy chọn tên người chơi và bấm QUAY!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1211,6 +1332,29 @@
                     </span>
                 </div>
             </div>
+
+            <!-- THẺ LỜI CHÚC TỪ BAN TỔ CHỨC HIỂN THỊ TRỰC TIẾP CHO MỌI NGƯỜI ĐỌC LUÔN -->
+            <div id="btcWishHeroCard" class="mt-3 max-w-3xl mx-auto bg-gradient-to-r from-red-950/90 via-rose-900/90 to-emerald-950/90 backdrop-blur-md text-white rounded-2xl p-3.5 sm:p-4 border-2 border-amber-300/80 shadow-xl text-left">
+                <div class="flex flex-col sm:flex-row items-start justify-between gap-3">
+                    <div class="space-y-1.5 flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="inline-flex items-center gap-1 bg-amber-400 text-red-950 font-black text-[10px] px-2.5 py-0.5 rounded-full uppercase tracking-wider">💌 Lời Chúc Từ Ban Tổ Chức • 25/12</span>
+                            <span class="inline-flex items-center gap-1 bg-white/15 text-emerald-200 font-bold text-[10px] px-2 py-0.5 rounded-full">Secret Santa 204</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-amber-50 leading-relaxed font-medium">
+                            Chúc đại gia đình <strong>Phòng 204</strong> một ngày Giáng Sinh &amp; buổi đi chơi <strong>25/12</strong> thật ấm áp, bùng nổ tiếng cười và tràn đầy kỷ niệm đẹp! Cảm ơn mọi người đã hết mình viết thư Cây Thông, chuẩn bị quà &lt;100K và cày điểm cùng nhau. Hôm nay BTC mở riêng <strong>Vòng Quay Đi Chơi Miễn Phí (đã bỏ Kẹo Mút)</strong> để ai cũng được quay nhận quà — chúc cả nhà may mắn rinh quà to nhé! 🎄🎁❤️
+                        </p>
+                    </div>
+                    <div class="flex sm:flex-col gap-1.5 w-full sm:w-auto shrink-0">
+                        <button type="button" onclick="openPublicTop123Modal()" class="flex-1 sm:flex-none bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-red-950 font-black text-[11px] px-3 py-2 rounded-xl shadow transition whitespace-nowrap cursor-pointer">
+                            🏆 Thống Kê Top 1-2-3
+                        </button>
+                        <button type="button" onclick="openBroadcastPopupModal(true)" class="flex-1 sm:flex-none bg-white/15 hover:bg-white/25 text-amber-100 border border-amber-300/50 font-bold text-[11px] px-3 py-1.5 rounded-xl transition whitespace-nowrap cursor-pointer">
+                            📢 Đọc Thư BTC
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- ========================================================================= -->
@@ -1227,6 +1371,11 @@
                     <button type="button" onclick="openEventRulesModal()" class="mt-3 inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-100 via-yellow-50 to-red-100 hover:brightness-95 text-red-900 border border-amber-300 font-black text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
                         <span>📖</span> <span>Đọc Thông Tin Sự Kiện • Thể Lệ (Budget ≤ 100K) &amp; Quy Luật Đổi Quà</span>
                     </button>
+                    <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" onclick="openPublicTop123Modal()" class="inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-black text-xs px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
+                            <span>🏆</span> <span>Xem Thống Kê Vinh Danh Top 1-2-3</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 3 TAB CHỌN CHẾ ĐỘ: ĐĂNG NHẬP / ĐĂNG KÝ MỚI / ADMIN -->
@@ -1731,6 +1880,28 @@
                         </div>
 
 
+                        <!-- KHỐI THỐNG KÊ VINH DANH TOP 1 - 2 - 3 CHÍNH THỨC -->
+                        <section id="top123HonorShowcase" class="bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 text-white rounded-3xl p-4 sm:p-5 border-2 border-amber-300 shadow-2xl space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+                                <div>
+                                    <span class="inline-flex items-center gap-1 bg-amber-400 text-red-950 font-black text-[10px] px-2.5 py-0.5 rounded-full uppercase tracking-wider">🏅 Bảng Vàng Tổng Kết • Chốt Đua Top 24/12</span>
+                                    <h3 class="text-base sm:text-xl font-black text-amber-300 mt-1 flex items-center gap-2">
+                                        <span>🏆</span> <span>Thống Kê TOP 1 - 2 - 3 Sự Kiện Secret Santa 204</span>
+                                    </h3>
+                                    <p id="homeTop123SummaryLine" class="text-[11px] sm:text-xs text-emerald-200 mt-0.5">Đang thống kê Top 1-2-3 dẫn đầu nhận quà đặc biệt từ BTC...</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="copyTop123StatsText()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-3 py-2 rounded-xl shadow transition cursor-pointer">
+                                        📋 Copy Top 1-2-3
+                                    </button>
+                                    <button type="button" onclick="openPublicTop123Modal()" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer">
+                                        🔍 Mở Bảng Đầy Đủ
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="homeTop123CardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+                        </section>
+
                     <!-- =========================================================== -->
                     <!-- MỤC RIÊNG NỔI BẬT: CHECK-IN ĐÃ CHUẨN BỊ XONG QUÀ (CHỈ BTC XEM) -->
                     <!-- =========================================================== -->
@@ -1810,8 +1981,8 @@
 
                             <div class="mb-3 rounded-2xl bg-gradient-to-r from-teal-900 via-emerald-800 to-teal-900 text-white px-3.5 py-2.5 border border-emerald-300/60 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
                                 <span class="font-extrabold flex items-center gap-1.5">
-                                    <span>🥤</span>
-                                    <span>Giải Đua Top 24/12: <strong class="text-amber-300">3 Bình Nước</strong> dành riêng cho <strong class="text-emerald-200">3 người dẫn đầu</strong> tính đến hết 24/12!</span>
+                                    <span>🎁</span>
+                                    <span>Giải Đua Top 24/12: <strong class="text-amber-300">Quà Đặc Biệt Từ BTC</strong> dành riêng cho <strong class="text-emerald-200">3 người dẫn đầu</strong> tính đến hết 24/12!</span>
                                 </span>
                                 <span class="bg-amber-400 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-full whitespace-nowrap">Giới hạn 3 người</span>
                             </div>
@@ -2800,6 +2971,9 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span id="adminSpinWinCountBadge" class="text-xs bg-emerald-700 text-white font-extrabold px-3 py-1 rounded-full shadow-sm">0 lượt trúng</span>
+                        <button type="button" onclick="openOutingWheelModal()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-105 text-white font-black text-xs px-3 py-1.5 rounded-xl shadow-sm transition cursor-pointer">
+                            🎪 Mở Vòng Quay Đi Chơi (Chỉ Admin • 3 Bình Nước)
+                        </button>
                         <button type="button" onclick="exportSpinWinnersCSV()" class="bg-amber-400 hover:bg-amber-300 text-red-950 font-black text-xs px-3 py-1.5 rounded-xl shadow-sm transition cursor-pointer">
                             📥 Xuất CSV Quà Quay
                         </button>
@@ -3448,6 +3622,25 @@
         let btcDonateMap = new Map();   // Lưu tóm tắt các Bill Donate Quỹ Quà BTC theo MSSV ({ bills, latestBill, pendingCount, approvedCount })
         let btcDonateBillsList = [];    // Danh sách toàn bộ Bill Donate BTC (mới nhất lên đầu)
         let btcDonateByIdMap = new Map(); // Map các Bill Donate BTC theo donateId
+        const BUILTIN_BTC_OUTING_GREETING_BROADCAST = {
+            broadcastId: 'BC_BTC_CHRISTMAS_OUTING_WISH_2026_12_25',
+            thoigian: '25/12/2026 • Lời Chúc Từ BTC',
+            badgeType: '🎄 Lời Chúc Giáng Sinh Từ BTC',
+            title: '🎄 LỜI CHÚC GIÁNG SINH 25/12 TỪ BAN TỔ CHỨC SECRET SANTA 204!',
+            message: [
+                '❤️ Gửi đại gia đình Phòng 204 thân thương,',
+                '',
+                'Chúc cả nhà một mùa Giáng Sinh 2026 thật ấm áp, rực rỡ tiếng cười và một buổi đi chơi 25/12 thật đáng nhớ bên nhau!',
+                'Cảm ơn từng thành viên đã đồng hành hết mình: gửi thư trên Cây Thông Kết Nối, chuẩn bị món quà Secret Santa <100K đầy tâm huyết và cùng tranh tài qua các chặng game đến tận đêm hội.',
+                '',
+                '🎁 QUÀ TẶNG HÔM NAY TỪ BTC:',
+                '• 🏆 Vinh danh TOP 1 - 2 - 3 Đua Top (tính đến 24/12): Nhận ngay phần quà đặc biệt riêng từ BTC!',
+                '• 🎪 Vòng Quay Đi Chơi Miễn Phí (ĐÃ BỎ KẸO MÚT & THÊM 3 BÌNH NƯỚC): Hôm nay BTC mở riêng Vòng Quay không cần điểm với 8 phần quà thật để ai cũng được thử vận may rinh quà mang về!',
+                '',
+                'Chúc mọi người bóc quà đúng ý, đoán trúng Santa bí mật của mình và có thật nhiều kỷ niệm tuyệt vời! Ho Ho Ho! 🎅🎄✨'
+            ].join('\n'),
+            isBuiltin: true
+        };
         const BUILTIN_PART4_UPDATE_BROADCAST = {
             broadcastId: 'BC_PART4_VOVINAM_UPDATE_2026_12_14',
             thoigian: '14/12/2026 • Đã Mở Khóa',
@@ -3468,7 +3661,7 @@
             ].join('\n'),
             isBuiltin: true
         };
-        let broadcastMessagesList = [BUILTIN_PART4_UPDATE_BROADCAST]; // Lưu danh sách Thông Báo Toàn Sự Kiện từ Ban Tổ Chức (Admin Broadcast)
+        let broadcastMessagesList = [BUILTIN_BTC_OUTING_GREETING_BROADCAST, BUILTIN_PART4_UPDATE_BROADCAST]; // Lưu danh sách Thông Báo Toàn Sự Kiện từ Ban Tổ Chức (Admin Broadcast)
         let publicFeedPosts = [];       // Lưu danh sách bài đăng trên Bảng Tin Giáng Sinh
         let publicChatMessages = [];    // Lưu danh sách tin nhắn Kênh Chat Chung
         let spinWinsList = [];          // Lưu toàn bộ kết quả quay thưởng vòng quay BTC (SPIN_WIN | ...)
@@ -6592,6 +6785,447 @@
             }
         }
 
+        // =========================================================================
+        // VÒNG QUAY RIÊNG ĐI CHƠI 25/12 (BỎ KẸO MÚT • MIỄN PHÍ) & THỐNG KÊ TOP 1-2-3
+        // =========================================================================
+        const OUTING_SPINS_CACHE_KEY = 'ss26_outing_spins_cache_v1';
+        let _isSpinningOutingWheel = false;
+        let _outingWheelRotationDeg = 0;
+
+        function getLocalCachedOutingSpins() {
+            try {
+                const raw = localStorage.getItem(OUTING_SPINS_CACHE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
+
+        function saveLocalOutingSpin(winObj) {
+            try {
+                const cur = getLocalCachedOutingSpins().filter(x => x && x.winId !== winObj.winId);
+                cur.unshift(winObj);
+                localStorage.setItem(OUTING_SPINS_CACHE_KEY, JSON.stringify(cur.slice(0, 120)));
+            } catch (e) {}
+        }
+
+        function getAllMergedSpinWins() {
+            const byId = new Map();
+            [...(spinWinsList || []), ...getLocalCachedOutingSpins()].forEach(w => {
+                if (w && w.winId && !byId.has(w.winId)) byId.set(w.winId, w);
+            });
+            return Array.from(byId.values());
+        }
+
+        function getOutingWheelBasePrizes() {
+            // Bỏ Kẹo mút (keo_mut) và THÊM 3 Bình nước (binh_nuoc) vào Vòng Quay Đi Chơi
+            const outingWeights = {
+                binh_nuoc: 18,
+                ao_dau_fpoly: 2.5,
+                mu_lien_quan_10_fest: 3.5,
+                but_khong_lo: 10,
+                tui_thom: 10,
+                do_choi_cho_cho: 10,
+                kem_danh_rang: 23,
+                mat_na: 23
+            };
+            const waterBottlePrize = {
+                id: 'binh_nuoc',
+                name: 'Bình nước',
+                emoji: '🥤',
+                maxStock: 3,
+                wheelColor: '#0d9488',
+                shortDesc: 'Bình nước cực xịn (tổng cộng 3 chiếc)'
+            };
+            const orderIds = ['kem_danh_rang', 'binh_nuoc', 'but_khong_lo', 'ao_dau_fpoly', 'mat_na', 'tui_thom', 'mu_lien_quan_10_fest', 'do_choi_cho_cho'];
+            const baseList = [
+                ...getWheelBasePrizes().filter(p => p && p.id !== 'keo_mut' && p.id !== 'binh_nuoc'),
+                waterBottlePrize
+            ];
+            const byId = new Map(baseList.map(p => [p.id, p]));
+            const ordered = [];
+            orderIds.forEach(id => { if (byId.has(id)) ordered.push(byId.get(id)); });
+            baseList.forEach(p => { if (!orderIds.includes(p.id)) ordered.push(p); });
+            return ordered.map(p => ({ ...p, outingWeight: outingWeights[p.id] ?? (Number(p.wheelWeight) || 10) }));
+        }
+
+        function computeOutingWheelStockAndOdds() {
+            const ordered = getOutingWheelBasePrizes();
+            const claimedCounts = new Map();
+            getAllMergedSpinWins().forEach(w => {
+                if (!w || !w.prizeId) return;
+                claimedCounts.set(w.prizeId, (claimedCounts.get(w.prizeId) || 0) + 1);
+            });
+
+            let overflowToUnlimited = 0;
+            const entries = ordered.map(p => {
+                const maxStock = (p.maxStock !== null && p.maxStock !== undefined) ? Number(p.maxStock) : null;
+                const claimed = claimedCounts.get(p.id) || 0;
+                const remaining = (maxStock === null) ? Infinity : Math.max(0, maxStock - claimed);
+                const soldOut = (maxStock !== null && remaining <= 0);
+                const baseW = Number(p.outingWeight) || 10;
+                if (soldOut && maxStock !== null) overflowToUnlimited += baseW;
+                return { ...p, maxStock, claimed, remaining, soldOut, effectiveWeight: soldOut ? 0 : baseW };
+            });
+
+            const unlimitedEntries = entries.filter(e => !e.soldOut && e.maxStock === null);
+            if (overflowToUnlimited > 0 && unlimitedEntries.length > 0) {
+                const share = overflowToUnlimited / unlimitedEntries.length;
+                unlimitedEntries.forEach(e => { e.effectiveWeight += share; });
+            }
+            const totalEff = entries.reduce((acc, e) => acc + e.effectiveWeight, 0);
+            entries.forEach(e => { e.effectivePct = totalEff > 0 ? (e.effectiveWeight / totalEff) * 100 : 0; });
+            return entries;
+        }
+
+        function renderOutingWheelSvg(entries) {
+            const svg = document.getElementById('outingWheelSvg');
+            if (!svg || !entries || entries.length === 0) return;
+            const count = entries.length;
+            const sliceDeg = 360 / count;
+            const cx = 180, cy = 180, r = 174;
+            const polarToCartesian = (centerX, centerY, radius, angleInDegrees) => {
+                const rad = (angleInDegrees - 90) * Math.PI / 180.0;
+                return { x: centerX + radius * Math.cos(rad), y: centerY + radius * Math.sin(rad) };
+            };
+            const parts = entries.map((p, idx) => {
+                const startAngle = idx * sliceDeg;
+                const endAngle = startAngle + sliceDeg;
+                const startPt = polarToCartesian(cx, cy, r, endAngle);
+                const endPt = polarToCartesian(cx, cy, r, startAngle);
+                const largeArc = sliceDeg <= 180 ? '0' : '1';
+                const d = ['M', cx, cy, 'L', startPt.x.toFixed(2), startPt.y.toFixed(2), 'A', r, r, 0, largeArc, 0, endPt.x.toFixed(2), endPt.y.toFixed(2), 'Z'].join(' ');
+                const midAngle = startAngle + sliceDeg / 2;
+                const fillColor = p.soldOut ? '#334155' : (p.wheelColor || (idx % 2 === 0 ? '#059669' : '#d97706'));
+                const labelText = p.name.length > 14 ? (p.name.slice(0, 13) + '…') : p.name;
+                const subTag = p.soldOut ? 'ĐÃ HẾT' : (p.maxStock === 1 ? 'Còn 1/1' : 'Quà đi chơi');
+                return `
+                    <g opacity="${p.soldOut ? '0.58' : '1'}">
+                        <path d="${d}" fill="${fillColor}" stroke="#fef08a" stroke-width="2"></path>
+                        <g transform="translate(${cx},${cy}) rotate(${midAngle})">
+                            <text x="0" y="-132" text-anchor="middle" font-size="22">${p.emoji || '🎁'}</text>
+                            <text x="0" y="-106" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="900" font-family="sans-serif">${escapeHtml(labelText)}</text>
+                            <text x="0" y="-90" text-anchor="middle" fill="#fde047" font-size="8.5" font-weight="800" font-family="sans-serif">${subTag}</text>
+                        </g>
+                    </g>
+                `;
+            });
+            svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="#1e293b" stroke="#fbbf24" stroke-width="4"></circle>${parts.join('')}<circle cx="${cx}" cy="${cy}" r="34" fill="#0f172a" stroke="#fde047" stroke-width="3"></circle>`;
+        }
+
+        function onOutingMemberSelectChange() {
+            const sel = document.getElementById('outingSpinnerMemberSelect');
+            const inp = document.getElementById('outingSpinnerNameInput');
+            if (!sel || !inp || !sel.value) return;
+            const rec = (allSheetRecordsCache || []).find(r => normalizeMssv(r.mssv) === normalizeMssv(sel.value));
+            if (rec) inp.value = rec.hoten || rec.mssv;
+        }
+
+        function renderTop123Statistics(uniqueList = allSheetRecordsCache) {
+            const list = Array.isArray(uniqueList) ? uniqueList : [];
+            const sorted = [...list].sort((a, b) => {
+                const diff = getTotalEarnedScoreFromRow(b) - getTotalEarnedScoreFromRow(a);
+                return diff !== 0 ? diff : (getScoreFromRow(b) - getScoreFromRow(a));
+            });
+            const top3 = [sorted[0] || null, sorted[1] || null, sorted[2] || null];
+            window._latestTop123SummaryList = top3;
+
+            const totalSpinWins = getAllMergedSpinWins().length;
+            const sumText = list.length > 0
+                ? `Tổng ${list.length} thành viên tham gia • Top 1-2-3 nhận Quà Đặc Biệt BTC • Đã quay ${totalSpinWins} lượt quà BTC`
+                : 'Chưa tải danh sách thành viên (bấm 🔄 Cập nhật để lấy dữ liệu mới nhất).';
+            const homeSum = document.getElementById('homeTop123SummaryLine');
+            const outingSum = document.getElementById('outingTopStatsSummaryText');
+            const pubSum = document.getElementById('publicTop123SummaryLine');
+            if (homeSum) homeSum.textContent = sumText;
+            if (outingSum) outingSum.textContent = sumText;
+            if (pubSum) pubSum.textContent = sumText;
+
+            const rankConfigs = [
+                { rank: 1, medal: '🥇', label: 'HẠNG 1 • QUÁN QUÂN', cardCls: 'from-amber-400/25 via-yellow-500/15 to-amber-900/30 border-amber-300', badgeCls: 'bg-amber-400 text-red-950' },
+                { rank: 2, medal: '🥈', label: 'HẠNG 2 • Á QUÂN', cardCls: 'from-slate-300/20 via-slate-400/10 to-slate-900/40 border-slate-300', badgeCls: 'bg-slate-200 text-slate-950' },
+                { rank: 3, medal: '🥉', label: 'HẠNG 3 • QUÝ QUÂN', cardCls: 'from-orange-400/20 via-amber-700/15 to-slate-900/40 border-orange-300', badgeCls: 'bg-orange-300 text-orange-950' }
+            ];
+
+            const cardsHtml = rankConfigs.map((cfg, idx) => {
+                const item = top3[idx];
+                if (!item) {
+                    return `
+                        <div class="rounded-2xl bg-white/5 border border-white/15 p-3.5 text-center text-xs text-slate-400">
+                            <p class="font-black text-sm">${cfg.medal} ${cfg.label}</p>
+                            <p class="mt-2 italic">Chưa có dữ liệu</p>
+                        </div>
+                    `;
+                }
+                const earnedPts = getTotalEarnedScoreFromRow(item);
+                const walletPts = getScoreFromRow(item);
+                const ownedItems = Array.isArray(item.vat_pham_so_huu) ? item.vat_pham_so_huu.length : 0;
+                const pvpWins = Number(item.part4Wins) || 0;
+                const avSrc = (item.phongban && String(item.phongban).startsWith('data:image'))
+                    ? item.phongban
+                    : 'https://placehold.co/96x96/8b0000/ffffff?text=' + encodeURIComponent(item.mssv || cfg.rank);
+                return `
+                    <div class="rounded-2xl bg-gradient-to-br ${cfg.cardCls} border-2 p-3.5 space-y-2 shadow-lg">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full ${cfg.badgeCls}">${cfg.medal} ${cfg.label}</span>
+                            <span class="text-[10px] font-black bg-teal-500 text-slate-950 px-2 py-0.5 rounded-full whitespace-nowrap">🎁 Quà Top ${cfg.rank} BTC</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <img src="${avSrc}" alt="${escapeHtml(item.hoten || '')}" class="w-11 h-11 rounded-full object-cover border-2 border-amber-300 shrink-0 shadow">
+                            <div class="min-w-0">
+                                <p class="font-black text-sm text-white truncate">${escapeHtml(item.hoten || '---')}</p>
+                                <p class="text-[11px] font-bold text-cyan-200">${escapeHtml(item.mssv || '---')}</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-[11px] bg-black/30 rounded-xl p-2 border border-white/10">
+                            <div><span class="text-slate-300">Đua Top:</span> <strong class="text-amber-300">${earnedPts.toLocaleString('vi-VN')}</strong></div>
+                            <div><span class="text-slate-300">Ví:</span> <strong class="text-emerald-300">${walletPts.toLocaleString('vi-VN')}</strong></div>
+                            <div><span class="text-slate-300">Noel:</span> <strong class="text-rose-200">${Math.min(6, ownedItems)}/6 món</strong></div>
+                            <div><span class="text-slate-300">Vovinam:</span> <strong class="text-sky-200">${pvpWins} thắng</strong></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const homeWrap = document.getElementById('homeTop123CardsContainer');
+            const outingWrap = document.getElementById('outingTop123CardsContainer');
+            const pubWrap = document.getElementById('publicTop123CardsContainer');
+            if (homeWrap) homeWrap.innerHTML = cardsHtml;
+            if (outingWrap) outingWrap.innerHTML = cardsHtml;
+            if (pubWrap) pubWrap.innerHTML = cardsHtml;
+        }
+
+        function copyTop123StatsText() {
+            const top3 = window._latestTop123SummaryList || [];
+            const lines = ['🏆 VINH DANH TOP 1 - 2 - 3 SECRET SANTA 204 (QUÀ ĐẶC BIỆT BTC):'];
+            const medals = ['🥇 Top 1', '🥈 Top 2', '🥉 Top 3'];
+            top3.forEach((item, i) => {
+                if (item) {
+                    lines.push(`${medals[i]}: ${item.hoten} (${item.mssv}) — ${getTotalEarnedScoreFromRow(item).toLocaleString('vi-VN')} PTS Đua Top • Quà: 🎁 Quà Đặc Biệt Top ${i + 1} BTC`);
+                }
+            });
+            if (lines.length === 1) {
+                showToast('Chưa có dữ liệu Top 1-2-3 để copy!', '⚠️');
+                return;
+            }
+            const text = lines.join('\n');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast('📋 Đã copy Thống Kê Top 1-2-3!', '🏆')).catch(() => alert(text));
+            } else {
+                alert(text);
+            }
+        }
+
+        function renderOutingWheelModal() {
+            const entries = computeOutingWheelStockAndOdds();
+            if (!_isSpinningOutingWheel) renderOutingWheelSvg(entries);
+
+            const stockBody = document.getElementById('outingWheelStockBody');
+            if (stockBody) {
+                stockBody.innerHTML = entries.map(e => {
+                    const badge = e.maxStock === null
+                        ? `<span class="text-[10px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2.5 py-0.5 rounded-full">Còn quà</span>`
+                        : (e.soldOut
+                            ? `<span class="text-[10px] font-black bg-rose-500/30 text-rose-200 border border-rose-400/40 px-2.5 py-0.5 rounded-full">Đã trúng (${e.claimed}/${e.maxStock})</span>`
+                            : `<span class="text-[10px] font-black bg-amber-400/25 text-amber-200 border border-amber-300/40 px-2.5 py-0.5 rounded-full">Còn ${e.remaining}/${e.maxStock} cái</span>`);
+                    return `
+                        <div class="flex items-center justify-between gap-2 bg-white/10 rounded-xl px-3 py-1.5 ${e.soldOut ? 'opacity-50' : ''}">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(e.wheelColor || '#fbbf24')}"></span>
+                                <span class="text-base shrink-0">${escapeHtml(e.emoji)}</span>
+                                <span class="font-bold text-white truncate">${escapeHtml(e.name)}</span>
+                            </div>
+                            <div class="shrink-0">${badge}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const sel = document.getElementById('outingSpinnerMemberSelect');
+            if (sel) {
+                const prevVal = sel.value;
+                const opts = ['<option value="">-- Chọn nhanh thành viên (hoặc gõ tên bên cạnh) --</option>'];
+                (allSheetRecordsCache || []).forEach(r => {
+                    if (r && r.mssv) opts.push(`<option value="${escapeHtml(r.mssv)}">${escapeHtml(r.hoten || r.mssv)} (${escapeHtml(r.mssv)})</option>`);
+                });
+                sel.innerHTML = opts.join('');
+                if (prevVal) sel.value = prevVal;
+                else if (currentStudentRecord && currentStudentRecord.mssv && !isAdminSpectatorMode()) {
+                    sel.value = currentStudentRecord.mssv;
+                    const inp = document.getElementById('outingSpinnerNameInput');
+                    if (inp && !inp.value) inp.value = currentStudentRecord.hoten || currentStudentRecord.mssv;
+                }
+            }
+
+            const wins = getAllMergedSpinWins();
+            const countEl = document.getElementById('outingWinsCountBadge');
+            if (countEl) countEl.textContent = String(wins.length);
+            const winsEl = document.getElementById('outingWheelWinsList');
+            if (winsEl) {
+                if (wins.length === 0) {
+                    winsEl.innerHTML = '<p class="text-gray-300/80 italic">Chưa có lượt quay nào. Hãy chọn tên người chơi và bấm QUAY!</p>';
+                } else {
+                    winsEl.innerHTML = wins.slice(0, 25).map((w, idx) => `
+                        <div class="flex items-center justify-between gap-2 bg-white/10 border border-emerald-400/25 rounded-xl px-3 py-1.5">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-lg shrink-0">${escapeHtml(w.prizeIcon || '🎁')}</span>
+                                <div class="min-w-0">
+                                    <p class="font-black text-amber-200 truncate">#${idx + 1} • ${escapeHtml(w.hoten || w.mssv || 'Khách')} ➔ ${escapeHtml(w.prizeName)}</p>
+                                    <p class="text-[10px] text-gray-300 font-mono">${escapeHtml(w.code)} • ${escapeHtml(w.time)}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+            renderTop123Statistics(allSheetRecordsCache);
+        }
+
+        function hasOutingWheelAdminPermission() {
+            const pageAdmin = document.getElementById('pageAdmin');
+            const adminPageVisible = Boolean(pageAdmin && !pageAdmin.classList.contains('hidden'));
+            return Boolean(window._isAdminSessionAuthenticated || isAdminSpectatorMode() || adminPageVisible);
+        }
+
+        function openPublicTop123Modal() {
+            const modal = document.getElementById('top123PublicModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            renderTop123Statistics(allSheetRecordsCache);
+            if (allSheetRecordsCache.length === 0) {
+                loadLeaderboardData(false, { fast: true }).then(() => renderTop123Statistics(allSheetRecordsCache)).catch(() => {});
+            }
+        }
+
+        function closePublicTop123Modal() {
+            document.getElementById('top123PublicModal')?.classList.add('hidden');
+        }
+
+        function openOutingWheelModal(scrollToTopStats = false) {
+            if (!hasOutingWheelAdminPermission()) {
+                showToast('🔒 Chỉ Ban Tổ Chức (Admin) mới có quyền mở Vòng Quay Đi Chơi!', '🛡️');
+                if (scrollToTopStats) openPublicTop123Modal();
+                return;
+            }
+            const modal = document.getElementById('outingWheelModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            renderOutingWheelModal();
+            if (allSheetRecordsCache.length === 0) {
+                loadLeaderboardData(false, { fast: true }).then(() => renderOutingWheelModal()).catch(() => {});
+            }
+            if (scrollToTopStats) {
+                document.getElementById('outingTop123CardsContainer')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function closeOutingWheelModal() {
+            const modal = document.getElementById('outingWheelModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function spinOutingWheel() {
+            if (!hasOutingWheelAdminPermission()) {
+                showToast('🔒 Chỉ Ban Tổ Chức (Admin) mới có quyền quay Vòng Quay Đi Chơi!', '🛡️');
+                return;
+            }
+            if (_isSpinningOutingWheel) return;
+            _isSpinningOutingWheel = true;
+            const btnMain = document.getElementById('btnSpinOutingWheel');
+            const btnCenter = document.getElementById('btnCenterOutingSpinWheel');
+            if (btnMain) btnMain.disabled = true;
+            if (btnCenter) btnCenter.disabled = true;
+
+            try {
+                try {
+                    const freshRows = await dbFetchRows({ fast: true });
+                    if (Array.isArray(freshRows) && freshRows.length > 0) deduplicateRecords(freshRows);
+                } catch (syncErr) {}
+
+                const entries = computeOutingWheelStockAndOdds();
+                const picked = pickWeightedWheelPrize(entries);
+                if (!picked || (picked.maxStock !== null && picked.remaining <= 0)) {
+                    showToast('🎁 Hiện tất cả phần quà giới hạn trên vòng quay đã hết!', 'ℹ️');
+                    return;
+                }
+
+                const selMssv = (document.getElementById('outingSpinnerMemberSelect')?.value || '').trim();
+                const rawName = (document.getElementById('outingSpinnerNameInput')?.value || '').trim();
+                const matchedMember = selMssv ? (allSheetRecordsCache || []).find(r => normalizeMssv(r.mssv) === normalizeMssv(selMssv)) : null;
+                const spinnerName = rawName || (matchedMember ? matchedMember.hoten : '') || (currentStudentRecord && !isAdminSpectatorMode() ? currentStudentRecord.hoten : '') || 'Thành viên Phòng 204';
+                const spinnerMssv = (matchedMember ? normalizeMssv(matchedMember.mssv) : '') || (selMssv ? normalizeMssv(selMssv) : '') || ('OUTING_' + Math.floor(100 + Math.random() * 900));
+
+                const pickedIndex = entries.findIndex(e => e.id === picked.id);
+                const sliceDeg = 360 / entries.length;
+                const sliceCenterDeg = pickedIndex * sliceDeg + (sliceDeg / 2);
+                const jitterDeg = (Math.random() - 0.5) * (sliceDeg * 0.55);
+                const desiredMod = ((360 - (sliceCenterDeg + jitterDeg)) % 360 + 360) % 360;
+                const curMod = ((_outingWheelRotationDeg % 360) + 360) % 360;
+                const deltaMod = ((desiredMod - curMod) % 360 + 360) % 360;
+                const nextDeg = _outingWheelRotationDeg + (360 * 6) + deltaMod;
+
+                renderOutingWheelSvg(entries);
+                const rotorEl = document.getElementById('outingWheelRotor');
+                if (rotorEl) {
+                    void rotorEl.offsetWidth;
+                    _outingWheelRotationDeg = nextDeg;
+                    rotorEl.style.transform = `rotate(${nextDeg.toFixed(2)}deg)`;
+                }
+
+                const winId = 'SW_OUT_' + Date.now() + '_' + Math.floor(Math.random() * 900 + 100);
+                const winCode = `CHOI204-${spinnerMssv.slice(-4)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+                const nowStr = getFormattedNowStr();
+                const winObj = {
+                    winId, mssv: spinnerMssv, hoten: spinnerName,
+                    prizeId: picked.id, prizeName: picked.name, prizeIcon: picked.emoji || '🎁',
+                    code: winCode, time: nowStr, status: 'PENDING_GIFT', isOuting: true,
+                    _rawHoten: `SPIN_WIN | ${winId} | ${spinnerMssv} | ${spinnerName}`,
+                    _expiresAt: Date.now() + 60000
+                };
+                saveLocalOutingSpin(winObj);
+                _pendingOptimisticSpinWins.unshift(winObj);
+                spinWinsList = [winObj, ...(spinWinsList || []).filter(x => x.winId !== winId)];
+
+                const spinPayload = {
+                    hoten: winObj._rawHoten,
+                    thoigian: `${nowStr} | ${spinnerMssv} | ${picked.id} | OUTING`,
+                    phongban: picked.id,
+                    wishlist: JSON.stringify({ winId, mssv: spinnerMssv, hoten: spinnerName, prizeId: picked.id, prizeName: picked.name, prizeIcon: winObj.prizeIcon, code: winCode, time: nowStr, status: 'PENDING_GIFT', isOuting: true }),
+                    blacklist: 'PENDING_GIFT'
+                };
+                dbInsertRow(spinPayload).catch(() => {});
+
+                await new Promise(resolve => setTimeout(resolve, 4250));
+                playSpinResultSound(picked.maxStock === 1);
+                if (window._spawnCanvasBurst) {
+                    window._spawnCanvasBurst(window.innerWidth / 2, window.innerHeight / 3, picked.maxStock === 1 ? 85 : 48);
+                }
+
+                const iconEl = document.getElementById('spinResultIcon');
+                const nameEl = document.getElementById('spinResultPrizeName');
+                const descEl = document.getElementById('spinResultPrizeDesc');
+                const codeEl = document.getElementById('spinResultCode');
+                const ownerEl = document.getElementById('spinResultOwnerText');
+                const timeEl = document.getElementById('spinResultTimeText');
+                if (iconEl) iconEl.textContent = winObj.prizeIcon;
+                if (nameEl) nameEl.textContent = `🎉 Chúc mừng ${spinnerName} trúng: ${picked.name}!`;
+                if (descEl) descEl.textContent = `${picked.shortDesc || ''} Lượt quay đi chơi 25/12 (không Kẹo Mút, không cần điểm) đã được lưu cho BTC trao quà trực tiếp!`;
+                if (codeEl) codeEl.textContent = winCode;
+                if (ownerEl) ownerEl.textContent = `👤 ${spinnerName} (${spinnerMssv}) • 🎪 Vòng Quay Đi Chơi 25/12`;
+                if (timeEl) timeEl.textContent = `Quay lúc: ${nowStr}`;
+                document.getElementById('spinWheelResultModal')?.classList.remove('hidden');
+
+                renderOutingWheelModal();
+                renderLuckyWheelSection();
+            } catch (err) {
+                console.error('Lỗi Vòng Quay Đi Chơi:', err);
+                showToast('⚠️ Có lỗi nhỏ khi quay thưởng, vui lòng thử lại!', '⚠️');
+            } finally {
+                _isSpinningOutingWheel = false;
+                if (btnMain) btnMain.disabled = false;
+                if (btnCenter) btnCenter.disabled = false;
+            }
+        }
+
         function pickWeightedWheelPrize(entries) {
             const available = (entries || []).filter(e => !e.soldOut && e.effectiveWeight > 0);
             if (available.length === 0) return null;
@@ -9051,8 +9685,10 @@
             btcDonateByIdMap = donateByIdTempMap;
             btcDonateMap = donateTempMap;
             const remoteBroadcasts = broadcastTempList.reverse(); // Thông báo mới nhất lên đầu
-            const hasBuiltinAlready = remoteBroadcasts.some(b => b && b.broadcastId === BUILTIN_PART4_UPDATE_BROADCAST.broadcastId);
-            broadcastMessagesList = hasBuiltinAlready ? remoteBroadcasts : [BUILTIN_PART4_UPDATE_BROADCAST, ...remoteBroadcasts];
+            const mergedBuiltins = [BUILTIN_BTC_OUTING_GREETING_BROADCAST, BUILTIN_PART4_UPDATE_BROADCAST].filter(
+                b => !remoteBroadcasts.some(rb => rb && rb.broadcastId === b.broadcastId)
+            );
+            broadcastMessagesList = [...mergedBuiltins, ...remoteBroadcasts];
             publicFeedPosts = [..._pendingOptimisticPosts, ...feedTempList.reverse()]; // Bài mới nhất lên đầu
             publicChatMessages = [...chatTempList, ..._pendingOptimisticChats];        // Tin nhắn theo thứ tự thời gian
 
@@ -10726,8 +11362,10 @@
         }
 
         function logoutUser() {
+            window._isAdminSessionAuthenticated = false;
             window._isAdminSpectatorMode = false;
             window._adminPreviewAllParts = false;
+            closeOutingWheelModal();
             currentStudentRecord = null;
             syncAdminSpectatorBannerUI();
             try { localStorage.removeItem(STORAGE_KEY_USER); } catch (e) {}
@@ -10856,6 +11494,7 @@
                 }
             } catch (e) {}
             renderGlobalBroadcastUI();
+            renderTop123Statistics(allSheetRecordsCache);
             try {
                 const saved = localStorage.getItem(STORAGE_KEY_USER);
                 if (saved) {
@@ -10864,6 +11503,8 @@
                         currentStudentRecord = parsed;
                         enterPart1Screen(parsed);
                     }
+                } else {
+                    loadLeaderboardData(false, { fast: true }).catch(() => {});
                 }
             } catch (e) {}
 
@@ -10993,6 +11634,7 @@
         }
 
         function renderLeaderboard(uniqueList) {
+            renderTop123Statistics(uniqueList);
             renderPart4ArenaLeaderboard(uniqueList);
             const podiumEl = document.getElementById('leaderboardPodium');
             const tbodyEl = document.getElementById('leaderboardTableBody');
@@ -11062,7 +11704,7 @@
                         <div class="w-full mt-1.5 rounded-t-xl ${bgClass} ${heightClass} flex flex-col items-center justify-center p-1.5 shadow-inner border-t-2 border-white/60">
                             <span class="text-[11px] sm:text-sm font-extrabold whitespace-nowrap">${primaryLabel}</span>
                             <span class="text-[9px] font-bold opacity-80 whitespace-nowrap">${secondaryLabel}</span>
-                            ${mode === 'earned' && rank <= 3 ? '<span class="text-[8.5px] bg-teal-700 text-white font-black px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">🥤 Bình nước Top 3 (đến 24/12)</span>' : ''}
+                            ${mode === 'earned' && rank <= 3 ? `<span class="text-[8.5px] bg-teal-700 text-white font-black px-1.5 py-0.5 rounded-full mt-0.5 whitespace-nowrap">🎁 Quà Top ${rank} BTC (đến 24/12)</span>` : ''}
                             ${isMe ? '<span class="text-[9px] bg-red-600 text-white px-1.5 rounded-full mt-0.5">Bạn</span>' : ''}
                         </div>
                     </div>
@@ -11260,6 +11902,7 @@
             window._isAdminSessionAuthenticated = false;
             window._isAdminSpectatorMode = false;
             window._adminPreviewAllParts = false;
+            closeOutingWheelModal();
             currentStudentRecord = null;
             syncAdminSpectatorBannerUI();
             adminAllRecords = [];
@@ -11350,7 +11993,9 @@
                         : (e.maxStock === 1 ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-white text-emerald-900 border-emerald-200');
                     return `<span class="inline-flex items-center gap-1 font-extrabold px-2.5 py-1 rounded-full border ${pillCls}">${escapeHtml(e.emoji)} ${escapeHtml(e.name)}: <strong>${countText}</strong></span>`;
                 }).join('');
-                spinStockSummaryEl.innerHTML = `<span class="inline-flex items-center gap-1 font-extrabold px-2.5 py-1 rounded-full border bg-teal-100 text-teal-900 border-teal-300">🥤 Bình nước Top 3 (đến 24/12): <strong>3 chiếc</strong></span>` + stockPills;
+                const bottleUsed = getAllMergedSpinWins().filter(w => w && w.prizeId === 'binh_nuoc').length;
+                const bottleRem = Math.max(0, 3 - bottleUsed);
+                spinStockSummaryEl.innerHTML = `<span class="inline-flex items-center gap-1 font-extrabold px-2.5 py-1 rounded-full border ${bottleRem === 0 ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-teal-100 text-teal-900 border-teal-300'}">🥤 Bình nước (Vòng quay đi chơi): <strong>Còn ${bottleRem}/3</strong></span>` + stockPills;
             }
             if (spinWinListEl) {
                 const qSpin = (document.getElementById('adminSpinSearchInput')?.value || '').trim().toLowerCase();
