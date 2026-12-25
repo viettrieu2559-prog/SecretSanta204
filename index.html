@@ -762,8 +762,11 @@
                 <button type="button" onclick="closeBroadcastPopupModal()" class="flex-1 min-w-[140px] bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-red-950 font-black text-xs sm:text-sm py-3 rounded-xl shadow-lg transition cursor-pointer">
                     ✅ Đã Đọc Lời Chúc Từ BTC
                 </button>
-                <button type="button" onclick="closeBroadcastPopupModal(); openPublicTop123Modal();" class="flex-1 min-w-[160px] bg-gradient-to-r from-emerald-400 to-teal-300 hover:brightness-105 text-slate-950 font-black text-xs sm:text-sm py-3 rounded-xl shadow-lg transition cursor-pointer">
-                    🏆 Xem Thống Kê Top 1-2-3
+                <button type="button" onclick="closeBroadcastPopupModal(); openPenaltyWheelModal();" class="flex-1 min-w-[150px] bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-105 text-white font-black text-xs sm:text-sm py-3 rounded-xl shadow-lg transition cursor-pointer">
+                    😈 Vòng Quay Hình Phạt
+                </button>
+                <button type="button" onclick="closeBroadcastPopupModal(); openPublicTop123Modal();" class="flex-1 min-w-[150px] bg-gradient-to-r from-emerald-400 to-teal-300 hover:brightness-105 text-slate-950 font-black text-xs sm:text-sm py-3 rounded-xl shadow-lg transition cursor-pointer">
+                    🏆 Xem Top 1-2-3
                 </button>
             </div>
         </div>
@@ -1007,7 +1010,7 @@
                         🎪 Sự Kiện Đi Chơi 25/12 • Quay Quà Không Cần Điểm
                     </span>
                     <span class="inline-flex items-center gap-1 bg-rose-500/30 border border-rose-300/60 text-rose-100 font-extrabold text-[11px] px-2.5 py-0.5 rounded-full">
-                        🚫 Đã bỏ Kẹo Mút • Thêm 3 Bình Nước (8 Quà Thật BTC)
+                        🚫 Bỏ Kẹo Mút &amp; Mũ LQ • 3 Bình Nước + Chúc May Mắn Lần Sau (8 Ô)
                     </span>
                 </div>
                 <h3 class="text-xl sm:text-2xl font-black text-amber-300">
@@ -1035,7 +1038,7 @@
                 <div id="outingTop123CardsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
             </div>
 
-            <!-- CHỌN NGƯỜI QUAY & VÒNG QUAY 8 MÓN (BỎ KẸO MÚT + THÊM 3 BÌNH NƯỚC) -->
+            <!-- CHỌN NGƯỜI QUAY & VÒNG QUAY 8 Ô (BỎ KẸO MÚT + MŨ LQ, THÊM 3 BÌNH NƯỚC + CHÚC MAY MẮN LẦN SAU) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 <div class="lg:col-span-6 flex flex-col items-center space-y-4">
                     <div class="w-full bg-white/10 border border-white/20 rounded-2xl p-3 space-y-2">
@@ -1072,8 +1075,8 @@
                 <div class="lg:col-span-6 space-y-3">
                     <div class="bg-black/35 border border-white/15 rounded-2xl p-3.5 space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <p class="text-xs font-black text-amber-300 uppercase tracking-wider">🎁 8 Quà Vòng Quay Đi Chơi (Bỏ Kẹo Mút + 3 Bình Nước)</p>
-                            <span class="text-[10px] text-emerald-200 font-bold">Miễn phí 100%</span>
+                            <p class="text-xs font-black text-amber-300 uppercase tracking-wider">🎁 Kho Quà Vòng Quay (Chỉ 3 Bình Nước + Chúc May Mắn Lần Sau)</p>
+                            <span class="text-[10px] text-emerald-200 font-bold">Chỉ Admin quay</span>
                         </div>
                         <div id="outingWheelStockBody" class="space-y-1.5 text-xs"></div>
                     </div>
@@ -1086,6 +1089,97 @@
                         </div>
                         <div id="outingWheelWinsList" class="space-y-1.5 text-xs max-h-56 overflow-y-auto custom-scroll pr-1">
                             <p class="text-gray-300/80 italic">Chưa có lượt quay nào. Hãy chọn tên người chơi và bấm QUAY!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VÒNG QUAY HÌNH PHẠT (KHI TẶNG QUÀ ĐOÁN SAI NGƯỜI TẶNG SECRET SANTA) -->
+    <div id="penaltyWheelModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-[193] flex items-center justify-center p-2.5 sm:p-4" onclick="if(event.target===this) closePenaltyWheelModal()">
+        <div class="bg-gradient-to-br from-rose-950 via-purple-950 to-slate-950 text-white border-2 border-rose-400 rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto custom-scroll shadow-[0_0_60px_rgba(244,63,94,0.45)] p-4 sm:p-6 relative space-y-5" onclick="event.stopPropagation()">
+            <button type="button" onclick="closePenaltyWheelModal()" class="sticky top-0 float-right z-20 w-9 h-9 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-black text-sm flex items-center justify-center shadow-lg transition cursor-pointer" title="Đóng">✕</button>
+
+            <div class="space-y-1.5 pr-10 border-b border-white/15 pb-4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1 bg-gradient-to-r from-rose-500 to-amber-400 text-slate-950 font-black text-[11px] px-3 py-0.5 rounded-full uppercase tracking-wider shadow">
+                        😈 Thử Thách Secret Santa 204 • Đoán Sai Santa Bí Mật
+                    </span>
+                    <span class="inline-flex items-center gap-1 bg-white/10 border border-white/25 text-amber-200 font-bold text-[11px] px-2.5 py-0.5 rounded-full">
+                        🎁 Hoàn Thành Hình Phạt Mới Được Nhận Quà!
+                    </span>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-black text-amber-300">
+                    😈 Vòng Quay Hình Phạt Vui Nhộn Phòng 204
+                </h3>
+                <p class="text-xs sm:text-sm text-rose-100/90 leading-relaxed">
+                    Khi trao quà cho nhau: nếu bạn <strong>đoán sai người tặng quà cho mình</strong>, hãy bấm quay chọn hình phạt ngẫu nhiên và thực hiện trước cả nhóm để nhận quà nhé!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-6 flex flex-col items-center space-y-4">
+                    <div class="w-full bg-white/10 border border-white/20 rounded-2xl p-3 space-y-2">
+                        <label class="block text-xs font-black text-amber-200">🙋 Người đoán sai lên quay hình phạt:</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <select id="penaltyMemberSelect" onchange="onPenaltyMemberSelectChange()" class="w-full px-3 py-2 rounded-xl bg-slate-900 text-white border border-rose-400/50 text-xs font-bold outline-none focus:border-amber-300">
+                                <option value="">-- Chọn nhanh hoặc gõ tên --</option>
+                            </select>
+                            <input type="text" id="penaltyPlayerNameInput" placeholder="Nhập tên người chịu phạt..." class="w-full px-3 py-2 rounded-xl bg-slate-900 text-white border border-white/25 text-xs font-bold outline-none focus:border-amber-300">
+                        </div>
+                    </div>
+
+                    <div class="lucky-wheel-stage">
+                        <div class="lucky-wheel-pointer">
+                            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                                <path d="M18 34L4 6H32L18 34Z" fill="#fde047" stroke="#991b1b" stroke-width="3" stroke-linejoin="round"/>
+                                <circle cx="18" cy="10" r="4" fill="#e11d48"/>
+                            </svg>
+                        </div>
+                        <div id="penaltyWheelRotor" class="lucky-wheel-rotor">
+                            <svg id="penaltyWheelSvg" viewBox="0 0 360 360" class="w-full h-full"></svg>
+                        </div>
+                        <button type="button" id="btnCenterPenaltyWheel" onclick="spinPenaltyWheel()" class="lucky-wheel-center-btn" title="Bấm quay hình phạt">
+                            <span class="text-lg leading-none">😈</span>
+                            <span>PHẠT!</span>
+                        </button>
+                    </div>
+
+                    <button type="button" id="btnSpinPenaltyWheel" onclick="spinPenaltyWheel()" class="w-full max-w-xs py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 via-orange-400 to-amber-300 hover:brightness-105 text-slate-950 font-black text-sm shadow-2xl transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>😈</span> <span>QUAY HÌNH PHẠT NGAY!</span>
+                    </button>
+
+                    <!-- HỘP KẾT QUẢ HÌNH PHẠT NỔI BẬT NGAY KHI DỪNG -->
+                    <div id="penaltyResultCard" class="hidden w-full bg-gradient-to-r from-amber-400/20 via-rose-500/25 to-purple-500/20 border-2 border-amber-300 rounded-2xl p-4 text-center space-y-2 shadow-xl">
+                        <p id="penaltyResultWho" class="text-xs font-extrabold uppercase tracking-wider text-amber-200"></p>
+                        <p id="penaltyResultTitle" class="text-lg sm:text-xl font-black text-white"></p>
+                        <p id="penaltyResultDesc" class="text-xs text-rose-100 leading-relaxed"></p>
+                        <button type="button" onclick="confirmPenaltyDone()" class="mt-1 bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow transition cursor-pointer">
+                            ✅ Đã Thực Hiện Xong — Trao Quà Ngay!
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 space-y-3">
+                    <div class="bg-black/35 border border-white/15 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-black text-amber-300 uppercase tracking-wider">📋 Danh Sách Hình Phạt (<span id="penaltyItemsCountBadge">8</span> trò)</p>
+                            <span class="text-[10px] text-rose-200 font-bold">Có thể thêm nhanh</span>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="penaltyCustomInput" placeholder="Thêm hình phạt mới (VD: Hít đất 10 cái)..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-900 text-white border border-white/20 text-xs outline-none focus:border-amber-300">
+                            <button type="button" onclick="addCustomPenaltyItem()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl shrink-0 transition cursor-pointer">➕ Thêm</button>
+                        </div>
+                        <div id="penaltyWheelListBody" class="space-y-1.5 text-xs max-h-60 overflow-y-auto custom-scroll pr-1"></div>
+                    </div>
+
+                    <div class="bg-black/35 border border-rose-400/35 rounded-2xl p-3.5 space-y-2">
+                        <p class="text-xs font-black text-rose-200 flex items-center gap-1.5">
+                            <span>🎭</span> <span>Lịch Sử Quay Hình Phạt Hôm Nay (<span id="penaltyHistoryCountBadge">0</span> lượt):</span>
+                        </p>
+                        <div id="penaltyHistoryList" class="space-y-1.5 text-xs max-h-44 overflow-y-auto custom-scroll pr-1">
+                            <p class="text-gray-300/80 italic">Chưa ai đoán sai để quay hình phạt. Ai đoán nhầm bấm QUAY ngay nhé!</p>
                         </div>
                     </div>
                 </div>
@@ -1346,8 +1440,11 @@
                         </p>
                     </div>
                     <div class="flex sm:flex-col gap-1.5 w-full sm:w-auto shrink-0">
-                        <button type="button" onclick="openPublicTop123Modal()" class="flex-1 sm:flex-none bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-red-950 font-black text-[11px] px-3 py-2 rounded-xl shadow transition whitespace-nowrap cursor-pointer">
-                            🏆 Thống Kê Top 1-2-3
+                        <button type="button" onclick="openPenaltyWheelModal()" class="flex-1 sm:flex-none bg-gradient-to-r from-rose-500 to-amber-400 hover:brightness-105 text-slate-950 font-black text-[11px] px-3 py-2 rounded-xl shadow transition whitespace-nowrap cursor-pointer">
+                            😈 Vòng Quay Hình Phạt
+                        </button>
+                        <button type="button" onclick="openPublicTop123Modal()" class="flex-1 sm:flex-none bg-gradient-to-r from-amber-300 to-yellow-200 hover:brightness-105 text-red-950 font-black text-[11px] px-3 py-1.5 rounded-xl shadow transition whitespace-nowrap cursor-pointer">
+                            🏆 Top 1-2-3
                         </button>
                         <button type="button" onclick="openBroadcastPopupModal(true)" class="flex-1 sm:flex-none bg-white/15 hover:bg-white/25 text-amber-100 border border-amber-300/50 font-bold text-[11px] px-3 py-1.5 rounded-xl transition whitespace-nowrap cursor-pointer">
                             📢 Đọc Thư BTC
@@ -1372,6 +1469,9 @@
                         <span>📖</span> <span>Đọc Thông Tin Sự Kiện • Thể Lệ (Budget ≤ 100K) &amp; Quy Luật Đổi Quà</span>
                     </button>
                     <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" onclick="openPenaltyWheelModal()" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-rose-600 to-orange-500 hover:brightness-105 text-white font-black text-xs px-3.5 py-2 rounded-xl shadow-md transition cursor-pointer">
+                            <span>😈</span> <span>Vòng Quay Hình Phạt (Đoán Sai Quà)</span>
+                        </button>
                         <button type="button" onclick="openPublicTop123Modal()" class="inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-black text-xs px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
                             <span>🏆</span> <span>Xem Thống Kê Vinh Danh Top 1-2-3</span>
                         </button>
@@ -2973,6 +3073,9 @@
                         <span id="adminSpinWinCountBadge" class="text-xs bg-emerald-700 text-white font-extrabold px-3 py-1 rounded-full shadow-sm">0 lượt trúng</span>
                         <button type="button" onclick="openOutingWheelModal()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-105 text-white font-black text-xs px-3 py-1.5 rounded-xl shadow-sm transition cursor-pointer">
                             🎪 Mở Vòng Quay Đi Chơi (Chỉ Admin • 3 Bình Nước)
+                        </button>
+                        <button type="button" onclick="openPenaltyWheelModal()" class="bg-gradient-to-r from-rose-600 to-orange-500 hover:brightness-105 text-white font-black text-xs px-3 py-1.5 rounded-xl shadow-sm transition cursor-pointer">
+                            😈 Vòng Quay Hình Phạt
                         </button>
                         <button type="button" onclick="exportSpinWinnersCSV()" class="bg-amber-400 hover:bg-amber-300 text-red-950 font-black text-xs px-3 py-1.5 rounded-xl shadow-sm transition cursor-pointer">
                             📥 Xuất CSV Quà Quay
@@ -6469,24 +6572,34 @@
 
         function getWheelBasePrizes() {
             const raw = (window.AvatarGifts204 && Array.isArray(window.AvatarGifts204.WHEEL_PRIZES_LIST))
-                ? window.AvatarGifts204.WHEEL_PRIZES_LIST
+                ? window.AvatarGifts204.WHEEL_PRIZES_LIST.filter(p => p && p.id !== 'mu_lien_quan_10_fest')
                 : [];
-            if (raw.length > 0) return raw;
-            return [
-                { id: 'keo_mut', name: 'Kẹo mút', emoji: '🍭', wheelWeight: 70, maxStock: null, wheelColor: '#dc2626', shortDesc: 'Kẹo mút ngọt ngào' },
+            const consolationSlice = {
+                id: 'chuc_may_man_lan_sau',
+                name: 'Chúc may mắn lần sau',
+                emoji: '🍀',
+                wheelWeight: 18,
+                maxStock: null,
+                isConsolation: true,
+                wheelColor: '#475569',
+                shortDesc: 'Tiếc quá! Chúc bạn may mắn ở lượt tiếp theo nhé!'
+            };
+            const list = raw.length > 0 ? [...raw] : [
+                { id: 'keo_mut', name: 'Kẹo mút', emoji: '🍭', wheelWeight: 55, maxStock: null, wheelColor: '#dc2626', shortDesc: 'Kẹo mút ngọt ngào' },
                 { id: 'kem_danh_rang', name: 'Kem đánh răng', emoji: '🪥', wheelWeight: 28.5 / 5, maxStock: null, wheelColor: '#0284c7', shortDesc: 'Kem đánh răng thiết thực' },
                 { id: 'ao_dau_fpoly', name: 'Áo đấu Fpoly', emoji: '👕', wheelWeight: 0.5, maxStock: 1, wheelColor: '#ea580c', shortDesc: 'Áo đấu Fpoly duy nhất 1 cái' },
                 { id: 'mat_na', name: 'Mặt nạ', emoji: '🎭', wheelWeight: 28.5 / 5, maxStock: null, wheelColor: '#db2777', shortDesc: 'Mặt nạ thư giãn' },
                 { id: 'but_khong_lo', name: 'Bút khổng lồ', emoji: '🖊️', wheelWeight: 28.5 / 5, maxStock: 1, wheelColor: '#d97706', shortDesc: 'Bút khổng lồ duy nhất 1 cái' },
-                { id: 'mu_lien_quan_10_fest', name: 'Mũ Liên quân 10 Fest', emoji: '🧢', wheelWeight: 1.0, maxStock: 1, wheelColor: '#4f46e5', shortDesc: 'Mũ Liên quân 10 Fest duy nhất 1 cái' },
                 { id: 'tui_thom', name: 'Túi thơm', emoji: '🌸', wheelWeight: 28.5 / 5, maxStock: 1, wheelColor: '#9333ea', shortDesc: 'Túi thơm duy nhất 1 cái' },
                 { id: 'do_choi_cho_cho', name: 'Đồ chơi cho chó', emoji: '🦴', wheelWeight: 28.5 / 5, maxStock: 1, wheelColor: '#16a34a', shortDesc: 'Đồ chơi cho chó duy nhất 1 cái' }
             ];
+            if (!list.some(p => p.id === 'chuc_may_man_lan_sau')) list.push(consolationSlice);
+            return list;
         }
 
         function computeWheelPrizeStockAndOdds() {
-            // Sắp xếp xen kẽ Kẹo mút và các món để vòng quay đều màu & dễ nhìn
-            const orderIds = ['keo_mut', 'kem_danh_rang', 'but_khong_lo', 'ao_dau_fpoly', 'mat_na', 'tui_thom', 'mu_lien_quan_10_fest', 'do_choi_cho_cho'];
+            // Sắp xếp xen kẽ các món (đã bỏ Mũ Liên Quân 10 Fest, có ô Chúc may mắn lần sau)
+            const orderIds = ['keo_mut', 'kem_danh_rang', 'but_khong_lo', 'ao_dau_fpoly', 'mat_na', 'tui_thom', 'chuc_may_man_lan_sau', 'do_choi_cho_cho'];
             const baseMap = new Map(getWheelBasePrizes().map(p => [p.id, p]));
             const ordered = [];
             orderIds.forEach(id => { if (baseMap.has(id)) ordered.push(baseMap.get(id)); });
@@ -6817,16 +6930,16 @@
         }
 
         function getOutingWheelBasePrizes() {
-            // Bỏ Kẹo mút (keo_mut) và THÊM 3 Bình nước (binh_nuoc) vào Vòng Quay Đi Chơi
+            // Bỏ Kẹo mút & Mũ Liên quân 10 Fest, CHỈ giữ 3 Bình nước + các quà thật + 1 ô Chúc may mắn lần sau
             const outingWeights = {
-                binh_nuoc: 18,
+                binh_nuoc: 15,
                 ao_dau_fpoly: 2.5,
-                mu_lien_quan_10_fest: 3.5,
-                but_khong_lo: 10,
-                tui_thom: 10,
-                do_choi_cho_cho: 10,
-                kem_danh_rang: 23,
-                mat_na: 23
+                but_khong_lo: 9,
+                tui_thom: 9,
+                do_choi_cho_cho: 9,
+                kem_danh_rang: 19,
+                mat_na: 19,
+                chuc_may_man_lan_sau: 17.5
             };
             const waterBottlePrize = {
                 id: 'binh_nuoc',
@@ -6834,12 +6947,22 @@
                 emoji: '🥤',
                 maxStock: 3,
                 wheelColor: '#0d9488',
-                shortDesc: 'Bình nước cực xịn (tổng cộng 3 chiếc)'
+                shortDesc: 'Bình nước cực xịn (giới hạn chỉ 3 chiếc)'
             };
-            const orderIds = ['kem_danh_rang', 'binh_nuoc', 'but_khong_lo', 'ao_dau_fpoly', 'mat_na', 'tui_thom', 'mu_lien_quan_10_fest', 'do_choi_cho_cho'];
+            const consolationPrize = {
+                id: 'chuc_may_man_lan_sau',
+                name: 'Chúc may mắn lần sau',
+                emoji: '🍀',
+                maxStock: null,
+                isConsolation: true,
+                wheelColor: '#475569',
+                shortDesc: 'Lần này chưa trúng quà — chúc bạn may mắn ở lượt sau!'
+            };
+            const orderIds = ['kem_danh_rang', 'binh_nuoc', 'but_khong_lo', 'ao_dau_fpoly', 'mat_na', 'tui_thom', 'chuc_may_man_lan_sau', 'do_choi_cho_cho'];
             const baseList = [
-                ...getWheelBasePrizes().filter(p => p && p.id !== 'keo_mut' && p.id !== 'binh_nuoc'),
-                waterBottlePrize
+                ...getWheelBasePrizes().filter(p => p && p.id !== 'keo_mut' && p.id !== 'mu_lien_quan_10_fest' && p.id !== 'binh_nuoc' && p.id !== 'chuc_may_man_lan_sau'),
+                waterBottlePrize,
+                consolationPrize
             ];
             const byId = new Map(baseList.map(p => [p.id, p]));
             const ordered = [];
@@ -6897,7 +7020,7 @@
                 const midAngle = startAngle + sliceDeg / 2;
                 const fillColor = p.soldOut ? '#334155' : (p.wheelColor || (idx % 2 === 0 ? '#059669' : '#d97706'));
                 const labelText = p.name.length > 14 ? (p.name.slice(0, 13) + '…') : p.name;
-                const subTag = p.soldOut ? 'ĐÃ HẾT' : (p.maxStock === 1 ? 'Còn 1/1' : 'Quà đi chơi');
+                const subTag = p.soldOut ? 'ĐÃ HẾT' : (p.isConsolation ? 'Hẹn lần sau' : (p.maxStock !== null ? `Còn ${p.remaining}/${p.maxStock}` : 'Quà đi chơi'));
                 return `
                     <g opacity="${p.soldOut ? '0.58' : '1'}">
                         <path d="${d}" fill="${fillColor}" stroke="#fef08a" stroke-width="2"></path>
@@ -7056,7 +7179,7 @@
                 }
             }
 
-            const wins = getAllMergedSpinWins();
+            const wins = [...(window._outingExtraHistoryLog || []), ...getAllMergedSpinWins()];
             const countEl = document.getElementById('outingWinsCountBadge');
             if (countEl) countEl.textContent = String(wins.length);
             const winsEl = document.getElementById('outingWheelWinsList');
@@ -7171,32 +7294,39 @@
                     rotorEl.style.transform = `rotate(${nextDeg.toFixed(2)}deg)`;
                 }
 
+                const isConsolation = Boolean(picked.isConsolation || picked.id === 'chuc_may_man_lan_sau');
                 const winId = 'SW_OUT_' + Date.now() + '_' + Math.floor(Math.random() * 900 + 100);
-                const winCode = `CHOI204-${spinnerMssv.slice(-4)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+                const winCode = isConsolation
+                    ? `MAYMAN-${spinnerMssv.slice(-4)}`
+                    : `CHOI204-${spinnerMssv.slice(-4)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
                 const nowStr = getFormattedNowStr();
                 const winObj = {
                     winId, mssv: spinnerMssv, hoten: spinnerName,
                     prizeId: picked.id, prizeName: picked.name, prizeIcon: picked.emoji || '🎁',
-                    code: winCode, time: nowStr, status: 'PENDING_GIFT', isOuting: true,
+                    code: winCode, time: nowStr, status: isConsolation ? 'NO_PRIZE' : 'PENDING_GIFT', isOuting: true,
                     _rawHoten: `SPIN_WIN | ${winId} | ${spinnerMssv} | ${spinnerName}`,
                     _expiresAt: Date.now() + 60000
                 };
-                saveLocalOutingSpin(winObj);
-                _pendingOptimisticSpinWins.unshift(winObj);
-                spinWinsList = [winObj, ...(spinWinsList || []).filter(x => x.winId !== winId)];
+                if (!isConsolation) {
+                    saveLocalOutingSpin(winObj);
+                    _pendingOptimisticSpinWins.unshift(winObj);
+                    spinWinsList = [winObj, ...(spinWinsList || []).filter(x => x.winId !== winId)];
 
-                const spinPayload = {
-                    hoten: winObj._rawHoten,
-                    thoigian: `${nowStr} | ${spinnerMssv} | ${picked.id} | OUTING`,
-                    phongban: picked.id,
-                    wishlist: JSON.stringify({ winId, mssv: spinnerMssv, hoten: spinnerName, prizeId: picked.id, prizeName: picked.name, prizeIcon: winObj.prizeIcon, code: winCode, time: nowStr, status: 'PENDING_GIFT', isOuting: true }),
-                    blacklist: 'PENDING_GIFT'
-                };
-                dbInsertRow(spinPayload).catch(() => {});
+                    const spinPayload = {
+                        hoten: winObj._rawHoten,
+                        thoigian: `${nowStr} | ${spinnerMssv} | ${picked.id} | OUTING`,
+                        phongban: picked.id,
+                        wishlist: JSON.stringify({ winId, mssv: spinnerMssv, hoten: spinnerName, prizeId: picked.id, prizeName: picked.name, prizeIcon: winObj.prizeIcon, code: winCode, time: nowStr, status: 'PENDING_GIFT', isOuting: true }),
+                        blacklist: 'PENDING_GIFT'
+                    };
+                    dbInsertRow(spinPayload).catch(() => {});
+                } else {
+                    window._outingExtraHistoryLog = [winObj, ...(window._outingExtraHistoryLog || [])].slice(0, 30);
+                }
 
                 await new Promise(resolve => setTimeout(resolve, 4250));
-                playSpinResultSound(picked.maxStock === 1);
-                if (window._spawnCanvasBurst) {
+                playSpinResultSound(!isConsolation && picked.maxStock === 1);
+                if (!isConsolation && window._spawnCanvasBurst) {
                     window._spawnCanvasBurst(window.innerWidth / 2, window.innerHeight / 3, picked.maxStock === 1 ? 85 : 48);
                 }
 
@@ -7207,10 +7337,16 @@
                 const ownerEl = document.getElementById('spinResultOwnerText');
                 const timeEl = document.getElementById('spinResultTimeText');
                 if (iconEl) iconEl.textContent = winObj.prizeIcon;
-                if (nameEl) nameEl.textContent = `🎉 Chúc mừng ${spinnerName} trúng: ${picked.name}!`;
-                if (descEl) descEl.textContent = `${picked.shortDesc || ''} Lượt quay đi chơi 25/12 (không Kẹo Mút, không cần điểm) đã được lưu cho BTC trao quà trực tiếp!`;
+                if (nameEl) nameEl.textContent = isConsolation
+                    ? `🍀 ${spinnerName}: Chúc may mắn lần sau!`
+                    : `🎉 Chúc mừng ${spinnerName} trúng: ${picked.name}!`;
+                if (descEl) descEl.textContent = isConsolation
+                    ? 'Lần này kim quay dừng ở ô Chúc may mắn lần sau! Hẹn lượt chơi tiếp theo nhé!'
+                    : `${picked.shortDesc || ''} Lượt quay đi chơi 25/12 đã được lưu cho BTC trao quà trực tiếp!`;
                 if (codeEl) codeEl.textContent = winCode;
-                if (ownerEl) ownerEl.textContent = `👤 ${spinnerName} (${spinnerMssv}) • 🎪 Vòng Quay Đi Chơi 25/12`;
+                if (ownerEl) ownerEl.textContent = isConsolation
+                    ? `👤 ${spinnerName} (${spinnerMssv}) • Không tốn quà kho BTC`
+                    : `👤 ${spinnerName} (${spinnerMssv}) • 🎪 Vòng Quay Đi Chơi 25/12`;
                 if (timeEl) timeEl.textContent = `Quay lúc: ${nowStr}`;
                 document.getElementById('spinWheelResultModal')?.classList.remove('hidden');
 
@@ -7223,6 +7359,258 @@
                 _isSpinningOutingWheel = false;
                 if (btnMain) btnMain.disabled = false;
                 if (btnCenter) btnCenter.disabled = false;
+            }
+        }
+
+        // =========================================================================
+        // VÒNG QUAY HÌNH PHẠT KHI TẶNG QUÀ ĐOÁN SAI NGƯỜI TẶNG SECRET SANTA
+        // =========================================================================
+        const PENALTY_WHEEL_ITEMS_STORAGE = 'ss26_penalty_wheel_items_v1';
+        const PENALTY_HISTORY_STORAGE = 'ss26_penalty_history_v1';
+        const PENALTY_PALETTE = ['#e11d48', '#d97706', '#9333ea', '#0284c7', '#16a34a', '#db2777', '#ea580c', '#4f46e5', '#0d9488'];
+        const DEFAULT_PENALTY_ITEMS = [
+            { id: 'squat_10', emoji: '🏋️', title: 'Squat 10 cái tại chỗ', desc: 'Đứng giữa vòng tròn Squat đủ 10 cái thật chuẩn, cả nhóm cùng đếm to 1.. 2.. 10!' },
+            { id: 'story_fb', emoji: '📸', title: 'Chụp với quà & Up Story FB công khai', desc: 'Selfie thật tươi cùng món quà vừa nhận và đăng Story Facebook công khai kèm lời cảm ơn Santa bí mật!' },
+            { id: 'sing_xmas', emoji: '🎤', title: 'Hát 1 đoạn nhạc Giáng Sinh (15s)', desc: 'Thể hiện giọng ca vàng ít nhất 15 giây (hát chay hoặc mở beat) cho cả Phòng 204 thưởng thức!' },
+            { id: 'tiktok_dance', emoji: '💃', title: 'Nhảy 1 điệu Trend TikTok 15 giây', desc: 'Chọn đại 1 điệu nhảy hot trend bất kỳ và bung lụa 15 giây giữa tiếng vỗ tay!' },
+            { id: 'praise_santa', emoji: '💬', title: 'Khen thật lòng người tặng 3 câu', desc: 'Nhìn thẳng vào mắt Santa vừa tặng quà cho bạn và khen 3 câu thật có tâm, cấm bật cười!' },
+            { id: 'heart_selfie', emoji: '🫶', title: 'Tạo dáng "Trái Tim" & Ảnh dìm gửi Chat', desc: 'Tạo dáng trái tim siêu dễ thương hoặc hài hước cùng Santa rồi thả thẳng vào Kênh Chat Chung!' },
+            { id: 'truth_secret', emoji: '🤫', title: 'Truth: Trả lời thật 1 câu hỏi hóc búa', desc: 'Cả nhóm hoặc người tặng quà được hỏi 1 câu bất kỳ — bắt buộc trả lời thật 100%!' },
+            { id: 'animal_sounds', emoji: '🦁', title: 'Giả tiếng kêu 3 con vật trong 10 giây', desc: 'Diễn xuất + kêu giống Mèo, Chó (bé Bông 🐩), Gà... trong 10 giây không được cười!' }
+        ];
+        let _penaltyWheelItems = (() => {
+            try {
+                const raw = localStorage.getItem(PENALTY_WHEEL_ITEMS_STORAGE);
+                const parsed = raw ? JSON.parse(raw) : null;
+                return (Array.isArray(parsed) && parsed.length >= 2) ? parsed : DEFAULT_PENALTY_ITEMS.map(x => ({ ...x }));
+            } catch (e) { return DEFAULT_PENALTY_ITEMS.map(x => ({ ...x })); }
+        })();
+        let _penaltyHistory = (() => {
+            try {
+                const raw = localStorage.getItem(PENALTY_HISTORY_STORAGE);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        })();
+        let _isSpinningPenaltyWheel = false;
+        let _penaltyRotationDeg = 0;
+
+        function savePenaltyState() {
+            try {
+                localStorage.setItem(PENALTY_WHEEL_ITEMS_STORAGE, JSON.stringify(_penaltyWheelItems));
+                localStorage.setItem(PENALTY_HISTORY_STORAGE, JSON.stringify(_penaltyHistory.slice(0, 60)));
+            } catch (e) {}
+        }
+
+        function onPenaltyMemberSelectChange() {
+            const sel = document.getElementById('penaltyMemberSelect');
+            const inp = document.getElementById('penaltyPlayerNameInput');
+            if (!sel || !inp || !sel.value) return;
+            const rec = (allSheetRecordsCache || []).find(r => normalizeMssv(r.mssv) === normalizeMssv(sel.value));
+            if (rec) inp.value = rec.hoten || rec.mssv;
+        }
+
+        function addCustomPenaltyItem() {
+            const inp = document.getElementById('penaltyCustomInput');
+            const text = (inp ? inp.value : '').trim();
+            if (!text) {
+                showToast('Hãy nhập nội dung hình phạt mới trước khi bấm Thêm!', '💡');
+                return;
+            }
+            _penaltyWheelItems.push({
+                id: 'custom_' + Date.now(),
+                emoji: '🔥',
+                title: text,
+                desc: 'Hình phạt đặc biệt do Phòng 204 thêm tại chỗ — thực hiện ngay để nhận quà!'
+            });
+            savePenaltyState();
+            if (inp) inp.value = '';
+            renderPenaltyWheelModal();
+            showToast(`➕ Đã thêm hình phạt: "${text}"`, '😈');
+        }
+
+        function removePenaltyItem(idx) {
+            if (_penaltyWheelItems.length <= 2) {
+                showToast('Cần giữ lại ít nhất 2 hình phạt trên vòng quay!', '⚠️');
+                return;
+            }
+            _penaltyWheelItems.splice(idx, 1);
+            savePenaltyState();
+            renderPenaltyWheelModal();
+        }
+
+        function renderPenaltyWheelSvg() {
+            const svg = document.getElementById('penaltyWheelSvg');
+            const items = _penaltyWheelItems;
+            if (!svg || !items.length) return;
+            const sliceDeg = 360 / items.length;
+            const cx = 180, cy = 180, r = 174;
+            const polar = (cx0, cy0, rad, deg) => {
+                const radA = (deg - 90) * Math.PI / 180.0;
+                return { x: cx0 + rad * Math.cos(radA), y: cy0 + rad * Math.sin(radA) };
+            };
+            const parts = items.map((item, idx) => {
+                const startA = idx * sliceDeg, endA = startA + sliceDeg;
+                const sPt = polar(cx, cy, r, endA), ePt = polar(cx, cy, r, startA);
+                const large = sliceDeg <= 180 ? '0' : '1';
+                const d = ['M', cx, cy, 'L', sPt.x.toFixed(2), sPt.y.toFixed(2), 'A', r, r, 0, large, 0, ePt.x.toFixed(2), ePt.y.toFixed(2), 'Z'].join(' ');
+                const midA = startA + sliceDeg / 2;
+                const col = PENALTY_PALETTE[idx % PENALTY_PALETTE.length];
+                const lbl = item.title.length > 15 ? (item.title.slice(0, 14) + '…') : item.title;
+                return `
+                    <g>
+                        <path d="${d}" fill="${col}" stroke="#fef08a" stroke-width="2"></path>
+                        <g transform="translate(${cx},${cy}) rotate(${midA})">
+                            <text x="0" y="-132" text-anchor="middle" font-size="22">${item.emoji || '😈'}</text>
+                            <text x="0" y="-106" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="900" font-family="sans-serif">${escapeHtml(lbl)}</text>
+                            <text x="0" y="-90" text-anchor="middle" fill="#fde047" font-size="8" font-weight="800" font-family="sans-serif">Hình phạt #${idx + 1}</text>
+                        </g>
+                    </g>
+                `;
+            });
+            svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r + 4}" fill="#1e1b4b" stroke="#fb7185" stroke-width="4"></circle>${parts.join('')}<circle cx="${cx}" cy="${cy}" r="34" fill="#0f172a" stroke="#fde047" stroke-width="3"></circle>`;
+        }
+
+        function renderPenaltyWheelModal() {
+            if (!_isSpinningPenaltyWheel) renderPenaltyWheelSvg();
+            const countBadge = document.getElementById('penaltyItemsCountBadge');
+            if (countBadge) countBadge.textContent = String(_penaltyWheelItems.length);
+
+            const listBody = document.getElementById('penaltyWheelListBody');
+            if (listBody) {
+                listBody.innerHTML = _penaltyWheelItems.map((item, idx) => `
+                    <div class="flex items-center justify-between gap-2 bg-white/10 rounded-xl px-3 py-2">
+                        <div class="flex items-start gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background:${PENALTY_PALETTE[idx % PENALTY_PALETTE.length]}"></span>
+                            <span class="text-base shrink-0">${escapeHtml(item.emoji || '😈')}</span>
+                            <div class="min-w-0">
+                                <p class="font-bold text-white leading-snug">${escapeHtml(item.title)}</p>
+                                <p class="text-[10px] text-rose-200/80">${escapeHtml(item.desc || '')}</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="removePenaltyItem(${idx})" class="text-[10px] text-rose-300 hover:text-white bg-rose-500/20 px-2 py-1 rounded-lg shrink-0 cursor-pointer" title="Xóa">✕</button>
+                    </div>
+                `).join('');
+            }
+
+            const sel = document.getElementById('penaltyMemberSelect');
+            if (sel) {
+                const prev = sel.value;
+                const opts = ['<option value="">-- Chọn nhanh hoặc gõ tên --</option>'];
+                (allSheetRecordsCache || []).forEach(r => {
+                    if (r && r.mssv) opts.push(`<option value="${escapeHtml(r.mssv)}">${escapeHtml(r.hoten || r.mssv)} (${escapeHtml(r.mssv)})</option>`);
+                });
+                sel.innerHTML = opts.join('');
+                if (prev) sel.value = prev;
+            }
+
+            const histBadge = document.getElementById('penaltyHistoryCountBadge');
+            if (histBadge) histBadge.textContent = String(_penaltyHistory.length);
+            const histEl = document.getElementById('penaltyHistoryList');
+            if (histEl) {
+                if (_penaltyHistory.length === 0) {
+                    histEl.innerHTML = '<p class="text-gray-300/80 italic">Chưa ai đoán sai để quay hình phạt. Ai đoán nhầm bấm QUAY ngay nhé!</p>';
+                } else {
+                    histEl.innerHTML = _penaltyHistory.slice(0, 20).map((h, i) => `
+                        <div class="flex items-center justify-between gap-2 bg-white/10 border border-rose-400/30 rounded-xl px-3 py-1.5">
+                            <div class="min-w-0">
+                                <p class="font-black text-amber-200 truncate">#${i + 1} • ${escapeHtml(h.player)} ➔ ${escapeHtml(h.emoji)} ${escapeHtml(h.title)}</p>
+                                <p class="text-[10px] text-gray-300">${escapeHtml(h.time)}</p>
+                            </div>
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 ${h.done ? 'bg-emerald-500 text-slate-950' : 'bg-amber-400/25 text-amber-200'}">${h.done ? '✅ Đã xong' : '⏳ Đang phạt'}</span>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        function openPenaltyWheelModal() {
+            const modal = document.getElementById('penaltyWheelModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            renderPenaltyWheelModal();
+            if (allSheetRecordsCache.length === 0) {
+                loadLeaderboardData(false, { fast: true }).then(() => renderPenaltyWheelModal()).catch(() => {});
+            }
+        }
+
+        function closePenaltyWheelModal() {
+            document.getElementById('penaltyWheelModal')?.classList.add('hidden');
+        }
+
+        function confirmPenaltyDone() {
+            if (_penaltyHistory.length > 0) {
+                _penaltyHistory[0].done = true;
+                savePenaltyState();
+                renderPenaltyWheelModal();
+            }
+            document.getElementById('penaltyResultCard')?.classList.add('hidden');
+            showToast('🎉 Đã hoàn thành hình phạt xuất sắc — mở quà thôi nào!', '🎁');
+        }
+
+        async function spinPenaltyWheel() {
+            if (_isSpinningPenaltyWheel || _penaltyWheelItems.length === 0) return;
+            _isSpinningPenaltyWheel = true;
+            const btnMain = document.getElementById('btnSpinPenaltyWheel');
+            const btnCtr = document.getElementById('btnCenterPenaltyWheel');
+            if (btnMain) btnMain.disabled = true;
+            if (btnCtr) btnCtr.disabled = true;
+            document.getElementById('penaltyResultCard')?.classList.add('hidden');
+
+            try {
+                const items = _penaltyWheelItems;
+                const pickedIndex = Math.floor(Math.random() * items.length);
+                const picked = items[pickedIndex];
+                const sliceDeg = 360 / items.length;
+                const sliceCenterDeg = pickedIndex * sliceDeg + (sliceDeg / 2);
+                const jitter = (Math.random() - 0.5) * (sliceDeg * 0.55);
+                const desiredMod = ((360 - (sliceCenterDeg + jitter)) % 360 + 360) % 360;
+                const curMod = ((_penaltyRotationDeg % 360) + 360) % 360;
+                const deltaMod = ((desiredMod - curMod) % 360 + 360) % 360;
+                const nextDeg = _penaltyRotationDeg + (360 * 5) + deltaMod;
+
+                renderPenaltyWheelSvg();
+                const rotorEl = document.getElementById('penaltyWheelRotor');
+                if (rotorEl) {
+                    void rotorEl.offsetWidth;
+                    _penaltyRotationDeg = nextDeg;
+                    rotorEl.style.transform = `rotate(${nextDeg.toFixed(2)}deg)`;
+                }
+
+                const rawName = (document.getElementById('penaltyPlayerNameInput')?.value || '').trim();
+                const selMssv = (document.getElementById('penaltyMemberSelect')?.value || '').trim();
+                const matched = selMssv ? (allSheetRecordsCache || []).find(r => normalizeMssv(r.mssv) === normalizeMssv(selMssv)) : null;
+                const playerName = rawName || (matched ? matched.hoten : '') || 'Thành viên đoán sai';
+
+                await new Promise(r => setTimeout(r, 4250));
+                playSpinResultSound(true);
+                if (window._spawnCanvasBurst) window._spawnCanvasBurst(window.innerWidth / 2, window.innerHeight / 3, 55);
+
+                _penaltyHistory.unshift({
+                    player: playerName,
+                    emoji: picked.emoji || '😈',
+                    title: picked.title,
+                    time: getFormattedNowStr(),
+                    done: false
+                });
+                savePenaltyState();
+
+                const resCard = document.getElementById('penaltyResultCard');
+                const whoEl = document.getElementById('penaltyResultWho');
+                const titleEl = document.getElementById('penaltyResultTitle');
+                const descEl = document.getElementById('penaltyResultDesc');
+                if (whoEl) whoEl.textContent = `🙋 Hình phạt dành cho: ${playerName}`;
+                if (titleEl) titleEl.textContent = `${picked.emoji || '😈'} ${picked.title}`;
+                if (descEl) descEl.textContent = picked.desc || 'Hãy thực hiện ngay để nhận món quà Secret Santa của mình nhé!';
+                if (resCard) resCard.classList.remove('hidden');
+
+                renderPenaltyWheelModal();
+            } catch (e) {
+                console.error(e);
+            } finally {
+                _isSpinningPenaltyWheel = false;
+                if (btnMain) btnMain.disabled = false;
+                if (btnCtr) btnCtr.disabled = false;
             }
         }
 
@@ -7323,10 +7711,11 @@
                 const deltaMod = ((desiredMod - curMod) % 360 + 360) % 360;
                 const nextDeg = _wheelRotationDeg + (360 * 6) + deltaMod;
 
+                const isConsolation = Boolean(picked.isConsolation || picked.id === 'chuc_may_man_lan_sau');
                 // Lưu kết quả trúng thưởng + trừ 1 thẻ quay trước khi dừng vòng quay để chắc chắn không mất dữ liệu
                 const mssvVal = normalizeMssv(currentStudentRecord.mssv);
                 const winId = 'SW_' + Date.now() + '_' + Math.floor(Math.random() * 900 + 100);
-                const winCode = `QUAY204-${mssvVal.slice(-4)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+                const winCode = isConsolation ? `MAYMAN-${mssvVal.slice(-4)}` : `QUAY204-${mssvVal.slice(-4)}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
                 const nowStr = getFormattedNowStr();
 
                 const winObj = {
@@ -7338,7 +7727,7 @@
                     prizeIcon: picked.emoji || '🎁',
                     code: winCode,
                     time: nowStr,
-                    status: 'PENDING_GIFT',
+                    status: isConsolation ? 'NO_PRIZE' : 'PENDING_GIFT',
                     _rawHoten: `SPIN_WIN | ${winId} | ${mssvVal} | ${currentStudentRecord.hoten || ''}`,
                     _expiresAt: Date.now() + 45000
                 };
@@ -7406,9 +7795,11 @@
                     rotorEl.style.transform = `rotate(${nextDeg.toFixed(2)}deg)`;
                 }
 
-                await dbInsertRow(spinPayload);
-                _pendingOptimisticSpinWins.unshift(winObj);
-                spinWinsList = [winObj, ...(spinWinsList || []).filter(x => x.winId !== winId)];
+                if (!isConsolation) {
+                    await dbInsertRow(spinPayload);
+                    _pendingOptimisticSpinWins.unshift(winObj);
+                    spinWinsList = [winObj, ...(spinWinsList || []).filter(x => x.winId !== winId)];
+                }
 
                 const updatedUser = await saveOrUpdateStudentToSheet(userPayload, currentStudentRecord);
                 currentStudentRecord = updatedUser;
@@ -7416,8 +7807,8 @@
                 // Đợi quay đủ 4.35s để khớp animation CSS
                 await new Promise(resolve => setTimeout(resolve, 4350));
 
-                playSpinResultSound(picked.maxStock === 1);
-                if (window._spawnCanvasBurst) {
+                playSpinResultSound(!isConsolation && picked.maxStock === 1);
+                if (!isConsolation && window._spawnCanvasBurst) {
                     window._spawnCanvasBurst(window.innerWidth / 2, window.innerHeight / 3, picked.maxStock === 1 ? 85 : 48);
                 }
 
@@ -7428,10 +7819,12 @@
                 const ownerEl = document.getElementById('spinResultOwnerText');
                 const timeEl = document.getElementById('spinResultTimeText');
                 if (iconEl) iconEl.textContent = winObj.prizeIcon;
-                if (nameEl) nameEl.textContent = `🎉 Bạn đã quay trúng: ${picked.name}!`;
-                if (descEl) descEl.textContent = `${picked.shortDesc || ''} Kết quả đã được lưu vào danh sách của Ban Tổ Chức để trao trực tiếp cho bạn hôm đi chơi!`;
+                if (nameEl) nameEl.textContent = isConsolation ? '🍀 Chúc may mắn lần sau!' : `🎉 Bạn đã quay trúng: ${picked.name}!`;
+                if (descEl) descEl.textContent = isConsolation
+                    ? 'Lần này kim quay dừng ở ô Chúc may mắn lần sau rồi! Hẹn bạn bùng nổ ở lượt tiếp theo nhé!'
+                    : `${picked.shortDesc || ''} Kết quả đã được lưu vào danh sách của Ban Tổ Chức để trao trực tiếp cho bạn hôm đi chơi!`;
                 if (codeEl) codeEl.textContent = winCode;
-                if (ownerEl) ownerEl.textContent = `👤 ${winObj.hoten} (${mssvVal}) • ⏳ Chờ BTC trao hôm đi chơi`;
+                if (ownerEl) ownerEl.textContent = isConsolation ? `👤 ${winObj.hoten} (${mssvVal}) • Không trúng vật phẩm` : `👤 ${winObj.hoten} (${mssvVal}) • ⏳ Chờ BTC trao hôm đi chơi`;
                 if (timeEl) timeEl.textContent = `Quay lúc: ${nowStr}`;
 
                 const resModal = document.getElementById('spinWheelResultModal');
